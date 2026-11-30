@@ -255,9 +255,10 @@ export async function mountWorld({ router, site = {}, private: priv = false }) {
   reduced.addEventListener?.('change', () => count(screen.prefs.bub));
   // The station clock in Zone's corner (MB-09).
   const badge = mountBadge();
-  // The way aboard (the boat, docs/BACKLOG.md F1): a parallel front, never the default.
+  // The way aboard (the boat, docs/BACKLOG.md F1): a parallel front, never the default. Since 2026-11-30 the painted
+  // boat (?boat=2); the first boat stays at ?boat=1 for a tab that asks.
   const aboard = el('a', 'w-aboard');
-  aboard.href = '?boat=1';
+  aboard.href = '?boat=2';
   // A new load, not the router's: the front is chosen when the page loads (main.js). Caught by the router, the click
   // only changed the address and the boat never came (Ortis's laptop, 2026-11-22).
   aboard.dataset.external = '';

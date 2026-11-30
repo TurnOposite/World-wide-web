@@ -15,7 +15,7 @@ import { toast, esc } from './ui/util.js';
 import { initBanner, markHalf } from './ui/banner.js';
 import { ONDES_LABEL } from './labels.js';
 import { atelierWanted, pulseWanted } from './world/flag.js';
-import { boatWanted } from './boat/flag.js';
+import { boatVersion } from './boat/flag.js';
 import { DISTRICTS, PHONE_MEDIA } from './world/layout.js';
 import { DRAFT_KEY, applyPages, mergeDraft, resolveLayout } from './world/model.js';
 import { resolveRef } from './refs.js';
@@ -124,9 +124,10 @@ async function boot() {
   let world = null;
   let session = null;
   try { session = sessionStorage; } catch { /* storage blocked: the flag lasts this page */ }
-  // The boat (docs/BACKLOG.md F1): a parallel front behind ?boat=1, never the default, never on a phone (2026-11-22).
-  // On, the map stays unloaded.
-  const wantBoat = boatWanted({ search: location.search, storage: session, phone: matchMedia(PHONE_MEDIA).matches });
+  // The boat (docs/BACKLOG.md F1): a parallel front, never the default, never on a phone (2026-11-22). ?boat=2 is the
+  // painted boat (2026-11-30), ?boat=1 the first, CSS one. On, the map stays unloaded.
+  const boatV = boatVersion({ search: location.search, storage: session, phone: matchMedia(PHONE_MEDIA).matches });
+  const wantBoat = boatV > 0;
   const wantWorld = !wantBoat;
 
   // The map (docs/ATELIER.md): site/data/layout.json — where each window stands, and the versions
@@ -239,7 +240,8 @@ async function boot() {
     },
   });
   ctx.router = router;
-  if (wantBoat) { world = (await import('./boat/boat.js')).mountBoat({ router, player }); stage.stop(); }
+  if (boatV === 2) { world = (await import('./boat2/boat2.js')).mountBoat2({ router, player }); stage.stop(); }
+  else if (wantBoat) { world = (await import('./boat/boat.js')).mountBoat({ router, player }); stage.stop(); }
   else if (wantWorld) world = await (await import('./world/world.js')).mountWorld({ router, site, private: atelierOn });
   // The map's editor, only for a tab that asked (?atelier=1); it never loads for anyone else.
   const atelier = world && atelierOn ? await (await import('./world/atelier.js')).mountAtelier({ world, published, draft, toast }) : null;
