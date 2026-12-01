@@ -20,7 +20,7 @@
  *
  * The router does not know: it asks show(match) for a box, as it asks the map (world.js) and the first boat.
  */
-import { v3, m4, program, texture, upload, mesh, boxGeo, hitBox } from './gl.js';
+import { v3, m4, programAsync, texture, upload, loadBitmap, mesh, boxGeo, hitBox } from './gl.js';
 import {
   LOOKS, LOOK_NAMES, PANO_W, PANO_H, STOPS, STOP_ORDER, WALK, THINGS, RIGS, OUTSIDE, MOTION, PAGES, VIEWS,
   pageOf, thing, thingsAt, thingOfRoute, frameOf, dirOfPixel, pixelOfDir, pixelOnPlane, inQuad, quadOf, quadCentre, lookWanted,
@@ -270,6 +270,12 @@ function loadImage(url) {
   });
 }
 const getJSON = (p) => fetch(new URL(p, document.baseURI)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+/**
+ * Canvas pixels per CSS pixel (2026-12-01). The paintings are 1408 px around: at a 62° view one screen pixel already
+ * shows a fifth of a painting's pixel, so drawing at the screen's device pixels (1.5 on Ortis's laptop, 2.25 times the
+ * fill) bought nothing the eye could see. Capped at one, and at 1.6 million pixels on a very large window.
+ */
+export const glScale = (w, h, dpr = globalThis.devicePixelRatio || 1) => Math.min(1, dpr, Math.sqrt(1_600_000 / Math.max(1, w * h)));
 
 /* ===================================================================================================== mount */
 export function mountBoat2({ router, player = null }) {
@@ -319,18 +325,26 @@ export function mountBoat2({ router, player = null }) {
   const sayIt = (s) => { say.textContent = s; };
 
   /* ---------------------------------------------------------------------------------------------------- GL */
+  // Sized before its context is made: a WebGL canvas resized afterwards reallocates its buffers (0.6 s of the start at
+  // 1920 × 980, 2026-12-01). size() later only touches it if the size really changed.
+  {
+    const mb = document.getElementById('minibar');
+    const w0 = innerWidth, h0 = innerHeight - (mb?.offsetHeight || 64), k0 = glScale(w0, h0);
+    cv.width = Math.round(w0 * k0); cv.height = Math.round(h0 * k0);
+  }
   let gl = null;
   try { gl = cv.getContext('webgl', { antialias: true, alpha: false, stencil: true, premultipliedAlpha: false }); } catch { gl = null; }
   let P = null, R = null, tri = null, black = null, lastError = null;
+  // The two programs compile on the GPU's side while the page goes on (gl.js programAsync); nothing is drawn before.
+  let glReady = Promise.resolve(false);
   if (gl) {
-    try {
-      P = program(gl, FULL_VS, PANO_FS);
-      R = program(gl, RIG_VS, RIG_FS);
-      tri = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, tri);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      black = texture(gl, null);
-    } catch (e) { lastError = String(e?.message || e); gl = null; }
+    tri = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, tri);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    black = texture(gl, null);
+    glReady = Promise.all([programAsync(gl, FULL_VS, PANO_FS), programAsync(gl, RIG_VS, RIG_FS)])
+      .then(([p, r]) => { P = p; R = r; return true; })
+      .catch((e) => { lastError = String(e?.message || e); gl = null; root.classList.add('b2-nogl'); return false; });
   }
   if (!gl) root.classList.add('b2-nogl');
 
@@ -340,7 +354,8 @@ export function mountBoat2({ router, player = null }) {
     let t = texs.get(key);
     if (t) return t;
     t = { tex: gl ? texture(gl, null) : null, ready: false, img: null, p: null };
-    t.p = loadImage(url).then((img) => {
+    // decoded off the page's thread, then uploaded (gl.js loadBitmap): an <img> handed to texImage2D is decoded there
+    t.p = loadBitmap(url).then((img) => {
       t.img = img;
       if (gl) upload(gl, t.tex, img);
       t.ready = true; dirty = true;
@@ -1045,7 +1060,30 @@ export function mountBoat2({ router, player = null }) {
     for (const s of STOP_ORDER) { panoTex(s, look); waterTex(s); }
     flatTex(look);
     if (!preloaded) { preloaded = true; setTimeout(() => { for (const lk of LOOKS) if (lk !== look) { flatTex(lk); for (const s of STOP_ORDER) panoTex(s, lk); } }, 6000); }
+    warmUp();
   }
+  /**
+   * The other places' moving parts and live surfaces (the drawer's cassettes, the newspapers, the clock, the records),
+   * built one at a time while nothing moves (2026-12-01). Built on arrival, as before, they stopped the walk there for
+   * 100 to 600 ms. Each waits for its own painting: its colours are read from it.
+   */
+  let warmT = 0;
+  function warmUp() {
+    clearTimeout(warmT);
+    if (!gl) return;
+    const lk = look;
+    const next = () => {
+      if (lk !== look) return;
+      const todo = STOP_ORDER.filter((s) => !rigCache.has(`${s}-${lk}`));
+      if (!todo.length) return;
+      if (walking || anims.size || held || flying || frozen) { warmT = setTimeout(next, 400); return; }
+      const s = todo.find((x) => texs.get(`${x}-${lk}`)?.ready);
+      if (s) rigsFor(s, lk);
+      warmT = setTimeout(() => idle(next), s ? 300 : 600);
+    };
+    warmT = setTimeout(() => idle(next), 800);
+  }
+  const idle = (f) => (globalThis.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 50));
 
   /* =============================================================================================== pages */
   function surfaceGeom(id, lk = look) {
@@ -1091,15 +1129,45 @@ export function mountBoat2({ router, player = null }) {
     c.pitch -= 0.3 * c.fov * D2R;
     return c;
   }
-  function placeSurface() {
-    if (!openId || !panel.classList.contains('surface') || panel.hidden) return;
-    const g = surfaceGeom(openId), e = eyeOf(thing(openId).stop);
-    const q = g ? pageCorners(g).map((p) => toScreen(p, e)) : null;
-    if (!q || q.some((p) => !p) || mode !== 'stop' || thing(openId).stop !== stop) { panel.style.visibility = 'hidden'; return; }
-    panel.style.visibility = '';
+  /** A surface page's corners on the screen and the CSS size it is laid out at, seen from camera `c`. */
+  function surfaceQuad(id, c = cam) {
+    const g = surfaceGeom(id), e = eyeOf(thing(id).stop);
+    const q = g ? pageCorners(g).map((p) => toScreen(p, e, c)) : null;
+    if (!q || q.some((p) => !p)) return null;
     const len = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     const w = Math.round(Math.max(360, (len(q[0], q[1]) + len(q[2], q[3])) / 2 / SCALE)), h = Math.round(w * g.h / g.w);
+    return { q, w, h };
+  }
+  function placeSurface() {
+    if (!openId || !panel.classList.contains('surface') || panel.hidden) return;
+    const sq = surfaceQuad(openId);
+    if (!sq || mode !== 'stop' || thing(openId).stop !== stop) { panel.style.visibility = 'hidden'; return; }
+    const { q, w, h } = sq;
+    panel.style.visibility = '';
     Object.assign(panel.style, { left: '0px', top: '0px', width: `${w}px`, height: `${h}px`, transformOrigin: '0 0', transform: quadMatrix(w, h, q) });
+  }
+  /**
+   * The page the router just mounted lays itself out now, unseen, at the size it will open at — before the camera moves
+   * (2026-12-01). Left to the moment it opened, that first layout (0.3 to 0.7 s for Playlists, the Antenna, the Une on
+   * Ortis's laptop) stopped the camera mid-flight and the page came in with a jump.
+   */
+  let panelGen = 0, focusWanted = false, queued = null;
+  function prelayout(id) {
+    const pg = gl ? pageOf(id) : { on: 'held', skin: 'card' };
+    panelGen++;
+    panel.classList.remove('in');
+    panel.dataset.thing = id;
+    panel.dataset.skin = pg.skin || 'surface';
+    panel.classList.toggle('surface', pg.on === 'surface');
+    panel.classList.toggle('held', pg.on !== 'surface');
+    panel.removeAttribute('style');
+    if (pg.on === 'surface') {
+      const to = surfaceAim(id), sq = to && surfaceQuad(id, to);
+      if (sq) Object.assign(panel.style, { left: '0px', top: '0px', width: `${sq.w}px`, height: `${sq.h}px` });
+    }
+    panel.style.visibility = 'hidden';
+    panel.hidden = false;
+    void box.offsetHeight;
   }
   async function openPanel(id) {
     // without WebGL there is no surface to lay a page on: every page is held
@@ -1115,6 +1183,7 @@ export function mountBoat2({ router, player = null }) {
     $('.b2-closeT').textContent = pg.on === 'surface' ? 'Step back' : 'Put it down';
     blur.to = 1;
     const seq = goSeq;
+    panelGen++;
     if (pg.on === 'surface') {
       const to = surfaceAim(id);
       if (to) await aim(to);
@@ -1133,6 +1202,8 @@ export function mountBoat2({ router, player = null }) {
       panel.classList.remove('in'); void panel.offsetWidth;
       panel.classList.add('in');
     }
+    // the router's focus came while the page was still unseen (and an unseen page takes no focus): given now
+    if (focusWanted) { focusWanted = false; box.focus({ preventScroll: true }); }
     sayIt(`${t.name}: ${t.obj}.`);
   }
   function closePanel({ settle = false } = {}) {
@@ -1141,7 +1212,8 @@ export function mountBoat2({ router, player = null }) {
     openId = null;
     blur.to = 0;
     panel.classList.remove('in');
-    if (panelShown) { panelShown = false; setTimeout(() => { if (!openId) panel.hidden = true; }, 260); }
+    const gen = ++panelGen;
+    if (panelShown) { panelShown = false; setTimeout(() => { if (!openId && gen === panelGen) panel.hidden = true; }, 260); }
     if (flying) flying = null;
     paintDock();
     if (settle && was && mode === 'stop') aim({ ...cam, fov: VIEWS[stop].fov, pitch: clamp(cam.pitch, -0.6, 0.4) });
@@ -1473,7 +1545,7 @@ export function mountBoat2({ router, player = null }) {
 
   const typing = (t) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
+    if (paused || e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
     if (e.key === 'Escape') { e.preventDefault(); if (held) putBack(); else freeze(!frozen); return; }
     if (panel.contains(e.target) || card.contains(e.target)) return;
     const n = parseInt(e.key, 10);
@@ -1522,8 +1594,11 @@ export function mountBoat2({ router, player = null }) {
     if (mb?.offsetHeight) root.style.bottom = `${mb.offsetHeight}px`;
     W = root.clientWidth || innerWidth;
     H = root.clientHeight > 100 ? root.clientHeight : innerHeight - (mb?.offsetHeight || 64);
-    dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    dpr = glScale(W, H);
+    const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    // assigning a canvas its own size again still throws its buffers away: only when it changed
+    if (cv.width !== cw) cv.width = cw;
+    if (cv.height !== ch) cv.height = ch;
     dirty = true;
   }
   let rz = 0;
@@ -1543,7 +1618,10 @@ export function mountBoat2({ router, player = null }) {
 
   let visible = !document.hidden, last = performance.now();
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
+  // Back on the map, the boat waits in the page, unseen and not drawing (api.pause / api.resume, main.js).
+  let paused = false, looping = true;
   function frame(now) {
+    if (paused) { looping = false; return; }
     frames++;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     slow = lastNow && now - lastNow > 150 ? slow + (now - lastNow > 250 ? 3 : 1) : 0;
@@ -1569,11 +1647,13 @@ export function mountBoat2({ router, player = null }) {
       if (held) held.t.step(dt, sp);
       if (stop === 'door' && gl) rigsFor('door', look).papers?.forEach((p) => p.lift.step(dt, sp));
       if (boardFlip < 1) boardFlip = Math.min(1, boardFlip + dt / 1.4);
-      if (visible && gl) {
+      if (visible && gl && P && R) {
         paintLive(now);
         draw();
         if (openId) placeSurface();
         if (frozen) placeLabels();
+        // the boat comes in over whatever was there (the map, when boarding from it) once it has a picture to show
+        if (ready && !shown) { shown = true; root.classList.remove('b2-warming'); markShown(); }
       }
       dirty = false;
     } catch (e) { lastError = String(e?.stack || e); }
@@ -1584,12 +1664,17 @@ export function mountBoat2({ router, player = null }) {
   size();
   paintSky();
   async function start() {
-    await dataReady;
+    await Promise.all([dataReady, glReady]);
     if (!gl) {
       const img = $('.b2-still');
       img.src = asset(`outside-${look}.jpg`); img.hidden = false;
       mode = 'stop';
       paintDock();
+      // Only the painting is missing: the pages still open, held (openPanel), from the dock. Until 2026-12-01 this path
+      // never became ready, and a browser without WebGL had a picture and no page at all.
+      const p = pending; pending = null; arriving = false; ready = true;
+      shown = true; root.classList.remove('b2-warming'); markShown();
+      if (p?.panel) goToThing(p.id, { panel: true });
       return;
     }
     if (seen) {
@@ -1611,7 +1696,9 @@ export function mountBoat2({ router, player = null }) {
     }
     ready = true;
   }
-  let ready = false;
+  let ready = false, shown = false, markShown = () => {};
+  const whenShown = new Promise((res) => { markShown = res; });
+  root.classList.add('b2-warming');
   arriving = true;
   requestAnimationFrame(frame);
   const started = start();
@@ -1630,6 +1717,8 @@ export function mountBoat2({ router, player = null }) {
     get lastError() { return lastError; },
     get hovered() { return hovered; },
     get ready() { return ready; },
+    /** A walk, a change of style or a camera move under way (the pointer picks nothing during one). */
+    get moving() { return Boolean(B || walking || anims.size); },
     get gl() { return Boolean(gl); },
     get lever() { return lever.to; },
     get drawer() { return st.drawer.open.x; },
@@ -1653,14 +1742,52 @@ export function mountBoat2({ router, player = null }) {
     probe() { if (!gl) return null; draw(); const px = new Uint8Array(4); gl.readPixels(cv.width >> 1, cv.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [...px]; },
     /** The router's question: where does this page go? Into the panel; the camera goes to its thing. */
     show(match) {
-      const t = thingOfRoute(match.name, match.params);
+      const t = thingOfRoute(match.name, match.params, mode === 'stop' && ready ? stop : null);
       const wantPanel = match.name !== 'home';
       currentId = t.id;
       if (arriving || !ready) pending = { id: t.id, panel: wantPanel };
-      else goToThing(t.id, { panel: wantPanel });
-      return { box, focus: () => box.focus({ preventScroll: true }) };
+      else {
+        // the camera waits for the page: mounted() below, once the router has put it in the box
+        ++goSeq;
+        if (openId && openId !== t.id) closePanel();
+        queued = { id: t.id, panel: wantPanel };
+      }
+      return {
+        box,
+        focus: () => {
+          if (openId === t.id && !panel.hidden && panel.style.visibility !== 'hidden') box.focus({ preventScroll: true });
+          else focusWanted = true;
+        },
+      };
     },
-    mounted() {},
+    /** The router has mounted the page: it lays itself out unseen, then the camera goes to its thing. */
+    mounted() {
+      const q = queued;
+      queued = null;
+      if (!q) return;
+      if (q.panel && openId !== q.id) prelayout(q.id);
+      goToThing(q.id, { panel: q.panel });
+    },
+    /** Shown once its first picture is drawn: main.js puts the map away then, not before. */
+    whenShown,
+    /** Leaving for the map (main.js): put down what is open, stop drawing, step out of sight. */
+    pause() {
+      if (paused) return;
+      paused = true;
+      ++goSeq; queued = null; pending = null;
+      putBack(); closePanel(); if (frozen) freeze(false); setHover(null); showTip(null);
+      root.style.display = 'none';
+      document.documentElement.classList.remove('boat-on', 'boat2-on');
+    },
+    /** Back aboard: the page that brought you is shown on its thing by the router's next show(). */
+    resume() {
+      if (!paused) return;
+      paused = false;
+      root.style.display = '';
+      document.documentElement.classList.add('boat-on', 'boat2-on');
+      size();
+      if (!looping) { looping = true; last = performance.now(); requestAnimationFrame(frame); }
+    },
     choose: () => freeze(!frozen),
   };
   // `arriving` ends when the boat is first shown (seen) or when the visitor steps aboard

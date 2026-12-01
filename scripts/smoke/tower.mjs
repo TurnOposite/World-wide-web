@@ -130,11 +130,25 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
       const r = await t.evaluate(async () => {
         // Only what is on screen can be slid: the reel can be below the fold once the name is typed (the second
         // slide follows a click, which scrolls; the first did not, and missed — 2026-11-25).
+        // Still means still for a quarter of a second, with no scroll in it: two equal frames were not enough — the
+        // window's own scroll could land 55–80 ms later and move the reel 77 px left, so the press met the name
+        // under it (« pointerdown@cast-name:934 », failing about one run in two on 2026-12-01, the code under test
+        // unchanged).
+        let scrolled = performance.now();
+        const onScroll = () => { scrolled = performance.now(); };
+        document.addEventListener('scroll', onScroll, { capture: true });
         document.querySelector('.cast-reel').scrollIntoView({ block: 'center', inline: 'center' });
         const at = () => { const b = document.querySelector('.cast-reel').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: Math.round(b.width) }; };
         const frame = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
         let a = at();
-        for (let i = 0; i < 40; i++) { await frame(); const b = at(); if (Math.abs(b.x - a.x) < 0.5 && Math.abs(b.y - a.y) < 0.5) break; a = b; }
+        let since = performance.now();
+        for (let i = 0; i < 120; i++) {
+          await frame();
+          const b = at();
+          if (Math.abs(b.x - a.x) >= 0.5 || Math.abs(b.y - a.y) >= 0.5) { a = b; since = performance.now(); continue; }
+          if (performance.now() - Math.max(since, scrolled) >= 250) break;
+        }
+        document.removeEventListener('scroll', onScroll, { capture: true });
         // On the character itself: 30 px right of it was the « next » arrow once the window was drawn smaller
         // (presses ["cast-arrow", true], 2026-11-25).
         const hit = document.elementFromPoint(a.x, a.y);

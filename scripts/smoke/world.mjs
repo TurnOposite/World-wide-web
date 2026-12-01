@@ -371,20 +371,57 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
     marq: getComputedStyle(document.querySelector('.w-district.here .w-marq span') || document.body).animationName, still: [...document.querySelectorAll('.w-district:not(.here) .w-marq span')].every((s) => getComputedStyle(s).animationName === 'none') }));
   check('Zone’s corner shows the station’s day (MB-09), and only the open window runs its name behind its header (MB-04)',
     /heure de Paris$/.test(corner.badge) && Number(corner.day) >= 1 && corner.marq === 'w-marq' && corner.still, JSON.stringify(corner));
-  // The boat (F1), behind ?boat=1, on a page of its own: it stands instead of the map, the page opens on its thing,
-  // Stop time freezes the scene and offers every place, and a place chosen there opens its page at its address.
+  // The painted boat (?boat=2, 2026-11-30), where the map's button leads since then — boarded in this same page
+  // (2026-12-01): the map is put away, not unloaded, the one <audio> plays on, and « Back to the map » brings it back.
+  // Aboard by the map's own button, clicked (2026-11-22: the router once caught that click and the boat never came).
   const aboard = await w.evaluate(() => document.querySelector('.w-aboard')?.getAttribute('href'));
+  const paintCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const pp = await paintCtx.newPage();
+  watch(pp, 'the painted boat');
+  // In front, or headless Chrome draws its frames seconds apart, as for any page behind another (2026-11-18).
+  await pp.bringToFront();
+  await pp.goto(dev + 'radio', { waitUntil: 'domcontentloaded' });
+  await pp.evaluate(() => { try { sessionStorage.setItem('gt.boat2.seen', '1'); } catch { /* the arrival then plays: slower, still checked */ } });
+  await pp.waitForSelector('.w-aboard', { timeout: 15000 }).catch(() => {});
+  await pp.evaluate(() => { window.__samePage = 'yes'; window.__audioEl = document.getElementById('audio'); });
+  await pp.click('.w-aboard', { timeout: 15000 }).catch(() => {});
+  await pp.waitForFunction(() => window.radioTower?.world?.version === 2 && window.radioTower.world.open === 'laptop' && !window.radioTower.world.moving
+    && !document.querySelector('.b2-panel').hidden && getComputedStyle(document.querySelector('.w-root')).display === 'none', null, { timeout: 60000 }).catch(() => {});
+  const paint1 = await pp.evaluate(() => ({ same: window.__samePage, audio: window.__audioEl === document.getElementById('audio'), search: location.search, path: location.pathname,
+    open: window.radioTower.world?.open, mapAway: getComputedStyle(document.querySelector('.w-root')).display === 'none', page: Boolean(document.querySelector('.b2-panel .page')?.children.length), err: window.radioTower.world?.lastError || null }));
+  // A thing is the way in: a real click on the drawer in the painting (the dock's button where there is no WebGL, and so no painting).
+  const drawerAt = await pp.evaluate(async () => {
+    const w = window.radioTower.world;
+    document.querySelector('.b2-close')?.click();
+    if (!w.gl) return null;
+    await new Promise((r) => setTimeout(r, 900));
+    await w.face('drawer');
+    return w.screenOf('drawer');
+  });
+  if (drawerAt) await pp.mouse.click(drawerAt.x, drawerAt.y);
+  else await pp.click('.b2-th[data-thing="drawer"]', { timeout: 15000 }).catch(() => {});
+  await pp.waitForFunction(() => location.pathname === '/playlists' && window.radioTower.world.open === 'drawer' && !document.querySelector('.b2-panel').hidden, null, { timeout: 30000 }).catch(() => {});
+  const paint2 = await pp.evaluate(() => ({ path: location.pathname, open: window.radioTower.world.open, by: window.radioTower.world.gl ? 'painting' : 'dock' }));
+  await pp.click('.b2-brand', { timeout: 15000 }).catch(() => {});
+  await pp.waitForFunction(() => !window.radioTower.world?.version && getComputedStyle(document.querySelector('.w-root')).display !== 'none' && document.querySelector('.w-root .w-box .page'), null, { timeout: 30000 }).catch(() => {});
+  const paint3 = await pp.evaluate(() => ({ same: window.__samePage, audio: window.__audioEl === document.getElementById('audio'), search: location.search, path: location.pathname,
+    boatAway: getComputedStyle(document.querySelector('.b2-root')).display === 'none', worldOn: document.documentElement.classList.contains('world-on') }));
+  await paintCtx.close();
+  check('the painted boat (?boat=2): the map\'s button takes you aboard in the same page, the map put away and the music\'s element kept; Radio opens on the laptop, a click on the drawer opens Playlists at its address, and « Back to the map » brings the map back, still the same page',
+    aboard === '?boat=2' && paint1.same === 'yes' && paint1.audio && /boat=2/.test(paint1.search) && paint1.path === '/radio' && paint1.open === 'laptop' && paint1.mapAway && paint1.page && !paint1.err
+    && paint2.path === '/playlists' && paint2.open === 'drawer'
+    && paint3.same === 'yes' && paint3.audio && !/boat=/.test(paint3.search) && paint3.path === '/playlists' && paint3.boatAway && paint3.worldOn,
+    JSON.stringify({ aboard, paint1, paint2, paint3 }));
+  // The first boat (F1), behind ?boat=1, on a page of its own: it stands instead of the map, the page opens on its thing,
+  // Stop time freezes the scene and offers every place, and a place chosen there opens its page at its address.
+  // Opened by its address since the map's button leads to the painted boat (above).
   const boatCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const bp = await boatCtx.newPage();
   watch(bp, 'the boat');
-  // In front, or headless Chrome draws its frames seconds apart, as for any page behind another (2026-11-18).
   await bp.bringToFront();
-  // Aboard by the map's own button, clicked (2026-11-22: the router caught that click and the boat never came; this
-  // check used to open ?boat=1 directly and could not see it).
   await bp.goto(dev + 'radio', { waitUntil: 'domcontentloaded' });
   await bp.evaluate(() => { try { sessionStorage.setItem('gt.boat.seen', '1'); } catch { /* the arrival then plays: slower, still checked */ } });
-  await bp.waitForSelector('.w-aboard', { timeout: 15000 }).catch(() => {});
-  await bp.click('.w-aboard', { timeout: 15000 }).catch(() => {});
+  await bp.goto(dev + 'radio?boat=1', { waitUntil: 'domcontentloaded' });
   await bp.waitForFunction(() => window.radioTower?.world?.current === 'radio' && document.querySelector('.b-panel') && !document.querySelector('.b-panel').hidden, null, { timeout: 45000 }).catch(() => {});
   const boat1 = await bp.evaluate(() => ({ root: Boolean(document.querySelector('.b-root')), map: Boolean(document.querySelector('.w-root')), page: Boolean(document.querySelector('.b-box .page')), place: window.radioTower.world.current }));
   await bp.keyboard.press('Escape');
@@ -393,9 +430,9 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
   await bp.click('.b-lb[data-go="playlists"]', { timeout: 45000 }).catch(() => {});
   await bp.waitForFunction(() => location.pathname === '/playlists' && window.radioTower.world.current === 'playlists', null, { timeout: 45000 }).catch(() => {});
   const boat3 = await bp.evaluate(() => ({ path: location.pathname, place: window.radioTower.world.current, page: Boolean(document.querySelector('.b-box .page')) }));
-  check('the boat, behind ?boat=1 (F1): the map\'s button takes you aboard; Radio opens on the laptop, Stop time freezes the scene and offers every place, Playlists opens on the phone at its address',
-    aboard === '?boat=1' && boat1.root && !boat1.map && boat1.page && boat1.place === 'radio' && boat2.frozen && boat2.labels >= 7
-    && boat3.path === '/playlists' && boat3.place === 'playlists' && boat3.page, JSON.stringify({ aboard, boat1, boat2, boat3 }));
+  check('the first boat, behind ?boat=1 (F1): it stands instead of the map; Radio opens on the laptop, Stop time freezes the scene and offers every place, Playlists opens on the phone at its address',
+    boat1.root && !boat1.map && boat1.page && boat1.place === 'radio' && boat2.frozen && boat2.labels >= 7
+    && boat3.path === '/playlists' && boat3.place === 'playlists' && boat3.page, JSON.stringify({ boat1, boat2, boat3 }));
   // No plane drawn across the eye, at any place (2026-11-22: near the little phone, planes straddling the camera were
   // drawn 380,000 px wide and an ordinary laptop drew one frame a second; CSS 3D has no near clipping of its own).
   await bp.evaluate(() => { const b = [...document.querySelectorAll('.b-dock button')].find((x) => /Resume/.test(x.textContent)); b?.click(); });

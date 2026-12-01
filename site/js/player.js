@@ -19,6 +19,16 @@
  */
 
 const DRIFT_TOLERANCE = 2.0;
+/**
+ * The start of a song (Ortis, 2026-12-01: « the beginning of every song is not played — it starts 2 or 3 seconds
+ * in »). The switch used to wait for the next one-second tick, then for the tower to answer, then for the new file's
+ * first bytes (1–2.5 s from the tower), and then seek to where the clock had got to by then: the opening seconds
+ * were skipped every time. Now the next file's head is fetched into the browser's cache WARM_AHEAD seconds before
+ * (a load from there takes ~40 ms, measured), the switch happens on a timer at the boundary itself, and a switch that
+ * lands under TOP_GRACE seconds late plays from the top — within the drift tolerance, which is what it is for.
+ */
+const WARM_AHEAD = 20;
+const TOP_GRACE = 1.5;
 
 /**
  * May this browser's music go through Web Audio (for the visualiser)?
@@ -68,6 +78,9 @@ export class Player extends EventTarget {
     this._refreshing = null;
     this._timers = [];
     this._failStreak = 0;     // tracks in a row that no source would play
+    this._edge = 0;           // timer for the next track's first second
+    this._warm = null;        // a silent <audio>, never played, that fetches the next file's head into the cache
+    this._warmedFor = '';
 
     try {
       const v = Number(localStorage.getItem('radiotower.volume'));
@@ -112,6 +125,9 @@ export class Player extends EventTarget {
     this._refreshing = (async () => {
       try {
         const data = await this.client.get('/api/station');
+        // An answer about a track we have already left — asked just before the boundary and come back after the
+        // switch (_toNext), or from a tower whose clock is a hair behind this one's — is not news: no going back.
+        if (data.onAir && this.onAir && data.onAir.endsAt <= this.onAir.startsAt) return;
         const changed = data.onAir?.id !== this.onAir?.id || data.onAir?.startsAt !== this.onAir?.startsAt;
         const hadTrack = Boolean(this.onAir);
         this.data = data;
@@ -137,13 +153,75 @@ export class Player extends EventTarget {
   _onTrackChange() {
     const t = this.onAir;
     if (!t) return;
+    clearTimeout(this._edge);
+    this._edge = 0;
     this.stage?.setTrack(t);
-    this._sources = this.client.mode === 'cloud' ? this.client.sourcesFor(t.id) : [];
-    if (!this._sources.length && t.streamUrl) this._sources = [new URL(t.streamUrl, this.client.origin || location.href).href];
+    this._sources = this._sourcesOf(t);
     this._sourceIndex = 0;
     this._unavailableUntil = 0;
     this._updateMediaSession();
     this.dispatchEvent(new CustomEvent('track', { detail: t }));
+  }
+
+  /** Where a track's file is: the cloud's copies, or the tower's stream address. */
+  _sourcesOf(t) {
+    const list = this.client.mode === 'cloud' ? this.client.sourcesFor(t.id) : [];
+    if (list.length) return list;
+    // /api/station gives the address for the track on air only; the next one's is the same with its id
+    // (server/lib/payloads.js, `/api/track/<id>/stream`).
+    const url = t.streamUrl || this.onAir?.streamUrl?.replace(/\/track\/[^/]+\/stream$/, `/track/${encodeURIComponent(t.id)}/stream`);
+    return url ? [new URL(url, this.client.origin || location.href).href] : [];
+  }
+
+  /** The slot after the one on air, when the tower has said what it is and it follows on directly. */
+  _nextSlot() {
+    const t = this.onAir;
+    const u = this.data?.upcoming?.[0];
+    if (!t || !u?.id || !Number.isFinite(u.startsAt) || !Number.isFinite(u.endsAt)) return null;
+    return u.startsAt >= t.endsAt && u.startsAt - t.endsAt < 5000 ? u : null;
+  }
+
+  /** Near the end of a track: warm the next file, then arm the switch for its first second. */
+  _armNext() {
+    const u = this._nextSlot();
+    if (!this.playing || !u) return;
+    const left = u.startsAt - this.now();
+    const key = `${u.id}@${u.startsAt}`;
+    if (left < WARM_AHEAD * 1000 && this._warmedFor !== key) {
+      this._warmedFor = key;
+      const src = this._sourcesOf(u)[0];
+      if (src) {
+        // never played, never heard: it only makes the browser fetch the head of the file now. Same CORS mode as
+        // the real element, or the cache keeps the two requests apart.
+        const a = this._warm || (this._warm = new Audio());
+        a.preload = 'metadata';
+        a.muted = true;
+        a.crossOrigin = this.audio.crossOrigin;
+        a.src = src;
+      }
+    }
+    if (left < 5000 && !this._edge) {
+      this._edge = setTimeout(() => { this._edge = 0; this._toNext(u); }, Math.max(0, left));
+    }
+  }
+
+  /**
+   * The boundary, on time. The programme is a function of time, so the slot the tower named as next is what it will
+   * name as on air: switch now, then ask (refresh) — if a DJ moved something meanwhile, refresh() follows the tower.
+   */
+  _toNext(u) {
+    const n = this._nextSlot();
+    if (!this.playing || !n || n.id !== u.id || n.startsAt !== u.startsAt) { this.refresh(); return; }
+    const now = this.now();
+    this.data = {
+      ...this.data,
+      onAir: { ...n, offset: Math.max(0, (now - n.startsAt) / 1000), remaining: Math.max(0, Math.round((n.endsAt - now) / 1000)), streamUrl: this._sourcesOf(n)[0] },
+      upcoming: this.data.upcoming.slice(1),
+    };
+    this._onTrackChange();
+    this.join({ force: true, top: true });
+    this.dispatchEvent(new CustomEvent('station', { detail: this.data }));
+    this.refresh();
   }
 
   start() {
@@ -161,9 +239,11 @@ export class Player extends EventTarget {
     const pos = this.livePosition();
     const dur = t.duration;
     this.dispatchEvent(new CustomEvent('tick', { detail: { pos, dur, pct: Math.max(0, Math.min(1, pos / dur)) } }));
+    this._armNext();
 
+    // The end: the armed switch takes it (_toNext); without one (the next slot unknown), ask the tower.
     if (pos >= dur - 0.25) {
-      this._rollover();
+      if (!this._edge) this._rollover();
       return;
     }
     if (!this.playing || this.audio.paused || this.audio.readyState < 2) return;
@@ -189,17 +269,20 @@ export class Player extends EventTarget {
   }
 
   /** Point the audio at the on-air track and seek to where the tower is. */
-  join({ force = false } = {}) {
+  join({ force = false, top = false } = {}) {
     const t = this.onAir;
     if (!t || !this._sources.length) return;
     if (this.now() < this._unavailableUntil) return;
     const want = this._sources[this._sourceIndex];
     const pos = this.livePosition();
-    if (pos == null || pos < 0) return;
+    // (the boundary's timer may fire a few milliseconds before the clock reads the new track's start)
+    if (pos == null || pos < (top ? -1 : 0)) return;
     const seek = () => {
       const p = this.livePosition() ?? 0;
       const max = (this.audio.duration || 1e9) - 0.15;
-      try { this.audio.currentTime = Math.max(0, Math.min(p, max)); } catch { /* not seekable yet */ }
+      // A song switched to at its boundary starts at its first note when the file came in under TOP_GRACE late.
+      const at = top && p < TOP_GRACE ? 0 : p;
+      try { this.audio.currentTime = Math.max(0, Math.min(at, max)); } catch { /* not seekable yet */ }
       if (this.playing) this._play();
     };
     if (force || this.audio.src !== want) {
@@ -302,6 +385,8 @@ export class Player extends EventTarget {
     if (!this.playing) return;
     this.playing = false;
     this.client.listening = false;
+    clearTimeout(this._edge);
+    this._edge = 0;
     this.audio.pause();
     this.stage?.setPlaying(false);
     this._status('the tower kept broadcasting — tune back in to land where it is now');

@@ -3976,3 +3976,72 @@ Neither `da94716` (the locked-phone fix, whose own run was cancelled by this pus
 Crates room; the check passed in every laptop run that day. No re-run button without a GitHub sign-in: this line is
 the commit that runs the self-test again (ci-scope compares with the last green, `c11f265`, so the browsers run).
 If it is red there again, it is real and the drawer's hover needs looking at.
+
+## 2026-12-01 — the painted boat on the site, boarded without a reload; songs from their first note
+
+Ortis, 2026-12-01: « fix why the website is super laggy … especially getting on the boat … a weird in between
+screen for a long time … the transitions are not smooth at all … the beginning of every song is not played … it
+starts at like 2 or 3 seconds in », then: first the painted boat (vaporwave and retro-futurist, the interior of
+option B) — why is it not on the site? Because the 30/11 session ran out of usage right after its WIP commit
+`99bae2a` (branch `claude/boat-styles-2026-11-30`): never checked object by object, never self-tested, never pushed.
+This run finishes it on the same branch.
+
+- **Boarding was a new page, then a 5 s freeze.** « Board the boat » loaded the site again from nothing (the
+  in-between screen), the music stopped with the old page, and the painted boat then froze its page 5.2 s on start
+  (measured on this laptop's Iris Xe through headless Chrome: shader compile 2.1 s, image decode 1.2 s, the GL
+  context 1.1 s, a resize 0.6 s, layouts 0.4 s). Now `main.js` (`toBoat` / `toMap`) builds the boat over the map in
+  the same page and fades it in on its first picture; the map is put away (hidden, its bubbles stopped, its arrow
+  keys off — `world.js`), kept, and woken on the way back; « Back to the map » the same. The music never stops: one
+  `<audio>`, untouched. The first boat (`?boat=1`) and the Atelier keep the new-load way.
+  In `boat2/`: the two programs compile in parallel (`gl.js programAsync`, KHR_parallel_shader_compile), the
+  paintings decode off the page's thread (`loadBitmap`, `createImageBitmap`), the canvas is sized before its context
+  and drawn at no more than one pixel per CSS pixel and 1.6 million in all (`glScale`; the paintings are 1408 px
+  around, the eye saw no difference).
+  **Measured:** first boarding 0.85 s, no frame over 100 ms; back to the map 0.24 s; boarding again 0.26 s; the
+  same `<audio>` element, still playing, through all of it.
+- **Moving on the boat.** A page now lays itself out unseen, at its final size, before the camera moves
+  (`prelayout`; that first layout cost 0.3–0.7 s mid-flight), the other places' moving parts are built while nothing
+  moves (`warmUp`), and `paint.js fit()` finds where to cut a title by halves. Playlists from the laptop: 97 ms; idle
+  aboard: 60 fps.
+- **Two faults of the painted boat, fixed.** (1) A page that two things hold opened on the first in the list: the
+  study's bookcase walked you back to the door's, the study's map to the door's chart, the helm's mast to the deck's
+  phone, and the lectern (its Lectures lead to the Archive, `portfolio#miroir`) to the door. Now on the thing where
+  you stand (`thingOfRoute(name, params, here)`). (2) Without WebGL the boat showed its still picture and never opened
+  a page (that path never became ready). Now the pages open held, from the dock.
+- **Songs from their first note (`player.js`).** The switch waited for the next one-second tick, then for the tower's
+  answer, then for the new file (1.1–2.4 s cold from the tower, measured), and then sought to where the clock had
+  got to: the opening seconds were skipped every time. Now the next file's head is fetched 20 s ahead by a silent
+  `<audio preload=metadata>` in the same CORS mode (a warmed load: 41 ms to playing, against 1.1–2.4 s cold), the
+  switch fires on a timer at the boundary, and a song switched to under 1.5 s late plays from 0 — inside the 2 s drift
+  tolerance (`tower-station-clock`: « under tolerance »). Later than that it seeks to the clock, as before. An answer
+  about the track just left (asked before the boundary, back after) is ignored; a programme moved by a DJ is still
+  followed. Two real boundaries on the live tower, from this laptop: the new song playing from 0.000 s, 0.33 s and
+  1.05 s after the boundary (drift −0.3 and −1.0 s).
+- **Checked in the browser (scratch probes, not in the repo):** every thing of the painted boat, in both looks, by a
+  real click on its spot in the painting — 48/48: the pages on their things where you stand, the lever changing the
+  stream, the clock stopping time with every label, the wheel to the lake, each place's picture drawn, no error. The
+  arrival (« Step aboard ») when boarding by the map's button, the night (`?sky=23:30`) in both looks, the boat
+  without WebGL. **Not checked by a click:** picking a cassette out of the drawer (the drawer slides out; the probe
+  never found a cassette's spot). Not seen on his laptop, nor on a phone (the boat is off on phones).
+- **Tests:** `tests/site-boat2.test.js` (10: the flag, every route's thing and the where-you-stand rule, the canvas
+  budget; the warm-up, the timer at the boundary, the first note, the late switch, the stale answer, mute). Smoke
+  `world.mjs`: a new check — the painted boat boarded by the map's real button in the same page (same page, same
+  `<audio>`, the map put away), Radio on the laptop, a click on the drawer opens Playlists at its address, « Back to
+  the map » brings the map back. The first boat's checks are unchanged and open `?boat=1` by its address, as they
+  did before 22/11, since the button leads to the painted boat.
+- **A flaky check in the tower smoke, made to wait properly (`scripts/smoke/tower.mjs`).** « the character select:
+  a slide brings the next character » failed in the first full run and then four times in a row. Bisected in a
+  scratch worktree: the commit *before* this run's changes failed it 2 times in 5 with the same trace, so it was not
+  this run's code. Traced: the reel was measured once two frames agreed, but the Antenna window's own scroll landed
+  55–80 ms later and moved the reel 77 px; the press then met the name under it (`pointerdown@cast-name:934`). The
+  measure now waits for a quarter of a second with no movement and no scroll. Not weakened: the slide must still
+  land on the reel and change the character. 3/3 at 41/41 afterwards, on the tree that had failed 4/4. The first
+  full run's other red (« no console errors »: `ERR_NO_BUFFER_SPACE` loading `stage.js` for the booth page, which
+  then had no `radioTower`) is Windows running short of sockets late in a long run; it did not come back in eleven
+  runs of the tower part.
+- **Seen on the way, not changed:** a game running in the background (Warframe) took this laptop's GPU — a page
+  that only clears a WebGL canvas drew 10 frames in 3 s until it closed; the first measures of the day were thrown
+  away for that. The first boat (`?boat=1`) freezes 8.8 s on start here and then draws almost nothing, and it froze a
+  Chrome tab once; it stays only at its address. The map's own tab changes run at 20–30 fps in headless with few long
+  tasks: the camera moves a 5200 × 2600 plane and the browser repaints it, not a script — a task of its own.
+- **Self-test on this laptop:** `bash scripts/build-test.sh` fully green — 551 unit, 192/192 site, 26/26 Atelier, « the tower is sound ». Committed on `claude/boat-styles-2026-11-30`, **not pushed**: it waits for « fire ».

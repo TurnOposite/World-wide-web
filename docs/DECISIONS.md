@@ -4352,3 +4352,27 @@ tower opens the stream outward, so nothing new listens on the tower.
 **Consequences.** Whoever learns the reply topic can speak as the station until it is changed (the station's
 messages can be taken off the line from the Booth as any other). What is sent passes through ntfy.sh. If the
 station ever needs to tell several people's replies apart, this is the wrong tool: it has one voice.
+
+## 2026-12-01 — The boat is boarded in the same page; a song switches on a timer, its file already fetched
+
+**Context.** Ortis: getting on the boat showed « a weird in between screen for a long time », and every song began
+2–3 s in. « Board the boat » was a new page load (2026-11-22, so the router would stop catching the button): the site
+booted again, the music stopped, and the painted boat then froze 5 s building itself. At a track's end the player
+waited for its one-second tick, the tower's answer and the new file's first bytes, then sought to where the clock
+was by then, past the opening.
+
+**Decision.** (1) Between the map and the painted boat, no page load: `main.js` mounts the boat over the map and puts
+the map away once the boat has drawn its first picture; going back wakes the map. Both stay in memory for the visit.
+The first boat and the Atelier keep the page load (the first boat has no way to pause; the Atelier's draft lives
+with the map). (2) The player fetches the next file's head 20 s before the boundary through a second, silent
+`<audio>` (`preload=metadata`, never played), switches on a timer at the boundary itself without waiting for the
+tower, and starts a song switched to under 1.5 s late from its first note instead of seeking. It asks the tower right
+after and follows it if the programme moved.
+
+**Consequences.** The painted boat and the map share one page: a fault in one can show in the other, and the boat's
+paintings stay loaded after leaving it until the tab closes (about 40 MB of GPU memory once both styles are in:
+eight 1408 × 704 paintings and two outside views, at 4 bytes a pixel). A listener may now be up to
+1.5 s behind the clock for a whole song — inside the 2 s tolerance the drift check already allows, and never more
+than one boundary's delay. The second `<audio>` downloads the head of each next track once per track (a few hundred
+KB, which the real element then reads from the cache): no extra download on balance. A phone still plays from one
+element; the silent one never plays, so a locked screen sees nothing new.

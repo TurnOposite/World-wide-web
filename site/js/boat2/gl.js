@@ -49,18 +49,43 @@ export const m4 = {
 };
 
 export function program(gl, vs, fs) {
-  const sh = (type, src) => {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader');
-    return s;
-  };
+  const { p, vsh, fsh } = startProgram(gl, vs, fs);
+  return finishProgram(gl, p, vsh, fsh);
+}
+
+/**
+ * The same program, compiled without stopping the page (2026-12-01). Asking for a shader's status makes the page wait
+ * for the GPU's compiler, and the boat's two programs took 2.1 s of a 5 s freeze on Iris Xe (D3D11 compiles slowly).
+ * With KHR_parallel_shader_compile the compiler works on its own while the frames go on; we only look once it says
+ * it is done. Without the extension it resolves on the next frame, compiled the old way.
+ */
+export function programAsync(gl, vs, fs) {
+  const ext = gl.getExtension('KHR_parallel_shader_compile');
+  const { p, vsh, fsh } = startProgram(gl, vs, fs);
+  return new Promise((res, rej) => {
+    const check = () => {
+      if (ext && !gl.isContextLost() && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) { setTimeout(check, 30); return; }
+      try { res(finishProgram(gl, p, vsh, fsh)); } catch (e) { rej(e); }
+    };
+    setTimeout(check, 0);
+  });
+}
+
+function startProgram(gl, vs, fs) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const p = gl.createProgram();
-  gl.attachShader(p, sh(gl.VERTEX_SHADER, vs));
-  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+  const vsh = sh(gl.VERTEX_SHADER, vs), fsh = sh(gl.FRAGMENT_SHADER, fs);
+  gl.attachShader(p, vsh);
+  gl.attachShader(p, fsh);
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link');
+  return { p, vsh, fsh };
+}
+
+function finishProgram(gl, p, vsh, fsh) {
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    for (const s of [vsh, fsh]) if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader');
+    throw new Error(gl.getProgramInfoLog(p) || 'link');
+  }
   const u = {}, a = {};
   for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
     const name = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, '');
@@ -93,6 +118,25 @@ export function upload(gl, t, src) {
   gl.bindTexture(gl.TEXTURE_2D, t);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+}
+
+/**
+ * A picture fetched and decoded off the page's thread (2026-12-01). texImage2D of a fresh <img> decodes the JPEG right
+ * there, on the page: the boat's paintings took 1.2 s of its start that way. An ImageBitmap arrives decoded; so does an
+ * <img> whose decode() has resolved, the way left for a browser without createImageBitmap.
+ */
+export async function loadBitmap(url) {
+  if (globalThis.createImageBitmap) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`image ${url}: ${r.status}`);
+    const blob = await r.blob();
+    try { return await createImageBitmap(blob); } catch { /* an older createImageBitmap: the <img> below */ }
+  }
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = url;
+  await img.decode();
+  return img;
 }
 
 /**

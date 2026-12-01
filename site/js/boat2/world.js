@@ -141,13 +141,18 @@ export const thingsAt = (stop) => THINGS.filter((t) => t.stop === stop);
  * The thing that holds a route; a route nobody names opens on the laptop. The newspapers hold the Une and each article
  * (the paper picked); the drawer of records at the study holds the Archive's Crates; the frames hold the past versions.
  */
-export function thingOfRoute(name, params = {}) {
+export function thingOfRoute(name, params = {}, here = null) {
   if (name === 'portfolio' && params.room === 'crates') return thing('crates');
   if (name === 'echo' || name === 'presse') return thing('rack');
   if (name === 'version') return thing('frames');
   const byRoute = { home: 'laptop', radio: 'laptop', playlists: 'drawer', antenna: 'phone', ondes: 'board', booth: 'cabinet',
     articles: 'typewriter', atlas: 'chart', archives: 'shelves', portfolio: 'shelves', lectures: 'lectern', ecrits: 'lectern' };
-  return thing(byRoute[name] || 'laptop');
+  const t = thing(byRoute[name] || 'laptop');
+  // A page more than one thing holds — the Archive (the door's bookcase, the study's), the Atlas (the chart table, the
+  // map), the Antenna (the phone, the mast) — opens on the one where you stand (2026-12-01): the study's bookcase used to
+  // walk you back to the door's, and the lectern's Lectures, which lead to the Archive, did the same.
+  const near = here && t.stop !== here ? THINGS.find((x) => x.stop === here && x.route === t.route) : null;
+  return near || t;
 }
 
 /* --------------------------------------------------------------------------------------------- moving parts, per style */

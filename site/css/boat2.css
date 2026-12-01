@@ -10,6 +10,11 @@ html.boat2-on,html.boat2-on body{height:100%;overflow:hidden}
   --glyph:"Ma Shan Zheng","KaiTi","STKaiti",serif;
   position:fixed;z-index:20;left:0;right:0;top:0;bottom:var(--mb-h,64px);overflow:hidden;background:#0b0716;color:var(--ink);isolation:isolate;
   font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif}
+/* Coming in (2026-12-01): unseen until its first picture is drawn, then a fade over whatever was there — the map, when
+   boarding from it, which stays under it until then instead of a blank page. */
+.b2-root{transition:opacity .45s ease}
+.b2-root.b2-warming{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.b2-root{transition:none}}
 .b2-root[data-look="retro"]{--ink:#ffe7c2;--glass:rgba(20,26,22,.82);--line:rgba(255,179,71,.6);--hi:#ffb347;--hi2:#7fe0b6;--chip:rgba(255,231,194,.1);--chipOn:#f3ead6;--chipInk:#1f1a14;background:#0d0f0c}
 .b2-gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .b2-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

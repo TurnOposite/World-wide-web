@@ -28,6 +28,19 @@ Size: **S** = under an hour of work, **M** = a session, **L** = several sessions
 | U1 | **The Oracle account is on the Free Tier** (screenshots, 2026-11-13: plan type Free Tier, the trial's Universal Credits suspended since 5 Nov). Oracle can stop an Always Free server that looks idle for 7 days — CPU, network and memory all under 20 % — and the tower looks idle (0 listeners, 128 MB of 12 GB). Stopped is not deleted: it can be started again from the console. | Explained to him 2026-11-13; his worry: a budget alert does not stop spending | **needs Ortis**: go Pay As You Go or not. If yes, B1 first or right after |
 | U2 | **The same song twice across 05:00.** `scripts/repeats.mjs` on 2026-11-13, 14 days ahead: 13 tracks play in the last hours of a broadcast day and again in the first hour of the next, as close as 12 min (« zanzibar » 17/11 04:40 → 05:00, « Heavy Smoke » 21/11 04:52 → 05:13). Each day is dealt on its own (`buildDay`), and nothing looks at the day before. | Found, not fixed | **needs Ortis**: changing `buildDay` changes what plays from the moment the tower takes it (see the note under B2) |
 
+## New on 2026-12-01 — the painted boat, getting aboard, the start of songs
+
+Ortis, 2026-12-01: « fix why the website is super laggy … especially getting on the boat … the beginning of every
+song is not played », and first « the vaporwave and retrofuturist versions … with the interior room » on the site.
+
+| # | What | State | Needs |
+|---|---|---|---|
+| P1 | **The painted boat on the site** (vaporwave + retro-futurist, option B's deck, door, study and helm), where « Board the boat » leads; the first boat stays at `?boat=1` | **Built 2026-12-01** on `claude/boat-styles-2026-11-30` (WORKLOG 1/12): boarded in the same page, music uninterrupted, 0.85 s; every thing clicked in both looks | **« fire »** (he asked on 30/11 to push both; asked again because P2 changes the player for everyone) |
+| P2 | **Songs from their first note** | **Built 2026-12-01**, same branch: next file fetched ahead, switch on a timer at the boundary; two live boundaries started at 0.000 s | « fire », with P1 |
+| P3 | **The map's tab changes, smoother**: the camera moves a 5200 × 2600 plane and the browser repaints it at each flight (20–30 fps in headless, few long tasks); the motion blur is an SVG filter over the whole plane | Measured 2026-12-01, not changed | M — `site/js/world/camera.js`, `world.css`; measure on his laptop |
+| P4 | **The first boat (`?boat=1`)**: on his laptop it freezes 8.8 s on start and then draws almost nothing; it froze a Chrome tab on 1/12 | Reachable only by its address | **needs Ortis**: keep it, or retire it to `archive/` now the painted boat is the boat |
+| P5 | **A cassette picked out of the drawer**, by a click, not yet seen working in a browser (the drawer slides out; the check never found a cassette's spot) | Open | S — a smoke check once the spot is found |
+
 ## New on 2026-11-22 — a batch of updates, two guides, the music and the label sheet
 
 Ortis, 2026-11-22: « remove the boat option from the phone version only, send what files u have so far on the boat

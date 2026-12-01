@@ -422,6 +422,8 @@ export async function mountWorld({ router, site = {}, private: priv = false }) {
   // lightbox, the atlas, the dial) are the page's.
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    // put away while the boat is up (main.js toBoat): the arrows are the boat's then
+    if (!html.classList.contains('world-on')) return;
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
     const t = e.target;
     const free = t === document.body || t === html || (t instanceof Element && t.closest('.w-root') && !t.closest('.w-box'));

@@ -24,8 +24,14 @@ export function canvas(w, h) {
 function fit(g, s, w) {
   s = String(s || '');
   if (g.measureText(s).width <= w) return s;
-  while (s.length > 1 && g.measureText(s + '…').width > w) s = s.slice(0, -1);
-  return s + '…';
+  // the longest start that fits, found by halves: one letter at a time measured a long headline a hundred times over
+  // (the Une's papers spent 0.4 s in measureText, 2026-12-01)
+  let lo = 1, hi = s.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (g.measureText(s.slice(0, mid) + '…').width <= w) lo = mid; else hi = mid - 1;
+  }
+  return s.slice(0, lo) + '…';
 }
 /** Words wrapped into at most `max` lines of width `w`. */
 function wrap(g, s, w, max) {

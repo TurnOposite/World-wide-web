@@ -245,6 +245,93 @@ async function boot() {
   else if (wantWorld) world = await (await import('./world/world.js')).mountWorld({ router, site, private: atelierOn });
   // The map's editor, only for a tab that asked (?atelier=1); it never loads for anyone else.
   const atelier = world && atelierOn ? await (await import('./world/atelier.js')).mountAtelier({ world, published, draft, toast }) : null;
+
+  /*
+   * Between the map and the painted boat, in this same page (2026-12-01). Until then « Board the boat » was a new load:
+   * the whole site started again — a page with no front for a second or two, the in-between screen Ortis saw — the
+   * music stopped with the old page, and only then did the boat begin to build. Now the boat is built over the map,
+   * comes in once it has a picture, and the map is put away (kept, not thrown out: going back is as quick). The music
+   * never stops. The first boat (?boat=1) and the Atelier keep the old way, a new load.
+   */
+  let map = wantWorld ? world : null;
+  let boat = boatV === 2 ? world : null;
+  let switching = false;
+  let mapBubbles = 0;
+  let mapSize = '';
+  const sizeNow = () => `${innerWidth}x${innerHeight}`;
+  const setFront = (v) => {
+    boatVersion({ search: `?boat=${v}`, storage: session });
+    const u = new URL(location.href);
+    if (v) u.searchParams.set('boat', String(v)); else u.searchParams.delete('boat');
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+  };
+  const setWorld = (w) => { world = w; if (globalThis.radioTower) globalThis.radioTower.world = w; };
+  function sleepMap() {
+    if (!map) return;
+    map.root.style.display = 'none';
+    mapBubbles = map.bubbles.list.length;
+    map.bubbles.setCount(0);
+    mapSize = sizeNow();
+    document.documentElement.classList.remove('world-on');
+  }
+  function wakeMap() {
+    map.root.style.display = '';
+    document.documentElement.classList.add('world-on');
+    if (mapBubbles) map.bubbles.setCount(mapBubbles);
+    // the window changed size while the map slept: it measures itself again, as on any resize
+    if (mapSize && mapSize !== sizeNow()) dispatchEvent(new Event('resize'));
+  }
+  async function toBoat() {
+    if (switching || (boat && world === boat)) return;
+    if (atelier) { location.assign('?boat=2'); return; }
+    switching = true;
+    try {
+      setFront(2);
+      if (boat) boat.resume();
+      else boat = (await import('./boat2/boat2.js')).mountBoat2({ router, player });
+      setWorld(boat);
+      stage.stop();
+      // the page you were on opens on its thing aboard (or waits for « Step aboard », the first time)
+      await router.resolve({ fromPop: true });
+      wireBoat();
+      await boat.whenShown;
+      if (world === boat) sleepMap();
+    } finally { switching = false; }
+  }
+  async function toMap() {
+    if (switching || (map && world === map)) return;
+    if (!boat?.pause) { location.assign('?boat=0'); return; }
+    switching = true;
+    try {
+      setFront(0);
+      if (map) wakeMap();
+      else {
+        applyPages(resolveLayout(shown, { all: false }).pages.filter((d) => d.era !== 'past'));
+        map = await (await import('./world/world.js')).mountWorld({ router, site, private: false });
+        wireMap();
+      }
+      boat.pause();
+      setWorld(map);
+      syncStage();
+      await router.resolve({ fromPop: true });
+    } finally { switching = false; }
+  }
+  const plainClick = (e) => !(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+  function wireMap() {
+    const a = map?.root.querySelector('.w-aboard');
+    if (!a || a.dataset.wired) return;
+    a.dataset.wired = '1';
+    a.addEventListener('click', (e) => { if (!plainClick(e)) return; e.preventDefault(); toBoat(); });
+  }
+  function wireBoat() {
+    const a = boat?.root.querySelector('.b2-brand');
+    if (!a || a.dataset.wired) return;
+    a.dataset.wired = '1';
+    a.addEventListener('click', (e) => { if (!plainClick(e)) return; e.preventDefault(); toMap(); });
+  }
+  wireMap();
+  wireBoat();
+
   await router.start();
   // The first page is up: now the mini-player may fetch the listener's face (Lighter step 4).
   minibar.showFace();
@@ -273,7 +360,7 @@ async function boot() {
   } catch { /* no service workers here (a private window, an old browser): nothing to listen to */ }
 
   // For the e2e tests and for curious listeners with a console open.
-  globalThis.radioTower = { client, player, stage, settings, router, world, atelier, pulse: ctx.pulse || null };
+  globalThis.radioTower = { client, player, stage, settings, router, world, atelier, pulse: ctx.pulse || null, toBoat, toMap };
 }
 
 boot();
