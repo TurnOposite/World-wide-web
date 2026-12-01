@@ -80,7 +80,8 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
   await w.click('.w-tag[data-go="une"]');
   await w.waitForFunction(() => window.radioTower.world.current === 'une', null, { timeout: 8000 }).catch(() => {});
   const midFlight = await w.evaluate(() => ({ moving: window.radioTower.world.camera.moving, filter: document.querySelector('.w-plane').style.filter,
-    layer: document.querySelector('.w-plane').style.willChange, flip: document.querySelector('.w-flip')?.dataset.last, flipMs: Number(document.querySelector('.w-flip')?.dataset.ms) }));
+    layer: document.querySelector('.w-plane').style.willChange, flip: document.querySelector('.w-flip')?.dataset.last, flipMs: Number(document.querySelector('.w-flip')?.dataset.ms),
+    rootPx: document.querySelector('.w-root').style.getPropertyValue('--w-px'), darkPx: document.querySelector('.w-dark').style.getPropertyValue('--w-px') }));
   await settled('une');
   const une = await shot('une');
   const rest = await w.evaluate(async () => {
@@ -91,6 +92,9 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
   });
   check('…while it flies the plane gets its own layer; landed on Echo, the layer is dropped and the bubbles stop',
     midFlight.layer === 'transform' && rest.layer === '' && !rest.running && rest.drawn === 0, JSON.stringify({ midFlight, rest }));
+  // Written on the root, the grid's drift re-styled the whole map at every frame and held flights at 20–40 fps (2026-12-01).
+  check('…and the grid\'s drift is written on the ground (.w-dark) that reads it, not on the root the whole map inherits from',
+    midFlight.rootPx === '' && /px$/.test(midFlight.darkPx), JSON.stringify({ rootPx: midFlight.rootPx, darkPx: midFlight.darkPx }));
   check('…and the crossing plays the channel flip (MB-05), toward Echo, under 300 ms, hidden from assistive technology', midFlight.flip === 'echo' && midFlight.flipMs > 0 && midFlight.flipMs <= 300
     && await w.evaluate(() => document.querySelector('.w-flip').getAttribute('aria-hidden') === 'true' && getComputedStyle(document.querySelector('.w-flip')).pointerEvents === 'none'), JSON.stringify({ flip: midFlight.flip, ms: midFlight.flipMs }));
   check('the Une tag flies the camera to Echo: a real address, the motion blur only while moving', midFlight.moving && /wBlur/.test(midFlight.filter)
