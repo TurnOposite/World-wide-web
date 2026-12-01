@@ -82,7 +82,7 @@ export const quadCentre = (q) => { const Q = quadOf(q); return [Q.reduce((s, p) 
 /* ------------------------------------------------------------------------------------------------------- things */
 /**
  * Every thing: where it stands (stop), its hotspot per style (`hot`), what it is and what it opens. `route` is a page
- * (the router's address); `act` is something done on the boat itself (the lever, Stop time, stepping off). `rig` names
+ * (the router's address); `act` is something done on the boat itself (the lever, stepping off). `rig` names
  * how it moves, in rigs.js. `face` is where the camera turns when its page opens (default: the hotspot's centre).
  */
 const L = (vaporwave, retro) => ({ vaporwave, retro: retro ?? vaporwave });
@@ -125,8 +125,7 @@ export const THINGS = [
     hot: L([[1034, 462], [1196, 450], [1196, 570], [1034, 576]], [[1062, 455], [1266, 432], [1266, 584], [1062, 590]]), rig: 'sleeves' },
   { id: 'frames', stop: 'study', name: 'Past versions', obj: 'the framed pictures of the sites before this one', route: 'versions/v1', glyph: '舊',
     hot: L([1194, 244, 1382, 396], [1212, 268, 1372, 466]) },
-  { id: 'clock', stop: 'study', name: 'Stop time', obj: 'the ship\'s clock on station time', act: 'stop', glyph: '時', rig: 'clock',
-    hot: L([[193, 300], [232, 300], [232, 354], [193, 354]], [[191, 296], [235, 296], [235, 360], [191, 360]]) },
+  // (the ship's clock was « Stop time » until 2026-12-01; it is only painted now — boat2.js paintLive)
   // ---- the helm
   { id: 'wheel', stop: 'helm', name: 'The lake', obj: 'the helm: step off and see the boat from the water', act: 'outside', glyph: '舵', rig: 'wheel',
     hot: L([570, 372, 880, 560], [580, 378, 880, 566]) },

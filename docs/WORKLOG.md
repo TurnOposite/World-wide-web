@@ -4045,3 +4045,28 @@ This run finishes it on the same branch.
   Chrome tab once; it stays only at its address. The map's own tab changes run at 20–30 fps in headless with few long
   tasks: the camera moves a 5200 × 2600 plane and the browser repaints it, not a script — a task of its own.
 - **Self-test on this laptop:** `bash scripts/build-test.sh` fully green — 551 unit, 192/192 site, 26/26 Atelier, « the tower is sound ». Committed on `claude/boat-styles-2026-11-30`, **not pushed**: it waits for « fire ».
+
+## 2026-12-01 (later) — Stop time taken off the painted boat; both looks checked live
+
+Ortis, after `71bfab4` went live: « fire and figure out if the vaporwave and realist boat passed, and remove the
+"stop time" idk what that is tbh remove it safely without destroying anything else ». (« realist »: the
+retro-futurist look, the only other one.)
+
+- **Both looks, live, before any change:** the all-things probe (scratch, as in the entry above) against
+  `https://globe-trotter-ochre.vercel.app/` — every thing in vaporwave and in retro-futurist clicked on its spot in the
+  painting, each place's picture drawn, no error: 48/48.
+- **Stop time removed from the painted boat (`boat2/`).** It was the boat's freeze: the « Stop time » button in the
+  dock, the Escape key, and the ship's clock in the study as a thing to choose; it froze the scene, tinted it, and
+  labelled every thing and every way to walk. Gone: the button, the clock as a thing (`world.js` THINGS, now 19), the
+  labels' layer and their placing, the freeze tint in the shader (`uFreeze`), « Time flows / Time stopped » in the top
+  pill, the `frozen` / `choose` handles, their CSS. Kept: the ship's clock still painted on the study wall on station
+  time; Escape still puts back a thing in hand (and otherwise does nothing now); the dock, the places, the looks.
+  Two references the first pass left were found before any browser saw them: the resize handler still placed the
+  labels, and the laptop's screen was still handed `frozen` — both would have thrown.
+  **Checked in the browser (local):** no button, no labels' layer, no « Stop time » words, no clock in any dock, each
+  place drawn in both looks, Escape and a window resize leave no error, a thing still opens its page (23/23); and
+  the all-things probe again, 46/46 (the clock's two rows gone).
+- **Not touched:** the first boat (`?boat=1`) keeps its own Stop time — it is only reachable by its address, its smoke
+  checks are unchanged, and whether it stays at all is BACKLOG P4 (needs Ortis). `paint.js` keeps a `frozen` option
+  nobody passes any more (harmless default).
+- **Self-test on this laptop:** unit 551/551, Atelier 26/26, every boat and map check green. The site stage was red twice, both explained, neither the boat: (1) a second self-test (the map-flights session) ran at the same time on the same ports — port 8200 taken, another run's message on this run's tower; the pages and tower parts rerun alone on private ports: 118/119; (2) the one left, « in a drawer of folders … its card shown » (Crates), caught its card mid-fade: run three times on `71bfab4` (live, before this change) and three on this change, it failed once in three on each. A flaky check of the Crates page, not of this change; left as it is (BACKLOG P6).

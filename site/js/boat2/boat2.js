@@ -15,8 +15,9 @@
  * The two styles move differently (Ortis, 2026-11-30): vaporwave drifts — slow, floating, a VHS glitch between places
  * — and retro-futurist snaps — a spring that overshoots, an iris between places.
  *
- * Kept from the first boat, at Ortis's word: Stop time (Esc), smooth camera moves, the light on the station's clock,
- * the music's bass on the water and the lights, the three-position stream lever, things lifting under the pointer.
+ * Kept from the first boat, at Ortis's word: smooth camera moves, the light on the station's clock, the music's bass
+ * on the water and the lights, the three-position stream lever, things lifting under the pointer. Not Stop time (the
+ * scene frozen, every thing labelled): kept at first, taken out 2026-12-01 at his word (« idk what that is tbh »).
  *
  * The router does not know: it asks show(match) for a box, as it asks the map (world.js) and the first boat.
  */
@@ -48,7 +49,7 @@ const FULL_VS = 'attribute vec2 aP; void main(){ gl_Position = vec4(aP, 0.0, 1.0
 
 const COMMON = `
 precision highp float;
-uniform float uTime, uBass, uDark, uFreeze, uLook;
+uniform float uTime, uBass, uDark, uLook;
 uniform vec3 uTint;
 const vec2 PANO = vec2(${PANO_W}.0, ${PANO_H}.0);
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -58,19 +59,13 @@ vec2 pxOf(vec3 d, vec4 fr){
 }
 // WebGL 1 cannot repeat a 1408-wide texture: the panorama wraps here, by hand.
 vec3 tap(sampler2D t, vec2 p){ return texture2D(t, vec2(fract(p.x / PANO.x), clamp(p.y, 0.5, PANO.y - 0.5) / PANO.y)).rgb; }
-// The hour's light (the station's clock), the music on the lights, and the frozen look of Stop time, per style.
+// The hour's light (the station's clock) and the music on the lights.
 vec3 grade(vec3 c, vec2 sc){
   float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
   float em = smoothstep(0.8, 0.97, mx) * smoothstep(0.3, 0.55, mx - mn);
   c += c * em * uBass * 0.28;
   c = mix(c, c * vec3(0.30, 0.36, 0.52) + c * em * 0.9, uDark);
   c *= uTint;
-  if (uFreeze > 0.001) {
-    float l = dot(c, vec3(0.299, 0.587, 0.114));
-    vec3 f = uLook < 0.5 ? vec3(l * 0.9 + 0.08, l * 0.78 + 0.04, l + 0.12) * (0.93 + 0.07 * sin(sc.y * 1.5708))
-                         : vec3(l * 1.06 + 0.05, l * 0.9 + 0.03, l * 0.68);
-    c = mix(c, f, uFreeze);
-  }
   return c;
 }
 `;
@@ -296,7 +291,6 @@ export function mountBoat2({ router, player = null }) {
     <canvas class="b2-gl"></canvas>
     <img class="b2-still" alt="" hidden>
     <div class="b2-tip" hidden aria-hidden="true"><span class="b2-tg"></span><span><b></b><small></small></span></div>
-    <div class="b2-labels"></div>
     <section class="b2-panel" hidden aria-label="Page">
       <button type="button" class="b2-close"><span aria-hidden="true">×</span><span class="b2-closeT">Put it down</span></button>
       <div class="b2-box" tabindex="-1"></div>
@@ -306,7 +300,7 @@ export function mountBoat2({ router, player = null }) {
       <a class="b2-brand" href="?boat=0" data-external><span class="b2-seal">船</span><span>Radio Tower<small>Back to the map</small></span></a>
       <div class="b2-right">
         <div class="b2-looks" role="group" aria-label="Style of the boat">${LOOKS.map((k) => `<button type="button" data-look="${k}" aria-pressed="${k === look}">${LOOK_NAMES[k]}</button>`).join('')}</div>
-        <div class="b2-pill" role="status"><i></i><span class="b2-pillT">Time flows</span><span class="b2-clk"></span></div>
+        <div class="b2-pill" role="status"><i></i><span class="b2-clk"></span></div>
       </div>
     </header>
     <div class="b2-intro" hidden><span class="b2-seal">船台</span><h1>A radio on a houseboat</h1>
@@ -315,12 +309,11 @@ export function mountBoat2({ router, player = null }) {
     <nav class="b2-dock" aria-label="The boat">
       <div class="b2-stops" role="group" aria-label="Places on the boat"></div>
       <div class="b2-things" role="group" aria-label="Things here"></div>
-      <button class="b2-stop" type="button" aria-keyshortcuts="Escape"><span class="b2-seal" aria-hidden="true">停</span><span class="b2-stopT">Stop time</span></button>
     </nav>
     <p class="b2-say" aria-live="polite"></p>`;
   document.getElementById('minibar').before(root);
   const $ = (s) => root.querySelector(s);
-  const cv = $('.b2-gl'), panel = $('.b2-panel'), box = $('.b2-box'), tip = $('.b2-tip'), labels = $('.b2-labels');
+  const cv = $('.b2-gl'), panel = $('.b2-panel'), box = $('.b2-box'), tip = $('.b2-tip');
   const card = $('.b2-card'), intro = $('.b2-intro'), dockStops = $('.b2-stops'), dockThings = $('.b2-things'), say = $('.b2-say');
   const sayIt = (s) => { say.textContent = s; };
 
@@ -400,7 +393,7 @@ export function mountBoat2({ router, player = null }) {
   let A = { kind: 'pano', stop: 'deck', look };
   let B = null, mix = 0, transKind = 0;
   let flatA = { cx: 0.5, cy: 0.5, z: 1.04 }, flatB = { cx: 0.5, cy: 0.5, z: 1.04 };
-  let currentId = null, openId = null, hovered = null, hoverExtra = null, frozen = false, arriving = false, pending = null;
+  let currentId = null, openId = null, hovered = null, hoverExtra = null, arriving = false, pending = null;
   let dirty = true, worldT = 0, frames = 0, flash = 0, blur = new Spring(0), hovGlow = new Spring(0);
   let goSeq = 0, walking = null, panelShown = false, lastFace = null;
   const st = Object.fromEntries(THINGS.map((t) => [t.id, { hov: new Spring(0), open: new Spring(0) }]));
@@ -620,11 +613,9 @@ export function mountBoat2({ router, player = null }) {
     gl.uniform1f(Pg.u.uTime, worldT);
     gl.uniform1f(Pg.u.uBass, clamp(bass + flash, 0, 1.5));
     gl.uniform1f(Pg.u.uDark, sky.dark * 0.92);
-    gl.uniform1f(Pg.u.uFreeze, freezeS.x);
     gl.uniform1f(Pg.u.uLook, A.look === 'retro' ? 1 : 0);
     gl.uniform3fv(Pg.u.uTint, tint);
   }
-  const freezeS = new Spring(0);
 
   function flatUni(f) {
     const a = W / H;
@@ -659,11 +650,11 @@ export function mountBoat2({ router, player = null }) {
       const i0 = clamp(Math.floor(x), 0, 1), f = x - i0;
       let ang = lerp(turn[i0], turn[i0 + 1], f);
       const hv = st.lever.hov.x;
-      if (!frozen && !reduced) ang += (lk === 'vaporwave' ? Math.sin(worldT * 1.6) * 0.035 : Math.sin(worldT * 9) * 0.01) * hv;
+      if (!reduced) ang += (lk === 'vaporwave' ? Math.sin(worldT * 1.6) * 0.035 : Math.sin(worldT * 9) * 0.01) * hv;
       sp.set([1, ang, ...a.pivot[lk], 0, 0, ...a.patch[lk], 0, 0, 0, 0], n * 12);
       sq.set(a.px[lk].flat(), n * 8); n++;
       const h = RIGS.handset, hp = h.px[lk], lift = Math.max(st.phone.hov.x * 0.4, st.phone.open.x);
-      const bob = !frozen && !reduced && lk === 'vaporwave' ? Math.sin(worldT * 2.2) * 1.5 * lift : 0;
+      const bob = !reduced && lk === 'vaporwave' ? Math.sin(worldT * 2.2) * 1.5 * lift : 0;
       const ctr = quadCentre(hp);
       sp.set([1, (lk === 'vaporwave' ? -0.1 : 0.16) * lift, ...ctr, 0, -13 * lift + bob, ...h.patch[lk], 0, 0, 0, 0], n * 12);
       sq.set(hp.flat(), n * 8); n++;
@@ -671,7 +662,7 @@ export function mountBoat2({ router, player = null }) {
     if (L.kind === 'pano' && L.stop === 'helm') {
       const w = RIGS.wheel;
       let ang = wheelTurn.x;
-      if (!frozen && !reduced) ang += (lk === 'vaporwave' ? Math.sin(worldT * 0.9) * 0.16 : 0) * st.wheel.hov.x;
+      if (!reduced) ang += (lk === 'vaporwave' ? Math.sin(worldT * 0.9) * 0.16 : 0) * st.wheel.hov.x;
       sp.set([2, ang, ...w.ring[lk], ...w.hub[lk], 0, 0, w.rx[lk], w.squash[lk], w.reach, 0], n * 12);
       n++;
     }
@@ -757,7 +748,7 @@ export function mountBoat2({ router, player = null }) {
           if (from < Dw.n) drawMesh(Dw.cass, { mode: 1, tex: Dw.atlas, model: M, clip, alpha, first: from * Dw.perCass, count: (Dw.n - from) * Dw.perCass });
           for (const [i, s] of cassetteLift) {
             if (held?.i === i || s.x <= 0.002) continue;
-            const bob = look === 'vaporwave' && !frozen && !reduced ? Math.sin(worldT * 3 + i) * 0.004 * s.x : 0;
+            const bob = look === 'vaporwave' && !reduced ? Math.sin(worldT * 3 + i) * 0.004 * s.x : 0;
             drawMesh(Dw.cass, { mode: 1, tex: Dw.atlas, model: m4.trans([0, 0.034 * s.x + bob, Dw.slide * sl]), alpha, first: i * Dw.perCass, count: Dw.perCass });
           }
         }
@@ -775,7 +766,7 @@ export function mountBoat2({ router, player = null }) {
         drawMesh(Dr.back, { mode: 1, tex: Dr.bt, alpha, emis: 0.6 });
         drawMesh(Dr.walls, { mode: 2, color: Dr.color.map((c) => c * 0.35), alpha });
         gl.disable(gl.STENCIL_TEST);
-        const sway = look === 'vaporwave' && !frozen && !reduced ? Math.sin(worldT * 1.3) * 0.03 * op : 0;
+        const sway = look === 'vaporwave' && !reduced ? Math.sin(worldT * 1.3) * 0.03 * op : 0;
         for (const lf of Dr.leaves) {
           const ang = lf.sign * (op * 1.75 + sway);
           const M = m4.rotAt(lf.hinge, lf.axis, ang);
@@ -788,7 +779,7 @@ export function mountBoat2({ router, player = null }) {
       for (const p of rs.papers) {
         if (flying && flying.slot === p.i) continue;
         const l = p.lift.x;
-        const sway = look === 'vaporwave' && !frozen && !reduced ? Math.sin(worldT * 2 + p.i) * 0.006 * l : 0;
+        const sway = look === 'vaporwave' && !reduced ? Math.sin(worldT * 2 + p.i) * 0.006 * l : 0;
         const off = v3.add(v3.scale(p.n, 0.05 * l), v3.scale(p.u, 0.022 * l + sway));
         drawMesh(p.m, { mode: 1, tex: p.t, model: m4.trans(off), alpha, emis: 0.12 });
       }
@@ -799,7 +790,7 @@ export function mountBoat2({ router, player = null }) {
       if (rs.sleeves) rs.sleeves.forEach((sv, i) => {
         const k = sleeveS[i].x;
         if (k <= 0.002) return;
-        const float = look === 'vaporwave' && !frozen && !reduced ? Math.sin(worldT * 1.8 + i * 1.3) * 0.08 * k : 0;
+        const float = look === 'vaporwave' && !reduced ? Math.sin(worldT * 1.8 + i * 1.3) * 0.08 * k : 0;
         const M = m4.trans(v3.scale(sv.down, 1 - Math.min(1.08, k * 0.85 + float * 0.1)));
         const Mv = m4.trans(v3.scale(sv.down, 1 - Math.min(1.3, k * 1.05 + float * 0.1)));
         drawMesh(sv.vm, { mode: 1, tex: sv.vt, model: Mv, clip: sv.clip, alpha });
@@ -859,10 +850,10 @@ export function mountBoat2({ router, player = null }) {
     // its face turns from the room to you; vaporwave turns once more on the way, retro flips into place
     let r = v3.norm(v3.mix([1, 0, 0], b.r, clamp(k, 0, 1)));
     let n = v3.norm(v3.mix([0, 0, 1], v3.scale(b.f, -1), clamp(k, 0, 1)));
-    const spin = rs.lk === 'vaporwave' ? (1 - clamp(k, 0, 1)) * Math.PI * 1.2 + (frozen || reduced ? 0 : Math.sin(worldT * 1.4) * 0.12 * k) : 0;
+    const spin = rs.lk === 'vaporwave' ? (1 - clamp(k, 0, 1)) * Math.PI * 1.2 + (reduced ? 0 : Math.sin(worldT * 1.4) * 0.12 * k) : 0;
     let u = v3.norm(v3.cross(n, r)); r = v3.cross(u, n);
     if (spin) { const Rm = m4.rot(u, spin); r = m4.apply(Rm, r); n = m4.apply(Rm, n); }
-    const bob = rs.lk === 'vaporwave' && !frozen && !reduced ? Math.sin(worldT * 2.1) * 0.003 * k : 0;
+    const bob = rs.lk === 'vaporwave' && !reduced ? Math.sin(worldT * 2.1) * 0.003 * k : 0;
     return frameM(r, u, n, v3.add(pos, v3.scale(b.u, bob)));
   }
 
@@ -888,7 +879,6 @@ export function mountBoat2({ router, player = null }) {
     const g = (t) => Number(p.find((x) => x.type === t)?.value || 0);
     return { h: g('hour'), m: g('minute'), s: g('second') };
   };
-  let frozenTime = null;
   function paintLive(now) {
     if (!gl) return;
     const L = A, rs = L.kind === 'pano' ? rigsFor(L.stop, L.look) : null;
@@ -897,7 +887,7 @@ export function mountBoat2({ router, player = null }) {
       if (r.laptop && now - lastScreen > 66) {
         const t = player?.onAir;
         const pos = player?.livePosition?.() ?? 0, dur = t ? (t.endsAt - t.startsAt) / 1000 : 0;
-        paint.screen(r.laptop.c, r.lk, { title: t?.title || '', artist: t?.artist || '', stream: streams.length > 1 ? nameOf(client?.channel ?? onAirSlug) : '', progress: dur ? pos / dur : 0, bass, t: worldT, on: st.laptop.hov.x, frozen });
+        paint.screen(r.laptop.c, r.lk, { title: t?.title || '', artist: t?.artist || '', stream: streams.length > 1 ? nameOf(client?.channel ?? onAirSlug) : '', progress: dur ? pos / dur : 0, bass, t: worldT, on: st.laptop.hov.x });
         upload(gl, r.laptop.t, r.laptop.c);
       }
       if (r.board && (r.board.drawn !== boardT0 || boardFlip < 1)) {
@@ -906,14 +896,15 @@ export function mountBoat2({ router, player = null }) {
         r.board.drawn = boardT0;
       }
       if (r.doors && Math.max(st.cabinet.open.x, st.cabinet.hov.x) > 0.01 && now - r.doors.drawn > 50) {
-        paint.booth(r.doors.bc, r.lk, { t: worldT, bass, frozen });
+        paint.booth(r.doors.bc, r.lk, { t: worldT, bass });
         upload(gl, r.doors.bt, r.doors.bc);
         r.doors.drawn = now;
       }
       if (r.clock) {
-        const tm = frozen ? frozenTime || parisHMS() : parisHMS();
-        const key = `${tm.h}:${tm.m}:${tm.s}:${Math.round(st.clock.hov.x * 10)}`;
-        if (r.clock.drawn !== key) { paint.dial(r.clock.c, r.lk, { ...tm, face: r.clock.face, glow: st.clock.hov.x * 0.8 }); upload(gl, r.clock.t, r.clock.c); r.clock.drawn = key; }
+        // the ship's clock on station time: painted on the wall, not a thing to choose since Stop time went
+        const tm = parisHMS();
+        const key = `${tm.h}:${tm.m}:${tm.s}`;
+        if (r.clock.drawn !== key) { paint.dial(r.clock.c, r.lk, { ...tm, face: r.clock.face, glow: 0 }); upload(gl, r.clock.t, r.clock.c); r.clock.drawn = key; }
       }
     }
     if (now - lastScreen > 66) lastScreen = now;
@@ -998,7 +989,7 @@ export function mountBoat2({ router, player = null }) {
   }
   async function goOutside() {
     if (walking) await walking;
-    closePanel(); putBack(); freeze(false);
+    closePanel(); putBack();
     await flatTex(look).p;
     const run = (async () => {
       const from = A, r = OUTSIDE[look][from.kind === 'pano' ? from.stop : 'deck'];
@@ -1076,7 +1067,7 @@ export function mountBoat2({ router, player = null }) {
       if (lk !== look) return;
       const todo = STOP_ORDER.filter((s) => !rigCache.has(`${s}-${lk}`));
       if (!todo.length) return;
-      if (walking || anims.size || held || flying || frozen) { warmT = setTimeout(next, 400); return; }
+      if (walking || anims.size || held || flying) { warmT = setTimeout(next, 400); return; }
       const s = todo.find((x) => texs.get(`${x}-${lk}`)?.ready);
       if (s) rigsFor(s, lk);
       warmT = setTimeout(() => idle(next), s ? 300 : 600);
@@ -1224,9 +1215,7 @@ export function mountBoat2({ router, player = null }) {
   function activate(id, extra = null) {
     const t = thing(id);
     if (!t) return;
-    if (frozen) freeze(false);
     if (t.act === 'lever') { pullLever(); return; }
-    if (t.act === 'stop') { freeze(true); return; }
     if (t.act === 'outside') { goOutside(); return; }
     if (id === 'drawer' && extra?.cassette != null) { pickCassette(extra.cassette); return; }
     if (id === 'rack' && extra?.paper != null) { pickPaper(extra.paper); return; }
@@ -1239,7 +1228,6 @@ export function mountBoat2({ router, player = null }) {
     currentId = id;
     if (openId && openId !== id) closePanel();
     putBack();
-    if (frozen) freeze(false);
     if (mode !== 'stop' || stop !== t.stop) await walkTo(t.stop, wantPanel ? null : viewOf(t.stop));
     if (seq !== goSeq) return;
     if (wantPanel) await openPanel(id);
@@ -1313,89 +1301,6 @@ export function mountBoat2({ router, player = null }) {
     setTimeout(() => { if (router.currentRoute() !== route) router.go(route); else goToThing('rack'); }, reduced ? 0 : flying.dur * 0.75);
   }
 
-  /* ---- Stop time */
-  function freeze(on) {
-    if (on === frozen) return;
-    frozen = on;
-    freezeS.to = on ? 1 : 0;
-    root.classList.toggle('frozen', on);
-    frozenTime = on ? parisHMS() : null;
-    $('.b2-pillT').textContent = on ? 'Time stopped' : 'Time flows';
-    $('.b2-stopT').textContent = on ? 'Resume' : 'Stop time';
-    if (on) {
-      wasOpen = openId;
-      closePanel(); putBack();
-      showLabels();
-      sayIt('Time stopped. Everything here is labelled; choose where to go.');
-      labels.querySelector('button')?.focus({ preventScroll: true });
-    } else {
-      labels.replaceChildren();
-      if (wasOpen && wasOpen === currentId && mode === 'stop' && thing(wasOpen).stop === stop) openPanel(wasOpen);
-      wasOpen = null;
-    }
-  }
-  let wasOpen = null;
-  function showLabels() {
-    labels.replaceChildren();
-    if (mode === 'outside') {
-      for (const s of STOP_ORDER) {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'b2-lb'; b.dataset.stop = s;
-        b.innerHTML = `<b>${STOPS[s].name}</b><small>step aboard here</small>`;
-        labels.append(b);
-      }
-    } else {
-      for (const t of thingsAt(stop)) {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'b2-lb'; b.dataset.thing = t.id;
-        b.innerHTML = `<span class="b2-lg" aria-hidden="true">${t.glyph}</span><span><b></b><small></small></span>`;
-        b.querySelector('b').textContent = t.name; b.querySelector('small').textContent = t.obj;
-        labels.append(b);
-      }
-      for (const s of [...WALK[stop], 'lake']) {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'b2-lb walk'; b.dataset.stop = s;
-        b.innerHTML = `<span class="b2-lg" aria-hidden="true">${s === 'lake' ? '湖' : '步'}</span><span><b>${s === 'lake' ? 'The lake' : STOPS[s].name}</b><small>${s === 'lake' ? 'step off, see the boat' : 'walk there'}</small></span>`;
-        labels.append(b);
-      }
-    }
-    placeLabels();
-  }
-  function placeLabels() {
-    if (!frozen) return;
-    const placed = [];
-    const hits = (a) => placed.some((q) => a.x < q.x + q.w + 6 && a.x + a.w + 6 > q.x && a.y < q.y + q.h + 6 && a.y + a.h + 6 > q.y);
-    const rv = reserve();
-    let edge = 0;
-    for (const b of labels.children) {
-      let p = null;
-      if (b.dataset.thing) { const t = thing(b.dataset.thing), [px, py] = quadCentre(t.hot[look]); p = pxToScreen(stop, px, py); }
-      else if (mode === 'outside' && b.dataset.stop) { const r = OUTSIDE[look][b.dataset.stop]; p = flatToScreen(flatA, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2); }
-      const w = b.offsetWidth, h = b.offsetHeight;
-      let at;
-      if (p && p.x > 0 && p.x < W && p.y > rv.top && p.y < H - rv.bottom) {
-        const fit = ([x, y]) => ({ w, h, x: clamp(x, 8, W - 8 - w), y: clamp(y, rv.top, H - rv.bottom - h) });
-        const tries = [[p.x - w / 2, p.y - 14 - h], [p.x + 12, p.y - h / 2], [p.x - 12 - w, p.y - h / 2], [p.x - w / 2, p.y + 14]].map(fit);
-        at = tries.find((t) => !hits(t)) || tries[0];
-        b.classList.remove('off');
-      } else {
-        // out of view (behind you, above): along the left edge, in the order they come
-        at = { w, h, x: 12, y: rv.top + 8 + edge * (h + 6) };
-        edge++;
-        b.classList.add('off');
-      }
-      placed.push(at);
-      b.style.left = `${at.x}px`; b.style.top = `${at.y}px`;
-    }
-  }
-  labels.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.thing) { freeze(false); activate(b.dataset.thing); }
-    else if (b.dataset.stop === 'lake') { freeze(false); goOutside(); }
-    else if (b.dataset.stop) { freeze(false); goStop(b.dataset.stop); }
-  });
-
   async function goStop(s) {
     if (s === 'lake') { goOutside(); return; }
     ++goSeq;
@@ -1405,7 +1310,7 @@ export function mountBoat2({ router, player = null }) {
 
   /* ========================================================================================= the dock */
   dockStops.innerHTML = [...STOP_ORDER, 'lake'].map((s, i) => `<button type="button" class="b2-dk" data-stop="${s}" aria-keyshortcuts="${i + 1}"><span class="g" aria-hidden="true">${{ deck: '甲板', door: '門', study: '書房', helm: '舵', lake: '湖' }[s]}</span><span class="t">${s === 'lake' ? 'The lake' : STOPS[s].short}</span></button>`).join('');
-  dockStops.addEventListener('click', (e) => { const b = e.target.closest('[data-stop]'); if (b) { if (frozen) freeze(false); goStop(b.dataset.stop); } });
+  dockStops.addEventListener('click', (e) => { const b = e.target.closest('[data-stop]'); if (b) goStop(b.dataset.stop); });
   dockThings.addEventListener('click', (e) => { const b = e.target.closest('[data-thing]'); if (b) activate(b.dataset.thing); });
   function paintDock() {
     const here = mode === 'outside' ? 'lake' : stop;
@@ -1420,7 +1325,6 @@ export function mountBoat2({ router, player = null }) {
     root.dataset.mode = mode;
     root.dataset.stop = mode === 'outside' ? '' : stop;
   }
-  $('.b2-stop').addEventListener('click', () => freeze(!frozen));
   $('.b2-looks').addEventListener('click', (e) => { const b = e.target.closest('[data-look]'); if (b) setLook(b.dataset.look); });
 
   /* =============================================================================== pointing, dragging */
@@ -1546,10 +1450,10 @@ export function mountBoat2({ router, player = null }) {
   const typing = (t) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   addEventListener('keydown', (e) => {
     if (paused || e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
-    if (e.key === 'Escape') { e.preventDefault(); if (held) putBack(); else freeze(!frozen); return; }
+    if (e.key === 'Escape') { if (held) { e.preventDefault(); putBack(); } return; }
     if (panel.contains(e.target) || card.contains(e.target)) return;
     const n = parseInt(e.key, 10);
-    if (n >= 1 && n <= 5) { if (frozen) freeze(false); goStop([...STOP_ORDER, 'lake'][n - 1]); return; }
+    if (n >= 1 && n <= 5) { goStop([...STOP_ORDER, 'lake'][n - 1]); return; }
     if (mode === 'stop' && !B && /^Arrow(Left|Right|Up|Down)$/.test(e.key) && !panel.contains(document.activeElement)) {
       e.preventDefault();
       const k = e.key === 'ArrowLeft' ? [-1, 0] : e.key === 'ArrowRight' ? [1, 0] : e.key === 'ArrowUp' ? [0, -1] : [0, 1];
@@ -1602,7 +1506,7 @@ export function mountBoat2({ router, player = null }) {
     dirty = true;
   }
   let rz = 0;
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { size(); placeSurface(); placeLabels(); }, 120); });
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { size(); placeSurface(); }, 120); });
   css.addEventListener('load', () => { size(); placeSurface(); });
 
   function paintSky() {
@@ -1627,8 +1531,8 @@ export function mountBoat2({ router, player = null }) {
     slow = lastNow && now - lastNow > 150 ? slow + (now - lastNow > 250 ? 3 : 1) : 0;
     lastNow = now;
     try {
-      if (!frozen && !reduced) worldT += dt;
-      const sound = visible && !frozen ? player?.stage?.listen?.(now) || null : null;
+      if (!reduced) worldT += dt;
+      const sound = visible ? player?.stage?.listen?.(now) || null : null;
       bass = lerp(bass, sound ? clamp(sound.low ?? sound.overall ?? 0, 0, 1) : 0, 0.25);
       hit = sound?.hit ? 1 : hit * 0.9;
       flash *= Math.pow(0.04, dt);
@@ -1642,7 +1546,7 @@ export function mountBoat2({ router, player = null }) {
       sleeveS[0].to = st.crates.open.to; sleeveS[1].to = st.crates.open.to;
       sleeveS[0].step(dt, sp);
       if (sleeveS[0].x > 0.25 || sleeveS[1].to === 0 || reduced) sleeveS[1].step(dt, sp);
-      lever.step(dt, sp); wheelTurn.step(dt, sp); blur.step(dt, SPRING.vaporwave); hovGlow.step(dt, sp); freezeS.step(dt, [60, 15]);
+      lever.step(dt, sp); wheelTurn.step(dt, sp); blur.step(dt, SPRING.vaporwave); hovGlow.step(dt, sp);
       for (const [i, s] of cassetteLift) { s.step(dt, sp); if (s.to === 0 && Math.abs(s.x) < 0.001) cassetteLift.delete(i); }
       if (held) held.t.step(dt, sp);
       if (stop === 'door' && gl) rigsFor('door', look).papers?.forEach((p) => p.lift.step(dt, sp));
@@ -1651,7 +1555,6 @@ export function mountBoat2({ router, player = null }) {
         paintLive(now);
         draw();
         if (openId) placeSurface();
-        if (frozen) placeLabels();
         // the boat comes in over whatever was there (the map, when boarding from it) once it has a picture to show
         if (ready && !shown) { shown = true; root.classList.remove('b2-warming'); markShown(); }
       }
@@ -1712,7 +1615,6 @@ export function mountBoat2({ router, player = null }) {
     get stop() { return mode === 'outside' ? null : stop; },
     get mode() { return mode; },
     get look() { return look; },
-    get frozen() { return frozen; },
     get frames() { return frames; },
     get lastError() { return lastError; },
     get hovered() { return hovered; },
@@ -1775,7 +1677,7 @@ export function mountBoat2({ router, player = null }) {
       if (paused) return;
       paused = true;
       ++goSeq; queued = null; pending = null;
-      putBack(); closePanel(); if (frozen) freeze(false); setHover(null); showTip(null);
+      putBack(); closePanel(); setHover(null); showTip(null);
       root.style.display = 'none';
       document.documentElement.classList.remove('boat-on', 'boat2-on');
     },
@@ -1788,7 +1690,6 @@ export function mountBoat2({ router, player = null }) {
       size();
       if (!looping) { looping = true; last = performance.now(); requestAnimationFrame(frame); }
     },
-    choose: () => freeze(!frozen),
   };
   // `arriving` ends when the boat is first shown (seen) or when the visitor steps aboard
   started.then(() => { if (seen) arriving = false; });

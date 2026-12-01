@@ -35,7 +35,6 @@ html.boat2-on,html.boat2-on body{height:100%;overflow:hidden}
 [data-look="retro"] .b2-looks button[aria-pressed="true"]{background:linear-gradient(#f6ecd4,#d8c49a);box-shadow:inset 0 1px 0 #fff}
 .b2-pill{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--glass);box-shadow:0 0 0 1px var(--line);font:600 13px/1 "Source Sans 3",sans-serif}
 .b2-pill i{width:8px;height:8px;border-radius:50%;background:var(--hi)}
-.b2-root.frozen .b2-pill i{background:#ff5a4a}
 .b2-clk{font-variant-numeric:tabular-nums;opacity:.8}
 
 /* ---- the dock: places, the things here, the style, Stop time */
@@ -50,9 +49,7 @@ html.boat2-on,html.boat2-on body{height:100%;overflow:hidden}
 .b2-dk .g,.b2-th .g{font:400 16px/1 var(--glyph);opacity:.9}
 .b2-dk[aria-current="true"],.b2-th[aria-current="true"]{background:var(--chipOn);color:var(--chipInk)}
 .b2-dk:hover,.b2-th:hover{box-shadow:inset 0 0 0 1px var(--hi)}
-.b2-dk:focus-visible,.b2-th:focus-visible,.b2-stop:focus-visible,.b2-lb:focus-visible,.b2-looks button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
-.b2-stop{margin-left:auto;flex:none;position:sticky;right:0;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border:0;border-radius:5px;background:var(--chipOn);color:var(--chipInk);cursor:pointer;font:700 14px/1 "Source Sans 3",sans-serif}
-.b2-root.frozen .b2-stop{background:#ff5a4a;color:#fff4ea}
+.b2-dk:focus-visible,.b2-th:focus-visible,.b2-looks button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .b2-root[data-mode="outside"] .b2-things{display:none}
 
 /* ---- the tip under the pointer */
@@ -64,17 +61,6 @@ html.boat2-on,html.boat2-on body{height:100%;overflow:hidden}
 [data-look="vaporwave"] .b2-tip{box-shadow:0 0 0 1px var(--line),0 0 22px rgba(255,122,217,.25)}
 
 /* ---- Stop time: every thing here, labelled */
-.b2-labels{position:absolute;inset:0;z-index:7;pointer-events:none}
-.b2-lb{position:absolute;pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:260px;padding:6px 12px 6px 6px;border:0;border-radius:6px;background:var(--chipOn);color:var(--chipInk);text-align:left;cursor:pointer;font:14px/1.15 "Source Sans 3",sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)}
-.b2-lb b{display:block}
-.b2-lb small{display:block;opacity:.7;font-size:12px}
-.b2-lg{display:grid;place-items:center;min-width:30px;height:30px;border-radius:4px;background:var(--chipInk);color:var(--chipOn);font:400 17px/1 var(--glyph)}
-.b2-lb.walk{background:var(--glass);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-.b2-lb.walk .b2-lg{background:var(--hi);color:#1b0b26}
-.b2-lb.off{opacity:.92}
-.b2-lb.off::before{content:"←";margin-right:-2px;opacity:.6}
-[data-look="vaporwave"] .b2-root.frozen .b2-lb,[data-look="vaporwave"].frozen .b2-lb{animation:b2-bob 4s ease-in-out infinite}
-[data-look="retro"].frozen .b2-lb{animation:b2-pop .42s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes b2-bob{50%{translate:0 -3px}}
 @keyframes b2-pop{from{scale:.6;opacity:0}to{scale:1;opacity:1}}
 
@@ -168,5 +154,4 @@ html.boat2-on,html.boat2-on body{height:100%;overflow:hidden}
   .b2-panel.held.in,.b2-panel.surface.in,.b2-card.in{transition:opacity .15s linear!important;animation:none!important}
   .b2-panel.held,.b2-panel.held.in{transform:translate(-50%,0)}
   .b2-panel.surface,.b2-panel.surface.in{clip-path:none}
-  .b2-lb{animation:none!important}
 }

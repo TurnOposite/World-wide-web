@@ -40,6 +40,7 @@ song is not played », and first « the vaporwave and retrofuturist versions …
 | P3 | **The map's tab changes, smoother**: the camera moves a 5200 × 2600 plane and the browser repaints it at each flight (20–30 fps in headless, few long tasks); the motion blur is an SVG filter over the whole plane | Measured 2026-12-01, not changed | M — `site/js/world/camera.js`, `world.css`; measure on his laptop |
 | P4 | **The first boat (`?boat=1`)**: on his laptop it freezes 8.8 s on start and then draws almost nothing; it froze a Chrome tab on 1/12 | Reachable only by its address | **needs Ortis**: keep it, or retire it to `archive/` now the painted boat is the boat |
 | P5 | **A cassette picked out of the drawer**, by a click, not yet seen working in a browser (the drawer slides out; the check never found a cassette's spot) | Open | S — a smoke check once the spot is found |
+| P6 | **The Crates drawer check is flaky** (« in a drawer of folders … the one under the pointer is picked up, its card shown »): it reads the card while it fades in (`card` 0.10, `lift` 7). Once in three on `71bfab4` and on the next commit, 2026-12-01; red on GitHub on `0e4e5fb` too | Open | S — wait for the card's transition to end before reading it, as the cast reel's slide now does (`scripts/smoke/pages.mjs`) |
 
 ## New on 2026-11-22 — a batch of updates, two guides, the music and the label sheet
 

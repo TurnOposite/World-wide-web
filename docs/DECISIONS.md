@@ -4376,3 +4376,15 @@ eight 1408 × 704 paintings and two outside views, at 4 bytes a pixel). A listen
 than one boundary's delay. The second `<audio>` downloads the head of each next track once per track (a few hundred
 KB, which the real element then reads from the cache): no extra download on balance. A phone still plays from one
 element; the silent one never plays, so a locked screen sees nothing new.
+
+## 2026-12-01 — No Stop time on the painted boat
+
+**Context.** Stop time came from the first boat and was kept on the painted one « at Ortis's word » (boat2.js
+header). Seeing it live, he did not know what it was and asked for it to go (« remove the "stop time" idk what that
+is tbh … safely »).
+
+**Decision.** The painted boat has no Stop time: no button, no Escape freeze, the study's clock is no longer a thing
+to choose. The clock stays painted on the wall, on station time. The first boat (`?boat=1`) is left as it is.
+
+**Consequences.** One way of seeing every thing at once is gone; the dock already lists the things where you stand
+and the places to walk to, so nothing becomes unreachable. Escape now only puts back a thing in hand.
