@@ -4070,3 +4070,50 @@ retro-futurist look, the only other one.)
   checks are unchanged, and whether it stays at all is BACKLOG P4 (needs Ortis). `paint.js` keeps a `frozen` option
   nobody passes any more (harmless default).
 - **Self-test on this laptop:** unit 551/551, Atelier 26/26, every boat and map check green. The site stage was red twice, both explained, neither the boat: (1) a second self-test (the map-flights session) ran at the same time on the same ports — port 8200 taken, another run's message on this run's tower; the pages and tower parts rerun alone on private ports: 118/119; (2) the one left, « in a drawer of folders … its card shown » (Crates), caught its card mid-fade: run three times on `71bfab4` (live, before this change) and three on this change, it failed once in three on each. A flaky check of the Crates page, not of this change; left as it is (BACKLOG P6).
+
+## 2026-12-01 — the map's tab changes, smooth: the grid's drift no longer re-styles the whole map
+
+Ortis, 2026-12-01: « the transitions are not smooth at all ». The boat's half of that was fixed earlier today (entry
+above); the map's own flights between windows were left at 20–30 fps as BACKLOG P3. This run is P3, on its own branch
+`claude/smooth-flights-2026-12-01`, cut from `71bfab4`.
+
+- **Measured first, on this laptop.** Headless Chrome (`--headless=new`, the real Iris Xe), 1280 × 720 at 1.5×
+  (1920 × 1080 at 150 %), music playing from local tones. No game running (`tasklist`: Steam idle, no Warframe); a
+  page that only clears a full-screen WebGL canvas drew 60 fps, so the GPU was free. Flights radio → playlists →
+  atlas → antenna → radio, five rounds, the first round apart (tiles drawn for the first time). The page idles at 60.
+- **The cause was not the blur.** Switching suspects off one at a time: the SVG motion blur, `will-change`, the
+  minimap, the bubbles, the backdrop blur, the visualiser each moved the warm flights by a few fps, inside the noise.
+  One thing moved them by ten: the camera's `onPaint` wrote `--w-px` / `--w-py` (the grid's drift with the camera)
+  and `--w-mix` on the map's root at every frame. A custom property set on the root is inherited by every element
+  of the map, so each frame re-styled all of it — main-thread rendering work, cut into frames short enough never to
+  show as a long task, which is why the 1/12 probe read it as « raster, not script ».
+- **The change (`site/js/world/world.js`).** The drift is read by `.w-dark` alone (its `::after` grid), so it is
+  written there. The mix, read all over the far layer, the plane's paper and the dials, stays on the root but is
+  written only when its value changes: on a crossing between Zone and Echo, not on a flight within a half. The look
+  is unchanged — the grid drifts as before, the paper still fades in across the seam (checked: the grid's position
+  follows the camera at each landing, the mix goes 0 → 1 → 0 radio → atlas → antenna). The motion blur and the
+  `will-change` toggle are kept: with the fix in, turning either off changes nothing measurable, so there is no
+  lighter blur to compare.
+- **Before / after, interleaved, same page, 5 rounds, warm rounds averaged** (« before » = the fixed code with the
+  old root writes put back, so nothing else differs):
+
+  | run | before: mean fps · p95 frame gap · worst | after |
+  |---|---|---|
+  | 1 | 47 · 43 ms · 83 ms | 56 · 24 ms · 67 ms |
+  | 2 | 47 · 43 ms · 84 ms | 56 · 24 ms · 67 ms |
+  | 3 | 48 · 43 ms · 100 ms | 58 · 23 ms · 50 ms |
+
+  Earlier « before » runs in the same session read 22–40 fps when the laptop was busier; the gap between the two held
+  every time. What is left: a few 50–80 ms frames mid-flight in the first rounds after a load, while parts of the
+  map come into view for the first time; by the third round the flights run at 58–60 fps with no frame over 34 ms.
+- **A guard in the smoke (`scripts/smoke/world.mjs`):** mid-flight, the drift is on `.w-dark` and not on the root.
+- **Not checked:** on his laptop with a visible window (headless on the same machine is the closest stand-in), on a
+  phone (the blur and the pull-back are off there anyway), the first-flight hitches (a task of its own if he still
+  feels them).
+- **Self-test on this laptop:** `bash scripts/build-test.sh` fully green on the last run — 551 unit, 193/193 site
+  (the new guard included), 26/26 Atelier, « the tower is sound ». The two runs before it went red elsewhere while
+  another session was firing and running its own self-test on the same laptop (and once on the same ports): the
+  painted boat's drawer click (green twice when the world part ran alone), the character-select slide (the 1/12
+  flake), the Crates drawer hover, the tower smoke losing `radioTower`. The pages and tower parts run alone failed
+  the same way on `71bfab4`. None came back on a quiet laptop. Committed on `claude/smooth-flights-2026-12-01`, **not pushed**: it waits
+  for « fire ».

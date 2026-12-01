@@ -179,7 +179,8 @@ export async function mountWorld({ router, site = {}, private: priv = false }) {
   far.setAttribute('aria-hidden', 'true');
   // Echo's ash falls on the paper, behind the windows: on the far layer, under the plane, whose paper fades out over Echo.
   const ashCanvas = el('canvas', 'w-ash');
-  far.append(el('i', 'w-dark'), el('i', 'w-light'), ashCanvas);
+  const dark = el('i', 'w-dark');
+  far.append(dark, el('i', 'w-light'), ashCanvas);
   const bubbleCanvas = el('canvas', 'w-bubbles');
   bubbleCanvas.setAttribute('aria-hidden', 'true');
   const bubbles = new Bubbles(bubbleCanvas);
@@ -290,9 +291,14 @@ export async function mountWorld({ router, site = {}, private: priv = false }) {
   const camera = new Camera(plane, {
     blur: defs.querySelector('feGaussianBlur'),
     onPaint: (cam, mix) => {
-      root.style.setProperty('--w-mix', mix.toFixed(3));
-      root.style.setProperty('--w-px', `${(cam.tx * 0.22).toFixed(1)}px`);
-      root.style.setProperty('--w-py', `${(cam.ty * 0.22).toFixed(1)}px`);
+      // Called at every frame of a flight. A custom property set on the root is inherited by every element of the
+      // map, so each write re-styles all of it: the grid's drift, written there, held flights at 20–40 fps on Ortis's
+      // laptop (2026-12-01). The drift is read by .w-dark alone, so it is written there; the mix, read all over,
+      // stays on the root but is written only when it changes (on a crossing, not on a flight within a half).
+      const m = mix.toFixed(3);
+      if (root.style.getPropertyValue('--w-mix') !== m) root.style.setProperty('--w-mix', m);
+      dark.style.setProperty('--w-px', `${(cam.tx * 0.22).toFixed(1)}px`);
+      dark.style.setProperty('--w-py', `${(cam.ty * 0.22).toFixed(1)}px`);
       root.classList.toggle('w-at-echo', mix > 0.5);
       bubbles.follow(mix, cam.tx);
       minimap.draw(cam, current);
