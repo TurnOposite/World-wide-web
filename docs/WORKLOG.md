@@ -4217,3 +4217,5 @@ there's no pictures. They're just like weird red things. So rework those. »
   The sights test asks Sydney instead of Budapest, whose sights were wrong. Novo Hamburgo's check counts the newspaper
   columns without the photos above them.
 - **Proof.** Full self-test: green, 561/561 unit tests, 198/198 site checks and 27/27 Atelier checks, 14 min 18 s on the battery with Premiere open (the same parts took 10 min 43 s before). The first run was red on a typo in the new phone check; the second was cut by a restart of the laptop. Not pushed.
+- **Published** at Ortis's word (« Yes, publish »): `8c46884` on GitHub, Vercel and the tower, 5 min 1 s, GitHub's self-test green.
+  Looked at live: 26 countries, no Chile, all 364 photo files answer on both addresses with no metadata, no page error.
