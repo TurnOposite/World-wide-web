@@ -93,3 +93,17 @@ test('no frontier runs across the whole map: an outline over the date line stays
     }
   }
 });
+
+test('the sights inside a city are names and nothing else; every trip is a dot on the world', () => {
+  for (const p of places) {
+    const s = p.spots || [];
+    assert.equal(new Set(s).size, s.length, `${p.slug}: a sight twice`);
+    for (const n of s) assert.ok(typeof n === 'string' && n.length > 2, `${p.slug}: a name, never a coordinate`);
+  }
+  for (const slug of ['paris', 'kuala-lumpur', 'rio-de-janeiro', 'lisbon', 'prague', 'budapest']) assert.ok(places.find((p) => p.slug === slug).spots.length >= 5, slug);
+  const prague = places.find((p) => p.slug === 'prague');
+  assert.match(dossierHtml(prague), /In and around Prague/);
+  assert.match(dossierHtml({ ...prague, spots: ['<b>x</b>'] }), /&lt;b&gt;x/);
+  const dots = atlasSvg(map, places).split('class="at-dots"')[1].split('</g>')[0];
+  assert.equal((dots.match(/<circle/g) || []).length, places.filter((p) => p.kind === 'trip').length);
+});

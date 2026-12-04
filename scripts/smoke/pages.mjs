@@ -245,6 +245,11 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
   // A country (2026-12-04): its frontier lights under the pointer, a click flies in, « World » flies out.
   await a.hover('#aIndex [data-cc="IT"]');
   const lit = await a.$$eval('.at-map .co.lit', (cs) => [...new Set(cs.map((c) => c.dataset.cc))].join());
+  // Ortis, 2026-12-04: « if you're putting Spain, you have to put Lisbon »: it was there, and the world did not say so.
+  await a.hover('#aIndex [data-cc="PT"]');
+  const says = await a.textContent('#aName');
+  check('Atlas: the world shows a dot for every trip, and a country names its cities before you go in', /^Portugal · Lisbon, Cascais$/.test(says)
+    && await a.$$eval('.at-dots circle', (c) => c.length > 60 && c.every((x) => x.getBoundingClientRect().width > 1)), says);
   await a.click('#aIndex [data-cc="IT"]');
   await a.waitForFunction(() => !document.querySelector('.at-map.flying'), null, { timeout: 5000 }).catch(() => {});
   const italy = await seen();
@@ -266,6 +271,16 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
   const esc2 = await a.evaluate(() => ({ inCountry: !document.querySelector('#aBack').hidden, on: document.activeElement?.dataset?.cc || null }));
   check('Atlas: Esc closes the card, then leaves the country, and the focus is on that country\'s chip',
     cardUp && !esc1.card && esc1.inCountry && !esc2.inCountry && esc2.on === 'IT', JSON.stringify({ cardUp, esc1, esc2 }));
+  // The pins change with the click, not with the flight's first frame: on a busy laptop (2026-12-04) the next line asked for
+  // a pin still put away, and an element put away takes no focus. Read in the same breath as the click, so always caught.
+  const atOnce = await a.evaluate(() => {
+    const up = (s) => document.querySelector(`.mapbox .pin[data-slug="${s}"]`).style.display !== 'none';
+    document.querySelector('#aIndex [data-cc="IT"]').click();
+    const inItaly = [up('florence'), up('novo-hamburgo')];
+    document.querySelector('#aBack').click();
+    return { inItaly, inWorld: [up('florence'), up('novo-hamburgo')] };
+  });
+  check('Atlas: in or out of a country, its pins are there at once', JSON.stringify(atOnce) === '{"inItaly":[true,false],"inWorld":[false,true]}', JSON.stringify(atOnce));
   await a.focus('.mapbox .pin[data-slug="novo-hamburgo"]');
   await a.waitForSelector('#aDossier.open .clip', { timeout: 3000 }).catch(() => {});
   const nh = await a.evaluate(async () => {

@@ -132,6 +132,13 @@ function projectsHtml(p) {
   }).join('')}</ul>`;
 }
 
+/** The sights inside a city: names only, each backed by at least one of Ortis's own photos. */
+function spotsHtml(p) {
+  const list = p.spots || [];
+  if (!list.length) return '';
+  return `<section class="pc-spots"><h3>In and around ${esc(p.city)}</h3><ul>${list.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></section>`;
+}
+
 function pressHtml(press) {
   if (!press) return '';
   const col = press.column;
@@ -173,6 +180,7 @@ export function dossierHtml(p) {
       ${story ? `<div class="pc-story">${story}</div>` : ''}
       ${shots.length > 1 ? `<div class="clips shots" tabindex="0" aria-label="Photos, ${esc(p.city)}, scroll sideways">${shots.map((f) => `<a class="clip shot" href="${esc(f.src)}" target="_blank" rel="noopener">
         <img src="${esc(safeLink(f.thumb) || f.src)}" alt="${esc(f.alt || '')}" loading="lazy" decoding="async" width="150" height="112"></a>`).join('')}</div>` : ''}
+      ${spotsHtml(p)}
       ${projectsHtml(p)}
       ${pressHtml(p.press)}
     </div></div>`;
@@ -207,6 +215,8 @@ export function atlasSvg(map, places) {
   const order = places.map((p, i) => [p, i]).sort(([a], [b]) => (b.kind === 'trip') - (a.kind === 'trip'));
   const pins = order.map(([p, i]) => `<g class="pin k-${esc(p.kind || 'lived')}" data-i="${i}" data-slug="${esc(p.slug || '')}" data-cc="${esc(p.cc || '')}" tabindex="0" role="button" aria-label="${esc(p.city)}, ${esc(p.country)}">
       <circle class="halo" r="7.5"/><circle class="dot" r="3.6"/><text>${esc(p.city)}</text><circle class="hit" r="11"/></g>`).join('');
+  // Every trip is a dot on the world, so that a country says how much there is in it; the pins wait inside.
+  const dots = places.filter((p) => p.kind === 'trip').map(worldPoint).map((q) => `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r=".5"/>`).join('');
   return `<svg class="world-map at-map" viewBox="0 0 ${W} ${H}" role="group" aria-label="Map of the countries visited and the places lived in">
     <defs><clipPath id="at-eu"><rect x="${EU_BOX.x}" y="${EU_BOX.y}" width="${EU_BOX.w}" height="${EU_BOX.h}" rx="1.2"/></clipPath></defs>
     <rect class="at-sea" width="${W}" height="${H}"/>
@@ -217,6 +227,7 @@ export function atlasSvg(map, places) {
       <rect class="inset-bg" x="${EU_BOX.x}" y="${EU_BOX.y}" width="${EU_BOX.w}" height="${EU_BOX.h}" rx="1.2"/>
       <g clip-path="url(#at-eu)"><g transform="${matrix(EU_CAM)}">${land}</g></g>
       <rect class="inset-edge" x="${EU_BOX.x}" y="${EU_BOX.y}" width="${EU_BOX.w}" height="${EU_BOX.h}" rx="1.2"/></g>
+    <g class="at-dots" aria-hidden="true">${dots}</g>
     <g class="at-pins">${pins}</g></svg>`;
 }
 
@@ -256,6 +267,8 @@ export async function mount(root) {
     return { cc, name: at[0]?.p.country || map.countries[cc].name, at, lived: at.some(({ p }) => p.kind === 'lived') };
   }).filter((n) => n.at.length).sort((a, b) => a.name.localeCompare(b.name));
   const nation = (cc) => nations.find((n) => n.cc === cc) || null;
+  /** What is inside, before going in: « Portugal · Lisbon, Cascais ». */
+  const cities = (n) => { const all = n.at.map(({ p }) => p.city); return all.length > 5 ? `${all.slice(0, 4).join(', ')} and ${all.length - 4} more` : all.join(', '); };
   const count = (n) => `${n.at.length} place${n.at.length === 1 ? '' : 's'}`;
 
   const cleanups = [];
@@ -283,6 +296,7 @@ export async function mount(root) {
   function draw({ names = true } = {}) {
     const u = 1 / px();
     globeG.setAttribute('transform', matrix(cam));
+    if (!here) svg.querySelector('.at-dots').style.setProperty('--r', `${(1.7 * u).toFixed(3)}px`);
     const small = narrow.matches && !here ? 0.65 : 1; // a phone's world is 340 px wide
     const flat = cam.kx === 1;
     const at = places.map((p) => (flat && !here ? worldPoint(p) : onPaper(globe(p), cam)));
@@ -313,7 +327,7 @@ export async function mount(root) {
     svg.querySelectorAll('.co').forEach((c) => c.classList.toggle('lit', c.dataset.cc === cc));
     index.querySelectorAll('[data-cc]').forEach((c) => c.classList.toggle('lit', c.dataset.cc === cc));
     const n = nation(here || cc);
-    nameEl.textContent = n ? `${n.name} · ${count(n)}` : '';
+    nameEl.textContent = !n ? '' : `${n.name} · ${here ? count(n) : cities(n)}`;
   }
 
   /* A flight (a click, or Esc) puts a new chip or a pin under a pointer that has not moved: that is not pointing at it. */
@@ -349,6 +363,7 @@ export async function mount(root) {
     cancelAnimationFrame(flight);
     if (still || reduce.matches) { cam = to; svg.classList.remove('flying'); draw(); return; }
     svg.classList.add('flying');
+    draw({ names: false }); // the pins change now, not at the first frame: the keyboard may ask for one before it
     const t0 = performance.now();
     const ms = 620;
     const step = (now) => {
@@ -377,6 +392,9 @@ export async function mount(root) {
     const r = pin.getBoundingClientRect();
     const px = r.left + r.width / 2 - b.left;
     const py = r.top + r.height / 2 - b.top;
+    // A long card scrolls inside: its last line stays above the window's lower edge.
+    const floor = root.closest('.w-box')?.getBoundingClientRect().bottom;
+    if (floor) card.style.setProperty('--pc-room', `${Math.max(150, Math.round(floor - b.top - 8 - 12 - 126 - (card.querySelector('.pc-head')?.offsetHeight || 40)))}px`);
     const cw = card.offsetWidth;
     const ch = card.offsetHeight;
     const gap = 22;

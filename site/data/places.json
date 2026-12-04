@@ -34,6 +34,10 @@
           "what": "press office: communication, press reviews, regional notes",
           "link": "https://mz.ambafrance.org/"
         }
+      ],
+      "spots": [
+        "Centro Cultural Franco-Moçambicano",
+        "Parque dos Continuadores"
       ]
     },
     {
@@ -66,6 +70,28 @@
           "what": "Université Paris-Panthéon-Assas",
           "link": "https://ifp.assas-universite.fr/fr"
         }
+      ],
+      "spots": [
+        "Musée du Louvre",
+        "Jardin des Tuileries",
+        "Musée de l’Orangerie",
+        "Musée d’Orsay",
+        "Jardin du Luxembourg",
+        "Jardin des Plantes",
+        "Panthéon",
+        "Montmartre",
+        "Trocadéro",
+        "Champs-Élysées",
+        "Canal Saint-Martin",
+        "Buttes-Chaumont",
+        "La Villette",
+        "Place de la Bastille",
+        "Place de la République",
+        "Île de la Cité",
+        "Pont des Arts",
+        "Palais-Royal",
+        "Accor Arena",
+        "Longchamp"
       ]
     },
     {
@@ -128,6 +154,21 @@
           "what": "exchange semester, 2024 – 2025",
           "link": "https://www.ku.dk/en"
         }
+      ],
+      "spots": [
+        "Ny Carlsberg Glyptotek",
+        "Rosenborg and Kongens Have",
+        "Christiania",
+        "Assistens Kirkegård",
+        "Refshaleøen",
+        "Frederiksberg Have",
+        "Nyhavn",
+        "Tivoli",
+        "Kastellet",
+        "Rundetårn",
+        "Christiansborg",
+        "The Black Diamond",
+        "Nordhavn"
       ]
     },
     {
@@ -159,6 +200,17 @@
           "what": "BA, 2022 – 2025",
           "link": "https://www.mcgill.ca/"
         }
+      ],
+      "spots": [
+        "Parc Jean-Drapeau",
+        "Mount Royal",
+        "Old Port",
+        "La Fontaine Park",
+        "Jarry Park",
+        "Angrignon Park",
+        "Jeanne-Mance Park",
+        "Museum of Fine Arts",
+        "Place des Arts"
       ]
     },
     {
@@ -509,6 +561,18 @@
           "what": "intern, February 2020",
           "link": "https://my.ambafrance.org/"
         }
+      ],
+      "spots": [
+        "Petronas Towers",
+        "Bukit Bintang",
+        "Publika",
+        "TREC",
+        "Bangsar",
+        "Petaling Street",
+        "Brickfields",
+        "Bukit Kiara",
+        "Batang Kali",
+        "Bukit Tinggi"
       ]
     },
     {
@@ -534,6 +598,14 @@
           "what": "brevet, with honours",
           "link": "https://www.lfsl.net/"
         }
+      ],
+      "spots": [
+        "Gamla Stan",
+        "Djurgården",
+        "Skansen",
+        "Gröna Lund",
+        "Södermalm",
+        "Humlegården"
       ]
     },
     {
@@ -551,7 +623,17 @@
         1
       ],
       "story": [],
-      "projects": []
+      "projects": [],
+      "spots": [
+        "Jardim Botânico",
+        "Lagoa Rodrigo de Freitas",
+        "Ipanema",
+        "Arpoador",
+        "Santa Teresa",
+        "Centro Cultural Banco do Brasil",
+        "Real Gabinete Português de Leitura",
+        "Cinelândia"
+      ]
     },
     {
       "slug": "geneva",
@@ -577,7 +659,7 @@
       "cc": "US",
       "lat": 40.75,
       "lon": -73.98,
-      "years": "2004",
+      "years": "2004, 2023",
       "kind": "lived",
       "badge": "Childhood",
       "nudge": [
@@ -585,7 +667,10 @@
         1.6
       ],
       "story": [],
-      "projects": []
+      "projects": [],
+      "spots": [
+        "Central Park"
+      ]
     }
   ]
 }

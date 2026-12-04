@@ -397,7 +397,7 @@ html.world-on,html.world-on body{height:100%;overflow:hidden}
 .w-echo-d .at-back{background:var(--w-ink);color:var(--w-paper);border-color:var(--w-ink);border-radius:0;font-family:var(--w-head)}
 .w-echo-d .ai-chip.lit{border-color:var(--w-red)}
 .w-echo-d .eu-from{stroke:var(--w-mute)}
-.w-echo-d .pin .dot{fill:var(--w-red)}
+.w-echo-d .pin .dot,.w-echo-d .at-dots circle{fill:var(--w-red)}
 .w-echo-d .pin .halo{stroke:var(--w-red)}
 .w-echo-d .pin.k-work .dot,.w-echo-d .pin.k-trip .dot{fill:var(--w-paper);stroke:var(--w-red)}
 .w-echo-d .pin text{fill:var(--w-ink);stroke:var(--w-paper-2)}

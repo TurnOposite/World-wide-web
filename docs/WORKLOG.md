@@ -4161,3 +4161,30 @@ antenna ». Plan, what is left, and a report on last week's time: `docs/plans/AT
 from Alaska to Asia: Siberia's outline and Wrangel Island's cross the date line, and each was drawn back across the whole
 map. `scripts/atlas-countries.mjs` keeps such an outline whole, on the side where its middle is; none of the 27 visited
 countries changed. New test in `tests/atlas.test.js`, red on the old file. `npm test` 559/559, `pages` 81/81. Not pushed.
+
+## 2026-12-04 (evening) — the Atlas: more places, and what is inside a city
+
+Ortis: « if you put Hungary, you also have to put Czech Republic… if you're putting Spain, you have to put Lisbon…
+put more Kuala Lumpur… a lot more Brazil… more places in France, some Paris… try to find more places, please ».
+
+- **Prague, Lisbon and Bangkok were there, and the world did not say so**: it draws only the cities lived in. Every trip
+  is now a small dot on it, and a country under the pointer names its cities (« Portugal · Lisbon, Cascais »).
+- **« Czechia » is « Czech Republic »**, the name he uses.
+- **Twelve places**: Versailles, the Calanques, Garopaba, Taman Negara, Pulau Sibu, Dungun, Brač, Corinth,
+  Klosterneuburg, Alexandria (Ontario), Baie-Saint-Paul, Parque Tagua Tagua. « Šibenik » was the Krka falls, and says so.
+  75 trips (it was 63: the « 61 » written above and in the plan was a miscount).
+- **155 sights in 38 cities** (`spots`, names only), in the card under « In and around Paris »: Paris 20, Kuala Lumpur
+  10, Rio 8, Budapest 8, Prague 6, Lisbon 5. Each has at least one of his photos at that spot; their coordinates stay on
+  the laptop, and the neighbourhoods he lived in are left out. A long card scrolls inside the window.
+- **His album « DA CASTLE » is Prague Castle**, not Budapest's: 35 photos of 15 and 16 October 2024, the 33 with a
+  position all in Prague. All of it without a face is on the contact sheet.
+- **The contact sheet**: 227 more photos, looked at one by one, 46 of them taken off (people, homes, plates of food,
+  screens). It shows 487, 267 proposed, each with its sight; choices already made on the first sheet stay.
+  `apply.py` was run on a copy with the 260 proposed at the time: 59 MB, captions right, no metadata left.
+- **Not found, and why.** Budapest, Stockholm, Siem Reap, Singapore, Florianópolis and nearly all of Malaysia have
+  their originals only in iCloud; Bangkok has one photo with a position. Rio 2009 – 2013 is older than the phone's photos.
+- **A red that was ours.** The first full run failed on Novo Hamburgo's card: leaving a country, the world's pins came
+  back only at the flight's first frame, and a pin still put away takes no focus. `go()` draws them with the click now;
+  new check, red without it. The same run, on a busy laptop (the `world` part took 196 s, 103 s the next time), also
+  missed one click on the painted boat, then hung in the `phone` part and was stopped. Both green since, boat untouched.
+- **Proof.** `npm test` 560/560. Full self-test: green, 197/197 site checks and 27/27 Atelier checks, 6 min 3 s. Not pushed.
