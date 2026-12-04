@@ -4190,3 +4190,30 @@ put more Kuala Lumpur… a lot more Brazil… more places in France, some Paris�
 - **Proof.** `npm test` 560/560. Full self-test: green, 197/197 site checks and 27/27 Atelier checks, 6 min 3 s. Not pushed.
 - **Published** at Ortis's word (« Yes, publish »), with the Arctic fix: `4889d8e` on GitHub, Vercel and the tower, 4 min 7 s,
   GitHub's self-test green. Looked at live: the dots, Brazil, Malaysia, Paris, no line across the Arctic, no page error.
+
+## 2026-12-04 (night) — the Atlas: the first photos on the cards, and four places that were not ours to show
+
+Ortis went through the contact sheet out loud, Australia to Fontainebleau, place by place. « Oh, and all the other ones,
+there's no pictures. They're just like weird red things. So rework those. »
+
+- **170 photos on 25 places**, his picks and only those: Montreal 18, Rio 16, Copenhagen 16, Paris 13, Prague 12, Sydney
+  11… The first one is the card's picture. Each opens large, and its alt text says the sight, the city and the month. A
+  large and a small file each (340 files, 39.5 MB), re-encoded from the pixels: no EXIF, no position. They load when
+  the card opens. Two are cut along the bottom, where people walked past (Vienna, Fontainebleau).
+- **A fault of ours, live since the afternoon: Chile.** Its eight photos came by Messages from somebody else's phone,
+  while Ortis's was in Brazil and Montreal. Off the map, at his word too (« remove all of Chile »).
+- **The same fault elsewhere, found by asking of every place whose phone took its photos.** Budapest's 73 are all from
+  other people's shared albums, and on those days Ortis's phone was in Prague, Vienna and Klosterneuburg: the pin stays
+  (he speaks of Hungary as visited), its date and eight sights are gone. Stockholm's sights came from friends' photos of
+  2024; he lived there from 2016 to 2019, so only the sights go. Dragør has no photo of his: no date. Humlebæk is December 2024.
+  **The rule now: a place, a date or a sight needs a photo taken by one of his own phones** (`tools/mine.py`, on the laptop).
+- **Charlevoix, Alexandria and Baie-Saint-Paul** are off the map (« you can remove… »). 69 trips, 26 countries, 140 sights in 35 cities.
+- **The contact sheet showed nothing past Fontainebleau** because the app's viewer loads 300 files a page and the sheet had
+  487. It also keeps no storage, which stopped the script: no click ever worked there. The new sheet has the 192 photos not yet
+  seen (Marseille to New York, 115 proposed), numbered so they can be picked out loud; 192 of 192 load in the app.
+- **The card on a phone**: the photo strip pushed « In and around Sydney » past the right edge. Fixed; new check in the
+  `phone` part, red without the fix. A shade behind the city's name, which was white on white sails.
+- **Tests.** New: every photo on a card exists in both sizes, has its alt text, carries no metadata, and no file is left over.
+  The sights test asks Sydney instead of Budapest, whose sights were wrong. Novo Hamburgo's check counts the newspaper
+  columns without the photos above them.
+- **Proof.** Full self-test: green, 561/561 unit tests, 198/198 site checks and 27/27 Atelier checks, 14 min 18 s on the battery with Premiere open (the same parts took 10 min 43 s before). The first run was red on a typo in the new phone check; the second was cut by a restart of the laptop. Not pushed.

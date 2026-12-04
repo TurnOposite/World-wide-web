@@ -92,6 +92,99 @@
         "Palais-Royal",
         "Accor Arena",
         "Longchamp"
+      ],
+      "photos": [
+        {
+          "src": "assets/atlas/paris-1.jpg",
+          "thumb": "assets/atlas/paris-1-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Pont des Arts, Paris, June 2025"
+        },
+        {
+          "src": "assets/atlas/paris-2.jpg",
+          "thumb": "assets/atlas/paris-2-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Accor Arena, Paris, May 2026"
+        },
+        {
+          "src": "assets/atlas/paris-3.jpg",
+          "thumb": "assets/atlas/paris-3-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Paris, April 2026"
+        },
+        {
+          "src": "assets/atlas/paris-4.jpg",
+          "thumb": "assets/atlas/paris-4-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Accor Arena, Paris, May 2026"
+        },
+        {
+          "src": "assets/atlas/paris-5.jpg",
+          "thumb": "assets/atlas/paris-5-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Île de la Cité, Paris, December 2024"
+        },
+        {
+          "src": "assets/atlas/paris-6.jpg",
+          "thumb": "assets/atlas/paris-6-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Musée du Louvre, Paris, March 2026"
+        },
+        {
+          "src": "assets/atlas/paris-7.jpg",
+          "thumb": "assets/atlas/paris-7-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Montmartre, Paris, August 2023"
+        },
+        {
+          "src": "assets/atlas/paris-8.jpg",
+          "thumb": "assets/atlas/paris-8-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Trocadéro, Paris, January 2026"
+        },
+        {
+          "src": "assets/atlas/paris-9.jpg",
+          "thumb": "assets/atlas/paris-9-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Canal Saint-Martin, Paris, January 2026"
+        },
+        {
+          "src": "assets/atlas/paris-10.jpg",
+          "thumb": "assets/atlas/paris-10-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Buttes-Chaumont, Paris, September 2025"
+        },
+        {
+          "src": "assets/atlas/paris-11.jpg",
+          "thumb": "assets/atlas/paris-11-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Musée du Louvre, Paris, March 2026"
+        },
+        {
+          "src": "assets/atlas/paris-12.jpg",
+          "thumb": "assets/atlas/paris-12-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Jardin du Luxembourg, Paris, January 2026"
+        },
+        {
+          "src": "assets/atlas/paris-13.jpg",
+          "thumb": "assets/atlas/paris-13-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Paris, November 2025"
+        }
       ]
     },
     {
@@ -169,6 +262,120 @@
         "Christiansborg",
         "The Black Diamond",
         "Nordhavn"
+      ],
+      "photos": [
+        {
+          "src": "assets/atlas/copenhague-1.jpg",
+          "thumb": "assets/atlas/copenhague-1-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Nyhavn, Copenhagen, December 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-2.jpg",
+          "thumb": "assets/atlas/copenhague-2-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Copenhagen, August 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-3.jpg",
+          "thumb": "assets/atlas/copenhague-3-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Rundetårn, Copenhagen, September 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-4.jpg",
+          "thumb": "assets/atlas/copenhague-4-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Rosenborg and Kongens Have, Copenhagen, August 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-5.jpg",
+          "thumb": "assets/atlas/copenhague-5-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Assistens Kirkegård, Copenhagen, August 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-6.jpg",
+          "thumb": "assets/atlas/copenhague-6-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Kastellet, Copenhagen, September 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-7.jpg",
+          "thumb": "assets/atlas/copenhague-7-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Christiania, Copenhagen, September 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-8.jpg",
+          "thumb": "assets/atlas/copenhague-8-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Ny Carlsberg Glyptotek, Copenhagen, October 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-9.jpg",
+          "thumb": "assets/atlas/copenhague-9-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Frederiksberg Have, Copenhagen, September 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-10.jpg",
+          "thumb": "assets/atlas/copenhague-10-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Refshaleøen, Copenhagen, September 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-11.jpg",
+          "thumb": "assets/atlas/copenhague-11-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Christiansborg, Copenhagen, October 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-12.jpg",
+          "thumb": "assets/atlas/copenhague-12-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "The Black Diamond, Copenhagen, September 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-13.jpg",
+          "thumb": "assets/atlas/copenhague-13-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Nordhavn, Copenhagen, November 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-14.jpg",
+          "thumb": "assets/atlas/copenhague-14-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Ny Carlsberg Glyptotek, Copenhagen, October 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-15.jpg",
+          "thumb": "assets/atlas/copenhague-15-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Assistens Kirkegård, Copenhagen, October 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-16.jpg",
+          "thumb": "assets/atlas/copenhague-16-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Nyhavn, Copenhagen, August 2024"
+        }
       ]
     },
     {
@@ -211,6 +418,134 @@
         "Jeanne-Mance Park",
         "Museum of Fine Arts",
         "Place des Arts"
+      ],
+      "photos": [
+        {
+          "src": "assets/atlas/montreal-1.jpg",
+          "thumb": "assets/atlas/montreal-1-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Parc Jean-Drapeau, Montreal, May 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-2.jpg",
+          "thumb": "assets/atlas/montreal-2-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Montreal, July 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-3.jpg",
+          "thumb": "assets/atlas/montreal-3-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Mount Royal, Montreal, February 2025"
+        },
+        {
+          "src": "assets/atlas/montreal-4.jpg",
+          "thumb": "assets/atlas/montreal-4-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Montreal, May 2025"
+        },
+        {
+          "src": "assets/atlas/montreal-5.jpg",
+          "thumb": "assets/atlas/montreal-5-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Angrignon Park, Montreal, June 2025"
+        },
+        {
+          "src": "assets/atlas/montreal-6.jpg",
+          "thumb": "assets/atlas/montreal-6-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Old Port, Montreal, July 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-7.jpg",
+          "thumb": "assets/atlas/montreal-7-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "La Fontaine Park, Montreal, March 2025"
+        },
+        {
+          "src": "assets/atlas/montreal-8.jpg",
+          "thumb": "assets/atlas/montreal-8-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Jeanne-Mance Park, Montreal, December 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-9.jpg",
+          "thumb": "assets/atlas/montreal-9-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Place des Arts, Montreal, March 2024"
+        },
+        {
+          "src": "assets/atlas/montreal-10.jpg",
+          "thumb": "assets/atlas/montreal-10-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Parc Jean-Drapeau, Montreal, January 2025"
+        },
+        {
+          "src": "assets/atlas/montreal-11.jpg",
+          "thumb": "assets/atlas/montreal-11-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Parc Jean-Drapeau, Montreal, May 2025"
+        },
+        {
+          "src": "assets/atlas/montreal-12.jpg",
+          "thumb": "assets/atlas/montreal-12-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Montreal, October 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-13.jpg",
+          "thumb": "assets/atlas/montreal-13-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Parc Jean-Drapeau, Montreal, September 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-14.jpg",
+          "thumb": "assets/atlas/montreal-14-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Montreal, September 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-15.jpg",
+          "thumb": "assets/atlas/montreal-15-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Angrignon Park, Montreal, May 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-16.jpg",
+          "thumb": "assets/atlas/montreal-16-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Old Port, Montreal, July 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-17.jpg",
+          "thumb": "assets/atlas/montreal-17-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Montreal, March 2025"
+        },
+        {
+          "src": "assets/atlas/montreal-18.jpg",
+          "thumb": "assets/atlas/montreal-18-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "La Fontaine Park, Montreal, March 2025"
+        }
       ]
     },
     {
@@ -531,7 +866,23 @@
             }
           ]
         }
-      }
+      },
+      "photos": [
+        {
+          "src": "assets/atlas/novo-hamburgo-1.jpg",
+          "thumb": "assets/atlas/novo-hamburgo-1-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Novo Hamburgo, May 2024"
+        },
+        {
+          "src": "assets/atlas/novo-hamburgo-2.jpg",
+          "thumb": "assets/atlas/novo-hamburgo-2-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Novo Hamburgo, May 2024"
+        }
+      ]
     },
     {
       "slug": "kuala-lumpur",
@@ -598,14 +949,6 @@
           "what": "brevet, with honours",
           "link": "https://www.lfsl.net/"
         }
-      ],
-      "spots": [
-        "Gamla Stan",
-        "Djurgården",
-        "Skansen",
-        "Gröna Lund",
-        "Södermalm",
-        "Humlegården"
       ]
     },
     {
@@ -633,6 +976,120 @@
         "Centro Cultural Banco do Brasil",
         "Real Gabinete Português de Leitura",
         "Cinelândia"
+      ],
+      "photos": [
+        {
+          "src": "assets/atlas/rio-de-janeiro-1.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-1-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Arpoador, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-2.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-2-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Jardim Botânico, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-3.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-3-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Cinelândia, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-4.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-4-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Centro Cultural Banco do Brasil, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-5.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-5-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Jardim Botânico, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-6.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-6-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Real Gabinete Português de Leitura, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-7.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-7-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Arpoador, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-8.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-8-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Ipanema, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-9.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-9-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Santa Teresa, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-10.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-10-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Lagoa Rodrigo de Freitas, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-11.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-11-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Jardim Botânico, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-12.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-12-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Cinelândia, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-13.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-13-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Jardim Botânico, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-14.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-14-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Jardim Botânico, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-15.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-15-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Jardim Botânico, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-16.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-16-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Centro Cultural Banco do Brasil, Rio de Janeiro, July 2024"
+        }
       ]
     },
     {

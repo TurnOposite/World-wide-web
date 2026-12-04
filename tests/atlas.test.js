@@ -100,10 +100,26 @@ test('the sights inside a city are names and nothing else; every trip is a dot o
     assert.equal(new Set(s).size, s.length, `${p.slug}: a sight twice`);
     for (const n of s) assert.ok(typeof n === 'string' && n.length > 2, `${p.slug}: a name, never a coordinate`);
   }
-  for (const slug of ['paris', 'kuala-lumpur', 'rio-de-janeiro', 'lisbon', 'prague', 'budapest']) assert.ok(places.find((p) => p.slug === slug).spots.length >= 5, slug);
+  for (const slug of ['paris', 'kuala-lumpur', 'rio-de-janeiro', 'lisbon', 'prague', 'sydney']) assert.ok(places.find((p) => p.slug === slug).spots.length >= 5, slug);
   const prague = places.find((p) => p.slug === 'prague');
   assert.match(dossierHtml(prague), /In and around Prague/);
   assert.match(dossierHtml({ ...prague, spots: ['<b>x</b>'] }), /&lt;b&gt;x/);
   const dots = atlasSvg(map, places).split('class="at-dots"')[1].split('</g>')[0];
   assert.equal((dots.match(/<circle/g) || []).length, places.filter((p) => p.kind === 'trip').length);
+});
+
+test('every photo on a card is there, small and large, says where it is, and carries nothing but its pixels', () => {
+  const dir = new URL('../site/assets/atlas/', import.meta.url);
+  const used = new Set();
+  for (const p of places) for (const f of p.photos || []) {
+    for (const x of [f.src, f.thumb].filter((y) => y?.startsWith('assets/'))) {
+      assert.ok(fs.existsSync(new URL(`../site/${x}`, import.meta.url)), x);
+      used.add(x.split('/').pop());
+    }
+    assert.ok(f.alt, `${p.slug}: ${f.src} says nothing`);
+  }
+  const files = fs.readdirSync(dir);
+  assert.deepEqual(files.filter((f) => !used.has(f)), [], 'no photo is published that no card shows');
+  // A photo of the phone's knows its street and its second: they are re-encoded from the pixels, so no metadata at all.
+  for (const f of files) assert.doesNotMatch(fs.readFileSync(new URL(f, dir)).subarray(0, 65536).toString('latin1'), /Exif\0\0|http:\/\/ns\.adobe|GPSL/, f);
 });

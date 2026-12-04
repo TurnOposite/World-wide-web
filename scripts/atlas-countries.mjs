@@ -22,7 +22,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 
 /** ISO alpha-2 (places.json, trips.json) → ISO numeric (the source's ids). Add a line with a new country. */
-const NUM = { AT: '040', AU: '036', BR: '076', CA: '124', CH: '756', CL: '152', CZ: '203', DE: '276', DK: '208', ES: '724', FR: '250', GB: '826',
+const NUM = { AT: '040', AU: '036', BR: '076', CA: '124', CH: '756', CZ: '203', DE: '276', DK: '208', ES: '724', FR: '250', GB: '826',
   GR: '300', HR: '191', HU: '348', IT: '380', KH: '116', MY: '458', MZ: '508', NL: '528', PT: '620', SE: '752', SG: '702', TH: '764', TR: '792', US: '840', ZA: '710' };
 
 /** Douglas–Peucker, on a line whose two ends stay. */

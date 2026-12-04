@@ -170,6 +170,16 @@ export default async function phone({ check, AXE, axeRun, dev, browser, watch })
   });
   check('on a phone the Archive\'s books lie in piles, one above the next, with nothing to scroll sideways',
     pile.shelves >= 1 && pile.books >= 6 && pile.piled && pile.sideways <= 1 && pile.doc <= 1, JSON.stringify(pile));
+  // The card is as wide as the screen and its photos run past it; on the first try they took « In and around Sydney » with
+  // them, past the right edge (2026-12-04).
+  await m.goto(dev + 'atlas#sydney', { waitUntil: 'domcontentloaded' });
+  await m.waitForSelector('#aDossier.open .shots .shot', { timeout: 10000 }).catch(() => {});
+  const syd = await m.evaluate(() => {
+    const card = document.querySelector('#aDossier'), edge = card.getBoundingClientRect().right, strip = card.querySelector('.shots');
+    const names = [...card.querySelectorAll('.pc-spots li')];
+    return { names: names.length, past: names.filter((n) => n.getBoundingClientRect().right > edge).length, photos: strip?.childElementCount, slides: strip ? strip.scrollWidth - strip.clientWidth : 0 };
+  });
+  check('Atlas on a phone: the photos of a card slide sideways, and the names under them stay inside the card', syd.names >= 5 && syd.past === 0 && syd.photos >= 5 && syd.slides > 300, JSON.stringify(syd));
   check('the mini-player stays on screen on a phone', await m.$eval('#minibar', (el) => el.getBoundingClientRect().bottom <= innerHeight + 1 && el.offsetHeight > 40));
 
   // A tap, not a click: the gesture path a phone takes (tower-mobile-check).

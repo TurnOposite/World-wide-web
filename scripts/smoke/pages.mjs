@@ -282,10 +282,10 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
   });
   check('Atlas: in or out of a country, its pins are there at once', JSON.stringify(atOnce) === '{"inItaly":[true,false],"inWorld":[false,true]}', JSON.stringify(atOnce));
   await a.focus('.mapbox .pin[data-slug="novo-hamburgo"]');
-  await a.waitForSelector('#aDossier.open .clip', { timeout: 3000 }).catch(() => {});
+  await a.waitForSelector('#aDossier.open .clip:not(.shot)', { timeout: 3000 }).catch(() => {});
   const nh = await a.evaluate(async () => {
     const card = document.getElementById('aDossier');
-    const clips = [...card.querySelectorAll('.clip')];
+    const clips = [...card.querySelectorAll('.clip:not(.shot)')]; // the columns; its photos came on 2026-12-04, above them
     const first = clips[0]?.getAttribute('href');
     const res = first ? await fetch(new URL(first, document.baseURI), { method: 'HEAD' }) : null;
     return { clips: clips.length, stations: card.querySelectorAll('.rer li').length, picture: Boolean(card.querySelector('.pc-pic svg, .pc-pic img')), pdf: res?.ok && /pdf/.test(res.headers.get('content-type') || ''), first };
