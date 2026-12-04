@@ -35,7 +35,7 @@ Ortis, 2026-12-04 (WORKLOG, and `docs/plans/ATLAS-2026-12-04.md`, which has ever
 | # | What | State | Needs |
 |---|---|---|---|
 | A1 | Countries that light up and open, 63 trips, Rio, Geneva, New York; one title per window; the Antenna second | **Built 2026-12-04**, published at his word (« Yes, publish if green ») | Nothing |
-| A1b | « Try to find more places »: 12 more (75 trips), 155 sights inside 38 cities, a dot per trip on the world, a country names its cities; no line across the Arctic | **Built 2026-12-04** on `claude/atlas-2026-12-04`, not pushed | **« fire »** |
+| A1b | « Try to find more places »: 12 more (75 trips), 155 sights inside 38 cities, a dot per trip on the world, a country names its cities; no line across the Arctic | **Live 2026-12-04**, `4889d8e` (« Yes, publish ») | Nothing |
 | A2 | The photos: 487 on the contact sheet on the laptop, 267 proposed | Contact sheet ready | **Ortis picks**, then `apply.py` (S) |
 | A3 | Photos of the 23 places that are only, or nearly only, in iCloud (Malaysia, Stockholm, Budapest, Siem Reap, Florianópolis…) | Listed, best first | **Ortis downloads** the originals |
 | A4 | A line or two per trip; Rio, Geneva, New York | Empty cards | **Ortis's words** |

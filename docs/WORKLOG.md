@@ -4188,3 +4188,5 @@ put more Kuala Lumpur… a lot more Brazil… more places in France, some Paris�
   new check, red without it. The same run, on a busy laptop (the `world` part took 196 s, 103 s the next time), also
   missed one click on the painted boat, then hung in the `phone` part and was stopped. Both green since, boat untouched.
 - **Proof.** `npm test` 560/560. Full self-test: green, 197/197 site checks and 27/27 Atelier checks, 6 min 3 s. Not pushed.
+- **Published** at Ortis's word (« Yes, publish »), with the Arctic fix: `4889d8e` on GitHub, Vercel and the tower, 4 min 7 s,
+  GitHub's self-test green. Looked at live: the dots, Brazil, Malaysia, Paris, no line across the Arctic, no page error.
