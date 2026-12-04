@@ -4124,7 +4124,7 @@ Ortis, 2026-12-04: « start populating the atlas using the iPhone backup… ever
 on kind of lights up its limits… when you click within that, it becomes bigger »; « Atlas and then Atlas and then
 Atlas… can we just have one? »; « I want to be able to switch channels more easily… so sweeping out [Ondes] and
 antenna ». Plan, what is left, and a report on last week's time: `docs/plans/ATLAS-2026-12-04.md`. Branch
-`claude/atlas-2026-12-04`, not pushed.
+`claude/atlas-2026-12-04`; published at his word, « Yes, publish if green ».
 
 - **The Atlas.** `pages/atlas.js` draws every country (Natural Earth 1:50m, `data/countries.json`, 42 KB gzipped, made by
   `scripts/atlas-countries.mjs`); the 27 visited are tinted, light under the pointer, and a click flies in. A country
@@ -4153,4 +4153,4 @@ antenna ». Plan, what is left, and a report on last week's time: `docs/plans/AT
 - **Two new checks:** Esc out of a country, and the Atelier's « Quitter » under the mouse.
 - **Proof.** Full self-test before the review's fixes: everything green but one browser check of 194, the painted boat
   boarded from the map, green in the two complete runs of the `pages` part around it. After the fixes: `pages` 81/81,
-  Atelier green. The full run on the final commit is in the plan.
+  Atelier green. Full self-test on `8f37807`: green, 195/195 site checks and 27/27 Atelier checks, 8 min 19 s on the laptop.

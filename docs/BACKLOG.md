@@ -34,7 +34,7 @@ Ortis, 2026-12-04 (WORKLOG, and `docs/plans/ATLAS-2026-12-04.md`, which has ever
 
 | # | What | State | Needs |
 |---|---|---|---|
-| A1 | Countries that light up and open, 61 trips, Rio, Geneva, New York; one title per window; the Antenna second | **Built 2026-12-04** on `claude/atlas-2026-12-04` | **« fire »** |
+| A1 | Countries that light up and open, 61 trips, Rio, Geneva, New York; one title per window; the Antenna second | **Built 2026-12-04**, published at his word (« Yes, publish if green ») | Nothing |
 | A2 | The photos: 306 shortlisted on the laptop | Contact sheet ready | **Ortis picks**, then `apply.py` (S) |
 | A3 | Photos of the 18 places that are only in iCloud (Malaysia, Stockholm, Budapest, Siem Reap…) | Listed, best first | **Ortis downloads** the originals |
 | A4 | A line or two per trip; Rio, Geneva, New York | Empty cards | **Ortis's words** |
