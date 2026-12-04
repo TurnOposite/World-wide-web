@@ -37,7 +37,7 @@ Ortis, 2026-12-04 (WORKLOG, and `docs/plans/ATLAS-2026-12-04.md`, which has ever
 | A1 | Countries that light up and open, 63 trips, Rio, Geneva, New York; one title per window; the Antenna second | **Built 2026-12-04**, published at his word (« Yes, publish if green ») | Nothing |
 | A1b | « Try to find more places »: 12 more (75 trips), 155 sights inside 38 cities, a dot per trip on the world, a country names its cities; no line across the Arctic | **Live 2026-12-04**, `4889d8e` (« Yes, publish »), with Chile and wrong facts on Budapest, Stockholm and Dragør, off since A2a | Nothing |
 | A2a | The first photos: 170 on 25 places, as Ortis picked them; Chile, Charlevoix, Alexandria and Baie-Saint-Paul off; Budapest, Stockholm and Dragør corrected (69 trips, 26 countries, 140 sights in 35 cities) | **Live 2026-12-04**, `8c46884` (« Yes, publish ») | Was Ortis ever in Budapest and Dragør? |
-| A2 | The other photos, Marseille to New York: 192 on the new contact sheet, numbered, 115 proposed | Contact sheet ready | **Ortis picks**, then `apply.py` (S) |
+| A2 | The other photos, Marseille to New York: 192 on the new contact sheet, numbered, 115 proposed; also on Ortis's phone, as a private page that saves each tap | Contact sheet ready | **Ortis picks**, then `apply.py` (S) |
 | A3 | Photos that are only in iCloud: 79 of his own, in 19 places (Malaysia, Siem Reap, Florianópolis…; not Budapest nor Stockholm, which are other people's) | Listed, best first | **Ortis downloads** the originals |
 | A4 | A line or two per trip; Rio, Geneva, New York | Empty cards | **Ortis's words** |
 | A5 | Videos on the cards | Not started | After A2 |
