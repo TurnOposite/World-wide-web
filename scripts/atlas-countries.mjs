@@ -47,6 +47,19 @@ function simplify(pts, tol) {
   return pts.filter((_, i) => keep[i]);
 }
 
+/** A ring over the date line (Chukotka, Wrangel, Fiji) steps from one edge of the map to the other: keep it whole, on the side where its middle is. */
+function unwrap(ring, turn) {
+  let off = 0;
+  const out = ring.map(([x, y], i) => {
+    const step = i ? x - ring[i - 1][0] : 0;
+    if (Math.abs(step) > turn / 2) off -= Math.sign(step) * turn;
+    return [x + off, y];
+  });
+  const mid = (Math.min(...out.map((p) => p[0])) + Math.max(...out.map((p) => p[0]))) / 2;
+  const back = Math.floor(mid / turn) * turn;
+  return back ? out.map(([x, y]) => [x - back, y]) : out;
+}
+
 const area = (r) => Math.abs(r.reduce((s, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return s + x * v - u * y; }, 0) / 2);
 const box = (r) => r.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [1e9, 1e9, -1e9, -1e9]);
 
@@ -56,7 +69,7 @@ export function build(topo, ccs) {
   const byNum = new Map(ccs.map((cc) => { if (!NUM[cc]) throw new Error(`no ISO number for ${cc}: add it to NUM`); return [NUM[cc], cc]; }));
   const polysOf = (g) => (g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : []);
   const flat = (p) => p.flat().map((i) => (i < 0 ? ~i : i));
-  const full = (ring) => ring.flatMap((i, k) => { const a = i < 0 ? [...raw[~i]].reverse() : raw[i]; return k ? a.slice(1) : a; });
+  const full = (ring) => unwrap(ring.flatMap((i, k) => { const a = i < 0 ? [...raw[~i]].reverse() : raw[i]; return k ? a.slice(1) : a; }), 360);
 
   // The finest tolerance any visited country asks of an arc: a thousandth of the country, within reason.
   const tol = new Array(raw.length).fill(0.22);
@@ -80,7 +93,7 @@ export function build(topo, ccs) {
   }
   const arcs = raw.map((a, i) => simplify(a, tol[i]).map(([x, y]) => [Math.round(x * 100), Math.round(y * 100)]));
   const ringPath = (ring) => {
-    const pts = ring.flatMap((i, k) => { const a = i < 0 ? [...arcs[~i]].reverse() : arcs[i]; return k ? a.slice(1) : a; });
+    const pts = unwrap(ring.flatMap((i, k) => { const a = i < 0 ? [...arcs[~i]].reverse() : arcs[i]; return k ? a.slice(1) : a; }), 36000);
     let [x, y] = pts[0];
     let d = `M${x} ${y}l`;
     let n = 0;

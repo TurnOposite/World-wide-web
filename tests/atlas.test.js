@@ -81,3 +81,15 @@ test('the drawing: one path a country on the world and in the copy of Europe; a 
   assert.equal((dossierHtml(kruger).match(/class="clip shot"/g) || []).length, kruger.photos.length);
   assert.doesNotMatch(dossierHtml({ slug: 'x', city: 'X', country: 'Y', photos: [{ src: 'javascript:alert(1)' }, { src: 'a.jpg' }] }), /javascript:/);
 });
+
+test('no frontier runs across the whole map: an outline over the date line stays whole on its side', () => {
+  // Siberia and Wrangel Island drew two lines from Alaska to Asia on the live site (2026-12-04).
+  for (const [name, d] of [['land', map.land], ...Object.entries(map.countries).map(([cc, c]) => [cc, c.d])]) {
+    for (const ring of d.split('z').filter(Boolean)) {
+      const n = ring.match(/-?[0-9]+/g).map(Number);
+      let x = n[0];
+      for (let i = 2; i < n.length; i += 2) { assert.ok(Math.abs(n[i]) < 18000, `${name}: a step of ${n[i] / 100} degrees`); x += n[i]; }
+      assert.ok(Math.abs(x - n[0]) < 18000, `${name}: closes across the map`);
+    }
+  }
+});

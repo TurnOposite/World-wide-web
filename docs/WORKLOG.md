@@ -4154,3 +4154,10 @@ antenna ». Plan, what is left, and a report on last week's time: `docs/plans/AT
 - **Proof.** Full self-test before the review's fixes: everything green but one browser check of 194, the painted boat
   boarded from the map, green in the two complete runs of the `pages` part around it. After the fixes: `pages` 81/81,
   Atelier green. Full self-test on `8f37807`: green, 195/195 site checks and 27/27 Atelier checks, 8 min 19 s on the laptop.
+
+## 2026-12-04 (later) — the Atlas: two lines across the Arctic
+
+`dd6a39b` went live at Ortis's word (3 min 48 s, GitHub's self-test green). A look at the live map showed two thin lines
+from Alaska to Asia: Siberia's outline and Wrangel Island's cross the date line, and each was drawn back across the whole
+map. `scripts/atlas-countries.mjs` keeps such an outline whole, on the side where its middle is; none of the 27 visited
+countries changed. New test in `tests/atlas.test.js`, red on the old file. `npm test` 559/559, `pages` 81/81. Not pushed.
