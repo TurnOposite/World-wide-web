@@ -1,0 +1,83 @@
+/**
+ * The Atlas by country (2026-12-04): the data the map stands on, and the
+ * arithmetic of ui/atlas-view.js. What is drawn is checked in scripts/smoke/pages.mjs.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { W, H, WORLD, EU, EU_BOX, globe, onPaper, inEu, worldPoint, countryCam, between, placeLabels } from '../site/js/ui/atlas-view.js';
+import { atlasSvg, dossierHtml } from '../site/js/pages/atlas.js';
+
+const read = (f) => JSON.parse(fs.readFileSync(new URL(`../site/data/${f}.json`, import.meta.url), 'utf8'));
+const map = read('countries');
+const places = [...read('places').places, ...read('trips').places];
+const within = (p, pad = 0) => p.x >= pad && p.x <= W - pad && p.y >= pad && p.y <= H - pad;
+
+test('every place has its own slug, and a country whose frontier is on the map; no country is lit for nothing', () => {
+  assert.equal(new Set(places.map((p) => p.slug)).size, places.length);
+  for (const p of places) {
+    assert.ok(map.countries[p.cc], `${p.slug}: ${p.cc} is not in countries.json (run scripts/atlas-countries.mjs)`);
+    assert.ok(['lived', 'work', 'trip'].includes(p.kind), p.slug);
+  }
+  for (const cc of Object.keys(map.countries)) {
+    const here = places.filter((p) => p.cc === cc);
+    assert.ok(here.length, `${cc} has a place`);
+    assert.equal(new Set(here.map((p) => p.country)).size, 1, `${cc} has one name`);
+  }
+  assert.ok(fs.statSync(new URL('../site/data/countries.json', import.meta.url)).size < 130_000, 'the frontiers stay a light file');
+});
+
+test('a place stands in its country', () => {
+  for (const p of places) {
+    const g = globe(p);
+    const [x0, y0, x1, y1] = map.countries[p.cc].box;
+    assert.ok(g.x > x0 - 0.5 && g.x < x1 + 0.5 && g.y > y0 - 0.5 && g.y < y1 + 0.5, `${p.slug} is outside ${p.cc}`);
+  }
+});
+
+test('the world: every place on the paper, Europe in its copy, the copy over no place', () => {
+  const inBox = (q) => q.x >= EU_BOX.x && q.x <= EU_BOX.x + EU_BOX.w && q.y >= EU_BOX.y && q.y <= EU_BOX.y + EU_BOX.h;
+  for (const p of places) {
+    const q = worldPoint(p);
+    assert.ok(within(q, 1), `${p.slug} is off the map`);
+    assert.equal(inBox(q), inEu(globe(p)), `${p.slug}: in Europe's copy if and only if it is in Europe`);
+  }
+  for (const s of ['lisbon', 'florence', 'athens', 'stockholm', 'istanbul']) assert.ok(inEu(globe(places.find((p) => p.slug === s))), `${s} is in Europe's copy`);
+  assert.ok(EU_BOX.w / EU.w > 1.7, 'the copy is magnified');
+});
+
+test('a country: every place of it on the picture', () => {
+  for (const [cc, c] of Object.entries(map.countries)) {
+    const here = places.filter((p) => p.cc === cc);
+    const cam = countryCam(c.box, here);
+    assert.ok(cam.kx > 1.5 && cam.ky >= cam.kx, `${cc} is bigger than on the world`);
+    for (const p of here) assert.ok(within(onPaper(globe(p), cam), 2), `${p.slug} is out of ${cc}'s picture`);
+  }
+});
+
+test('a flight starts and lands where it says', () => {
+  const to = countryCam(map.countries.IT.box, []);
+  assert.deepEqual(between(WORLD, to, 0), { ...WORLD });
+  assert.deepEqual(between(WORLD, to, 1), to);
+  const near = between(WORLD, to, 0.9999);
+  for (const k of ['x', 'y', 'kx', 'ky']) assert.ok(Math.abs(near[k] - to[k]) < 0.05, k);
+  const still = between(to, to, 0.5);
+  for (const k of ['x', 'y', 'kx', 'ky']) assert.ok(Math.abs(still[k] - to[k]) < 1e-6, 'no flight at all is no NaN');
+});
+
+test('names never cover one another; one with no room is left out', () => {
+  const l = placeLabels([{ x: 50, y: 50, text: 'Florence' }, { x: 62, y: 50, text: 'Lucca' }, { x: 56, y: 52, text: 'Pisa' }], { w: 400, h: 200 });
+  assert.equal(l.length, 3);
+  assert.notEqual(l[0]?.anchor, 'start', 'the name does not run over the next pin');
+  assert.deepEqual(placeLabels([{ x: 5, y: 5, text: 'A very long name' }], { w: 20, h: 12 }), [null]);
+});
+
+test('the drawing: one path a country on the world and in the copy of Europe; a card shows its photos, only safe ones', () => {
+  const svg = atlasSvg(map, places);
+  assert.equal((svg.match(/class="co"/g) || []).length, 2 * Object.keys(map.countries).length);
+  assert.equal((svg.match(/class="hit"/g) || []).length, places.length);
+  const kruger = places.find((p) => p.slug === 'kruger');
+  for (const f of kruger.photos) assert.ok(fs.existsSync(new URL(`../${f.src}`, import.meta.url)), f.src);
+  assert.equal((dossierHtml(kruger).match(/class="clip shot"/g) || []).length, kruger.photos.length);
+  assert.doesNotMatch(dossierHtml({ slug: 'x', city: 'X', country: 'Y', photos: [{ src: 'javascript:alert(1)' }, { src: 'a.jpg' }] }), /javascript:/);
+});

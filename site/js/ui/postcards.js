@@ -290,7 +290,7 @@ const SCENES = {
       <path d="M120 156 L170 156 L164 162 L126 162 Z" fill="#141626"/><rect x="134" y="150" width="22" height="6" fill="#e8e2d6"/><rect x="142" y="140" width="1.2" height="10" fill="#141626"/>`);
   },
 
-  geneve(id) {
+  geneva(id) {
     const alps = `<path d="M0 104 L30 86 L52 96 L84 70 L104 84 L132 58 L150 72 L170 62 L196 82 L222 66 L250 88 L284 74 L320 92 L320 120 L0 120 Z" fill="#9fb3c9"/>
       ${[[84, 70, 0.7, 0.7], [132, 58, 0.93, 0.78], [170, 62, 0.4, 0.77], [222, 66, 1, 0.8]].map(([x, y, l, r]) => `<path d="M${x} ${y} L${x - 11} ${y + 11 * l} L${x - 6} ${y + 7} L${x - 2} ${y + 10} L${x + 3} ${y + 6} L${x + 7} ${y + 9} L${x + 11} ${y + 11 * r} Z" fill="#fbfdff"/>`).join('')}`;
     const hills = `<path d="M0 118 Q80 104 160 112 Q240 120 320 110 L320 128 L0 128 Z" fill="#5f7f74"/>`;

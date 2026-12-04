@@ -97,8 +97,6 @@ html.world-on,html.world-on body{height:100%;overflow:hidden}
 .w-district{position:absolute;display:flex;flex-direction:column;box-sizing:border-box;padding:40px 30px 30px;transform:rotate(var(--rot,0deg));outline:none}
 .w-district::before{content:"";position:absolute;inset:0;border:1px dashed rgba(143,153,175,.3);pointer-events:none;transition:border-color .3s}
 .w-district.here::before{border-color:rgba(143,153,175,.55)}
-.w-code{position:absolute;left:16px;top:-12px;font:400 13px/1 var(--w-mono);letter-spacing:.16em;text-transform:uppercase;
-  color:var(--w-dim);background:var(--w-night);padding:5px 9px}
 .w-corner{position:absolute;width:26px;height:26px;border:2px solid var(--w-neon-a);opacity:0;transition:opacity .35s,transform .35s}
 .w-corner.c1{left:-7px;top:-7px;border-right:0;border-bottom:0;transform:translate(-9px,-9px)}
 .w-corner.c2{right:-7px;top:-7px;border-left:0;border-bottom:0;transform:translate(9px,-9px)}
@@ -106,7 +104,6 @@ html.world-on,html.world-on body{height:100%;overflow:hidden}
 .w-corner.c4{right:-7px;bottom:-7px;border-left:0;border-top:0;transform:translate(9px,9px)}
 .w-district.here .w-corner{opacity:1;transform:none}
 .w-echo-d::before{border:3px double rgba(29,28,27,.2)}
-.w-echo-d .w-code{background:var(--w-paper);color:var(--w-mute)}
 .w-echo-d .w-corner{border-color:var(--w-red)}
 
 /* ---- windows: Zone's are glass with cut corners, Echo's are a sheet with one ink rule ---- */
@@ -137,6 +134,8 @@ html.world-on,html.world-on body{height:100%;overflow:hidden}
 .w-box{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--w-edge) transparent;
   padding-bottom:16px;outline:none}
 .w-box>.page{padding:2px 2px 8px}
+/* The window's bar names it; the page's own title stays for a screen reader (2026-12-04, one name per window). */
+.w-box .win-name{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 /* The page the camera is leaving: asleep in its frame until the camera lands, then a door again. */
 .w-box[aria-hidden="true"]{opacity:.5;filter:saturate(.5);transition:opacity .3s,filter .3s}
 .w-hosts{margin:0 0 10px;font-size:17px;line-height:1.4;max-width:46ch}
@@ -298,7 +297,6 @@ html.world-on,html.world-on body{height:100%;overflow:hidden}
   .w-viewport,.w-box{touch-action:pan-y pinch-zoom}
   /* The frame is the screen (layout.js frameFor), shown at 1:1. */
   .w-district{padding:22px 0 0}
-  .w-code{left:8px;top:-2px;font-size:11px}
   .w-corner{display:none}
   .w-in{padding:12px 12px 0}
   /* A phone's window is the screen: thicker glass still, the page's text over the visualiser. */
@@ -324,7 +322,7 @@ html.world-on,html.world-on body{height:100%;overflow:hidden}
   html.world-on,html.world-on body{height:auto;overflow:visible}
   .world-on body>main{display:none}
   .w-root{position:static;color:#000;font:inherit}
-  .w-far,.w-bubbles,.w-hud,.w-screen,.w-tags,.w-scan,.w-lost,.w-ground,.w-seam,.w-figures,.w-code,.w-corner,.w-bar,.w-district:not(.here){display:none!important}
+  .w-far,.w-bubbles,.w-hud,.w-screen,.w-tags,.w-scan,.w-lost,.w-ground,.w-seam,.w-figures,.w-corner,.w-bar,.w-district:not(.here){display:none!important}
   .w-viewport,.w-plane{position:static;overflow:visible;width:auto;height:auto;transform:none!important;filter:none!important}
   .w-district.here{display:block;position:static;transform:none;width:auto!important;height:auto!important;padding:0}
   .w-district::before,.w-win::after,.w-in::after{content:none}
@@ -393,6 +391,12 @@ html.world-on,html.world-on body{height:100%;overflow:hidden}
 .w-echo-d .inset-edge{stroke:var(--w-mute)}
 .w-echo-d .inset-label{fill:var(--w-mute)}
 .w-echo-d .eu-lead rect,.w-echo-d .eu-lead path{stroke:var(--w-mute)}
+.w-echo-d .co{fill:#cfc4ae;stroke:#8d8373}
+.w-echo-d .co.lit,.w-echo-d .co.here{fill:#e7c9bd;stroke:var(--w-red)}
+.w-echo-d .at-name{color:var(--w-ink);font-family:var(--w-head)}
+.w-echo-d .at-back{background:var(--w-ink);color:var(--w-paper);border-color:var(--w-ink);border-radius:0;font-family:var(--w-head)}
+.w-echo-d .ai-chip.lit{border-color:var(--w-red)}
+.w-echo-d .eu-from{stroke:var(--w-mute)}
 .w-echo-d .pin .dot{fill:var(--w-red)}
 .w-echo-d .pin .halo{stroke:var(--w-red)}
 .w-echo-d .pin.k-work .dot,.w-echo-d .pin.k-trip .dot{fill:var(--w-paper);stroke:var(--w-red)}

@@ -85,16 +85,16 @@ test('checkLayout: overlaps, phone frames, the world’s edge, sizes — errors;
   const pages = designed();
   assert.deepEqual(checkLayout(pages), [], 'the designed map is clean');
   const zone = pages.find((p) => p.id === 'zone');
-  zone.x = 1500; zone.y = 1000; // Zone's Atlas onto the Booth
+  zone.x = 1500; zone.y = 1000; // the Antenna onto the Booth
   assert.ok(checkLayout(pages).some((i) => i.level === 'error' && i.id === 'zone' && /on top of booth/.test(i.msg)));
-  zone.x = 380; zone.y = 1780;
+  [zone.x, zone.y] = [1320, 140];
   assert.deepEqual(checkLayout(pages), [], 'back in its place: clean again');
-  // Clear of Ondes on a desktop (a 120 px gap), but on a phone each frame is up to 736 × 700 from its corner.
+  // Clear of the Antenna on a desktop (a 120 px gap), but on a phone each frame is up to 736 × 700 from its corner.
   const radio = pages.find((p) => p.id === 'radio');
   radio.x = 900; radio.w = 380;
   const phone = checkLayout(pages).filter((i) => i.level === 'error');
   assert.equal(phone.length, 1);
-  assert.match(phone[0].msg, /too close to ondes for a phone/);
+  assert.match(phone[0].msg, /too close to zone for a phone/);
   const small = designed();
   small[0].w = 200;
   small[1].x = 5000;
@@ -335,7 +335,7 @@ test('the Atelier saves only a sound map, one page per line, from this machine o
   Object.assign(broken.find((p) => p.id === 'booth'), { x: 500, y: 1800 });
   const [bad, why] = await saveLayout(stringifyLayout(layoutFile(broken)), file);
   assert.equal(bad, 422);
-  assert.match(why.error, /zone: on top of booth/);
+  assert.match(why.error, /ondes: on top of booth/);
   assert.equal((await saveLayout('{nope', file))[0], 400);
 
   const server = await createSiteServer({ layoutFile: file, quiet: true });

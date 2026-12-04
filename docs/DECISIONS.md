@@ -4388,3 +4388,18 @@ to choose. The clock stays painted on the wall, on station time. The first boat 
 
 **Consequences.** One way of seeing every thing at once is gone; the dock already lists the things where you stand
 and the places to walk to, so nothing becomes unreachable. Escape now only puts back a thing in hand.
+
+## 2026-12-04 — The Atlas is a map of countries that open, not of pins
+
+**Context.** Nine pins could not hold 70 places in 27 countries, and Europe's magnified copy lay over Asia.
+
+**Decision.** Two levels: the world (countries, and the cities lived in) and one country (all its places). No map
+library: one file of frontiers, simplified arc by arc so that neighbours keep one line between them, and a camera in
+60 lines. Trips are in their own file, so the press, the share card and the boat keep reading only the places lived in.
+Trip coordinates are the town's, never a photo's. A photo goes on the site only when Ortis has picked it, re-encoded
+without its metadata, and no photo with a face is proposed (« places only »).
+
+**Rejected.** A bigger copy of Europe alone: it covers something wherever it goes once it holds Italy and Portugal at a
+readable size, and still has no room for small towns. Tiles or a map library: a third party on every visit.
+
+**Revisit if** the photos weigh too much for Vercel: they can be served by the tower, as the music is.

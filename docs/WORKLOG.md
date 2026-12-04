@@ -4117,3 +4117,40 @@ above); the map's own flights between windows were left at 20–30 fps as BACKLO
   flake), the Crates drawer hover, the tower smoke losing `radioTower`. The pages and tower parts run alone failed
   the same way on `71bfab4`. None came back on a quiet laptop. Committed on `claude/smooth-flights-2026-12-01`, **not pushed**: it waits
   for « fire ».
+
+## 2026-12-04 — the Atlas by country; one title per window; the Antenna second
+
+Ortis, 2026-12-04: « start populating the atlas using the iPhone backup… every country that I've been to when hovered
+on kind of lights up its limits… when you click within that, it becomes bigger »; « Atlas and then Atlas and then
+Atlas… can we just have one? »; « I want to be able to switch channels more easily… so sweeping out [Ondes] and
+antenna ». Plan, what is left, and a report on last week's time: `docs/plans/ATLAS-2026-12-04.md`. Branch
+`claude/atlas-2026-12-04`, not pushed.
+
+- **The Atlas.** `pages/atlas.js` draws every country (Natural Earth 1:50m, `data/countries.json`, 42 KB gzipped, made by
+  `scripts/atlas-countries.mjs`); the 27 visited are tinted, light under the pointer, and a click flies in. A country
+  shows its own places as pins and chips; « World », Esc or the sea flies out; `atlas#it` and `atlas#florence` open
+  there. The arithmetic is `ui/atlas-view.js`. The world shows only the cities lived in, or it would be pins on pins.
+- **Europe's copy** moved from Siberia, where it ran into Asia, to the South Pacific, and reaches from Lisbon to Istanbul.
+- **The places.** 61 trips in `data/trips.json`; years from the dates of the photos taken there. Rio (2009 – 2013),
+  Geneva (2005 – 2009), New York (2004), Paris in 2004: his dates, the same day. Kruger has its twelve photos, already public.
+- **The sorted photo folders were not enough.** They name the nearest known town and have no place at all for the
+  22,724 photos left in iCloud. The phone's own database has both: 1,499 photos in Malaysia and not 15, and three
+  countries he was never in gone (« Brunei » is Gunung Mulu, « Argentina » is Torres del Paine, « Eswatini » is the Kruger).
+- **One title.** The label on the frame is gone, the page's own title is kept for screen readers only
+  (`.win-name`), Zone's running header is its Japanese alone.
+- **The Antenna and Ondes traded places**, on the map, in the menu and in a phone's strip. Codes and addresses unchanged.
+- **Two stale lines** on the Atlas put right: Maputo is no longer « Now », Amsterdam is.
+- **Found by the new test:** Natural Earth gives Australia's reef territory Australia's number; it had replaced the country.
+- **Found by the browser checks:** a flight put a pin or a chip under a pointer that had not moved; its card opened and
+  covered « World », the way back. A still pointer opens nothing now, and « World » is above the card.
+- **Found by a review of the branch** (an agent, reading only), all fixed: the Atlas's `.at-head` was also the Atelier
+  panel's class and made its « Quitter » deaf to the mouse; Esc reopened the card it had just closed, and leaving a
+  country by Esc lost the keyboard's place; one failed fetch of the trips was kept for the whole visit; a failed map left
+  « … » on the page; Geneva's own drawing was filed under `geneve`; two close pins gave the tap to the trip and not to
+  the city lived in; four points moved to their town's centre, or to a neutral one.
+- **P6, the flaky Crates drawer check:** it read 450 ms after the hover, which on a busy machine is one frame into the
+  transition (card 0.10, lift 7 is exactly that frame). It waits for the sleeve's transitions to end; same thresholds.
+- **Two new checks:** Esc out of a country, and the Atelier's « Quitter » under the mouse.
+- **Proof.** Full self-test before the review's fixes: everything green but one browser check of 194, the painted boat
+  boarded from the map, green in the two complete runs of the `pages` part around it. After the fixes: `pages` 81/81,
+  Atelier green. The full run on the final commit is in the plan.

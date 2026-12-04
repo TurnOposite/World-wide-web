@@ -1,6 +1,7 @@
 {
   "_readme": [
     "The Atlas. One entry per place; lat/lon in decimal degrees. Written in English (Arthur, 2026-10-13).",
+    "cc is the country's ISO code: it lights up on the map (site/data/countries.json; a new country needs scripts/atlas-countries.mjs run again). Trips live in trips.json, same shape.",
     "slug names the postcard drawn in site/js/ui/postcards.js; add \"photo\": \"assets/places/<slug>.jpg\" to show a real photo instead.",
     "badge: one or two words on the card (Now, Exchange, Internship…). kind: lived | work | trip.",
     "story: the paragraphs the card unfolds on hover. projects[]: name, what, link (a page of this site or an https URL). Every project should have a working link.",
@@ -14,18 +15,18 @@
       "slug": "maputo",
       "city": "Maputo",
       "country": "Mozambique",
+      "cc": "MZ",
       "lat": -25.97,
       "lon": 32.58,
       "years": "2026",
       "kind": "lived",
-      "badge": "Now",
+      "badge": "Internship",
       "nudge": [
         3.2,
         1
       ],
       "story": [
-        "Press and communication intern at the Embassy of France in Mozambique.",
-        "This is where the tower is broadcasting from right now."
+        "Press and communication intern at the Embassy of France in Mozambique."
       ],
       "projects": [
         {
@@ -39,9 +40,10 @@
       "slug": "paris",
       "city": "Paris",
       "country": "France",
+      "cc": "FR",
       "lat": 48.86,
       "lon": 2.35,
-      "years": "2024 – 2026",
+      "years": "2004, 2024 – 2026",
       "kind": "lived",
       "badge": "My city",
       "nudge": [
@@ -70,11 +72,12 @@
       "slug": "amsterdam",
       "city": "Amsterdam",
       "country": "Netherlands",
+      "cc": "NL",
       "lat": 52.37,
       "lon": 4.9,
       "years": "from October 2026",
       "kind": "lived",
-      "badge": "Next stop",
+      "badge": "Now",
       "nudge": [
         -2.4,
         -1.4
@@ -95,6 +98,7 @@
       "slug": "copenhague",
       "city": "Copenhagen",
       "country": "Denmark",
+      "cc": "DK",
       "lat": 55.68,
       "lon": 12.57,
       "years": "2024",
@@ -130,6 +134,7 @@
       "slug": "montreal",
       "city": "Montreal",
       "country": "Canada",
+      "cc": "CA",
       "lat": 45.5,
       "lon": -73.57,
       "years": "2022 – 2025",
@@ -160,6 +165,7 @@
       "slug": "vilanculos",
       "city": "Vilanculos",
       "country": "Mozambique",
+      "cc": "MZ",
       "lat": -22.01,
       "lon": 35.31,
       "years": "2026",
@@ -176,6 +182,7 @@
       "slug": "novo-hamburgo",
       "city": "Novo Hamburgo",
       "country": "Brazil",
+      "cc": "BR",
       "region": "Rio Grande do Sul",
       "lat": -29.68,
       "lon": -51.13,
@@ -478,6 +485,7 @@
       "slug": "kuala-lumpur",
       "city": "Kuala Lumpur",
       "country": "Malaysia",
+      "cc": "MY",
       "lat": 3.14,
       "lon": 101.69,
       "years": "2019 – 2022",
@@ -507,6 +515,7 @@
       "slug": "stockholm",
       "city": "Stockholm",
       "country": "Sweden",
+      "cc": "SE",
       "lat": 59.33,
       "lon": 18.07,
       "years": "2016 – 2019",
@@ -526,6 +535,57 @@
           "link": "https://www.lfsl.net/"
         }
       ]
+    },
+    {
+      "slug": "rio-de-janeiro",
+      "city": "Rio de Janeiro",
+      "country": "Brazil",
+      "cc": "BR",
+      "lat": -22.91,
+      "lon": -43.18,
+      "years": "2009 – 2013",
+      "kind": "lived",
+      "badge": "Childhood",
+      "nudge": [
+        2.6,
+        1
+      ],
+      "story": [],
+      "projects": []
+    },
+    {
+      "slug": "geneva",
+      "city": "Geneva",
+      "country": "Switzerland",
+      "cc": "CH",
+      "lat": 46.2,
+      "lon": 6.15,
+      "years": "2005 – 2009",
+      "kind": "lived",
+      "badge": "Childhood",
+      "nudge": [
+        2.4,
+        1.2
+      ],
+      "story": [],
+      "projects": []
+    },
+    {
+      "slug": "new-york",
+      "city": "New York",
+      "country": "United States",
+      "cc": "US",
+      "lat": 40.75,
+      "lon": -73.98,
+      "years": "2004",
+      "kind": "lived",
+      "badge": "Childhood",
+      "nudge": [
+        2.6,
+        1.6
+      ],
+      "story": [],
+      "projects": []
     }
   ]
 }

@@ -216,7 +216,7 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
   }, null, { timeout: 15000 }).catch(() => {});
   const audioBefore = await a.evaluate(() => { window.__sameAudio = document.getElementById('audio'); return document.getElementById('audio').currentTime; });
   await tab(a, 'atlas');
-  await a.waitForSelector('.mapbox svg .pin', { timeout: 5000 });
+  await a.waitForSelector('.mapbox svg .pin[data-slug="paris"]', { timeout: 5000 });
   await a.waitForTimeout(1200);
   await awayFromChange(a);
   // Compare against the clock, not the previous position: a short fixture can
@@ -231,15 +231,41 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
   const pins = await a.$$('.mapbox .pin');
   // Focus, not hover: Paris, Amsterdam and Copenhagen overlap at world scale,
   // and keyboard focus is the path every pin must support anyway.
-  await pins[1].focus();
+  await a.focus('.mapbox .pin[data-slug="paris"]'); // by name: the trips are drawn first since 2026-12-04, hidden in the world
   const dossier = await a.textContent('#aDossier');
   check('Atlas: every place is a pin, and focusing one opens its dossier', pins.length >= 5 && /Paris/.test(dossier), `${pins.length} pins`);
   // The one Atlas (2026-11-10): the map of the places. The tower's own point is not drawn in the world for now.
   check('Atlas (the map of the places): no tower point and no playlists on it', !(await a.$('.mapbox .tower-pin')) && !(await a.$('.w-box > .page .sp-deck')));
-  const places = await a.$$eval('.mapbox .pin', (ps) => ps.map((p) => p.getAttribute('aria-label')));
-  // Geneva came off the map at Ortis's request (2026-10-13).
-  check('Atlas: the cities lived in are on the map (Kuala Lumpur, Stockholm, Novo Hamburgo), Geneva is not',
-    ['Kuala Lumpur', 'Stockholm', 'Novo Hamburgo'].every((c) => places.some((l) => l.startsWith(c))) && !places.some((l) => /Gen[eè]v/.test(l)), `${places.length} places`);
+  const seen = () => a.$$eval('.mapbox .pin', (ps) => ps.filter((p) => p.style.display !== 'none').map((p) => p.dataset.slug));
+  const world = await seen();
+  // Geneva came off on 2026-10-13 and back on 2026-12-04, with Rio and New York, at Ortis's word.
+  check('Atlas: the world shows the cities lived in (Kuala Lumpur, Stockholm, Rio, Geneva, New York), not the trips',
+    ['kuala-lumpur', 'stockholm', 'novo-hamburgo', 'rio-de-janeiro', 'geneva', 'new-york'].every((c) => world.includes(c)) && !world.includes('florence'), world.join(' '));
+  await a.keyboard.press('Escape');
+  // A country (2026-12-04): its frontier lights under the pointer, a click flies in, « World » flies out.
+  await a.hover('#aIndex [data-cc="IT"]');
+  const lit = await a.$$eval('.at-map .co.lit', (cs) => [...new Set(cs.map((c) => c.dataset.cc))].join());
+  await a.click('#aIndex [data-cc="IT"]');
+  await a.waitForFunction(() => !document.querySelector('.at-map.flying'), null, { timeout: 5000 }).catch(() => {});
+  const italy = await seen();
+  const named = await a.textContent('#aName');
+  await a.click('#aBack');
+  await a.waitForFunction(() => !document.querySelector('.at-map.flying'), null, { timeout: 5000 }).catch(() => {});
+  const out = await seen();
+  check('Atlas: a country lights up, opens on its own places, and « World » comes back',
+    lit === 'IT' && italy.includes('florence') && !italy.includes('paris') && /^Italy/.test(named) && out.join() === world.join(), JSON.stringify({ lit, italy, named, back: out.length }));
+  // Esc is the way out, one step at a time, and the keyboard keeps its place (review of 2026-12-04: the card came back,
+  // and leaving the country lost the focus).
+  await a.click('#aIndex [data-cc="IT"]');
+  await a.waitForFunction(() => !document.querySelector('.at-map.flying'), null, { timeout: 4000 }).catch(() => {});
+  await a.click('#aIndex .ai-chip[data-i]');
+  const cardUp = await a.evaluate(() => !document.querySelector('#aDossier').hidden);
+  await a.keyboard.press('Escape');
+  const esc1 = await a.evaluate(() => ({ card: !document.querySelector('#aDossier').hidden, inCountry: !document.querySelector('#aBack').hidden }));
+  await a.keyboard.press('Escape');
+  const esc2 = await a.evaluate(() => ({ inCountry: !document.querySelector('#aBack').hidden, on: document.activeElement?.dataset?.cc || null }));
+  check('Atlas: Esc closes the card, then leaves the country, and the focus is on that country\'s chip',
+    cardUp && !esc1.card && esc1.inCountry && !esc2.inCountry && esc2.on === 'IT', JSON.stringify({ cardUp, esc1, esc2 }));
   await a.focus('.mapbox .pin[data-slug="novo-hamburgo"]');
   await a.waitForSelector('#aDossier.open .clip', { timeout: 3000 }).catch(() => {});
   const nh = await a.evaluate(async () => {
@@ -694,16 +720,29 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
     const ss = rows[at] ? await rows[at].$$('.sleeve') : [];
     const s = ss[1] || ss[0]; if (!s) return null;
     await s.scrollIntoViewIfNeeded();
+    // The window re-fits a frame after its page grows: aim once the sleeve has stood still for five frames (GitHub, 2026-11-27: lift -12).
+    await a.waitForFunction((el) => {
+      const r = el.getBoundingClientRect(), at = `${r.left.toFixed(1)},${r.top.toFixed(1)}`;
+      const still = (window.__rackStill ??= { at: '', n: 0 });
+      still.n = still.at === at ? still.n + 1 : 0;
+      still.at = at;
+      return still.n >= 5;
+    }, s, { timeout: 4000 }).catch(() => {});
+    // The lift is the sleeve's own, out of its rack: the page moving under both is not a lift.
+    const inRack = () => s.evaluate((el) => el.getBoundingClientRect().top - el.closest('.crate-row').getBoundingClientRect().top);
     const b0 = await s.boundingBox();
+    const y0 = await inRack();
     await a.mouse.move(b0.x + 14, b0.y + b0.height * 0.6);
-    await a.waitForTimeout(450);
-    const b1 = await s.boundingBox();
+    // Read when the pointer is on it and its transitions have ended, not after a fixed time: at 450 ms a slow machine
+    // was one frame into them (card 0.10, lift 7: BACKLOG P6). A hover that does nothing has no transition and is read as it is.
+    await a.waitForFunction((el) => el.matches(':hover') && !el.getAnimations({ subtree: true }).some((x) => x.playState === 'running'), s, { timeout: 4000 }).catch(() => {});
+    const y1 = await inRack();
     const seen = await a.evaluate((i) => {
       const [s0, s1] = document.querySelectorAll('.room .crate-row')[i].querySelectorAll('.sleeve'), r0 = s0.getBoundingClientRect(), r1 = s1?.getBoundingClientRect();
       return { drawer: Boolean(document.querySelector('.room .crate-drawer .category .crate-row')), overlap: r1 ? r1.left < r0.right - 20 : 'one record', card: +getComputedStyle((s1 || s0).querySelector('.s-cap')).opacity };
     }, at);
     await a.mouse.move(2, 2);
-    return { ...seen, lift: Math.round(b0.y - b1.y) };
+    return { ...seen, lift: Math.round(y0 - y1) };
   })();
   check('…in a drawer of folders, standing overlapped like records in a rack; the one under the pointer is picked up, its card shown',
     Boolean(rack) && rack.drawer && rack.overlap !== false && rack.lift >= 12 && rack.card > 0.9, JSON.stringify(rack));

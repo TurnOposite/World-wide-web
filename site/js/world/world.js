@@ -112,7 +112,7 @@ function strata() {
   return s;
 }
 
-// MB-04: the name each Zone window's header runs behind it, with its Japanese.
+// MB-04: what each Zone window's header runs behind it: its name in Japanese.
 const MARQ_JP = { radio: 'ラジオ', ondes: '電波', playlists: 'プレイリスト', zone: 'アンテナ', booth: 'ブース' };
 
 function district(d) {
@@ -124,9 +124,9 @@ function district(d) {
   // « Playlists »), and two landmarks of one name leave a screen reader two of the same (axe landmark-unique).
   // …and by its code too: two windows may share a title (the two Atlases, 2026-11-01), never a code.
   s.setAttribute('aria-label', `Fenêtre ${d.title} · ${d.code}`);
-  const code = el('span', 'w-code', `${d.code} · ${d.title}`);
-  code.setAttribute('aria-hidden', 'true');
-  s.append(code);
+  // One name per window (Ortis, 2026-12-04: « Atlas and then Atlas and then Atlas… can we just have one? »): the
+  // bar's. The label on the frame is gone, the page's own title is for screen readers (world.css .win-name),
+  // and what runs behind a Zone header is its Japanese alone.
   for (const c of ['c1', 'c2', 'c3', 'c4']) {
     const k = el('i', `w-corner ${c}`);
     k.setAttribute('aria-hidden', 'true');
@@ -140,7 +140,7 @@ function district(d) {
   h.append(el('span', '', d.title));
   bar.append(h, el('span', 'w-cd', d.code));
   if (d.half === 'zone' && d.era !== 'past' && MARQ_JP[d.id]) {
-    const run = `${d.title.toUpperCase()} · ${MARQ_JP[d.id]} · `.repeat(6);
+    const run = `${MARQ_JP[d.id]} · `.repeat(14);
     const marq = el('div', 'w-marq');
     marq.setAttribute('aria-hidden', 'true');
     marq.append(el('span', '', run), el('span', '', run));

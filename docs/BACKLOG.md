@@ -28,6 +28,19 @@ Size: **S** = under an hour of work, **M** = a session, **L** = several sessions
 | U1 | **The Oracle account is on the Free Tier** (screenshots, 2026-11-13: plan type Free Tier, the trial's Universal Credits suspended since 5 Nov). Oracle can stop an Always Free server that looks idle for 7 days — CPU, network and memory all under 20 % — and the tower looks idle (0 listeners, 128 MB of 12 GB). Stopped is not deleted: it can be started again from the console. | Explained to him 2026-11-13; his worry: a budget alert does not stop spending | **needs Ortis**: go Pay As You Go or not. If yes, B1 first or right after |
 | U2 | **The same song twice across 05:00.** `scripts/repeats.mjs` on 2026-11-13, 14 days ahead: 13 tracks play in the last hours of a broadcast day and again in the first hour of the next, as close as 12 min (« zanzibar » 17/11 04:40 → 05:00, « Heavy Smoke » 21/11 04:52 → 05:13). Each day is dealt on its own (`buildDay`), and nothing looks at the day before. | Found, not fixed | **needs Ortis**: changing `buildDay` changes what plays from the moment the tower takes it (see the note under B2) |
 
+## New on 2026-12-04 — the Atlas by country
+
+Ortis, 2026-12-04 (WORKLOG, and `docs/plans/ATLAS-2026-12-04.md`, which has every step).
+
+| # | What | State | Needs |
+|---|---|---|---|
+| A1 | Countries that light up and open, 61 trips, Rio, Geneva, New York; one title per window; the Antenna second | **Built 2026-12-04** on `claude/atlas-2026-12-04` | **« fire »** |
+| A2 | The photos: 306 shortlisted on the laptop | Contact sheet ready | **Ortis picks**, then `apply.py` (S) |
+| A3 | Photos of the 18 places that are only in iCloud (Malaysia, Stockholm, Budapest, Siem Reap…) | Listed, best first | **Ortis downloads** the originals |
+| A4 | A line or two per trip; Rio, Geneva, New York | Empty cards | **Ortis's words** |
+| A5 | Videos on the cards | Not started | After A2 |
+| A6 | The laptop runs only the unit tests and the smoke part touched; GitHub runs the full self-test on the branch | Proposed | **Ortis**: it changes BRIEF rule 2 |
+
 ## New on 2026-12-01 — the painted boat, getting aboard, the start of songs
 
 Ortis, 2026-12-01: « fix why the website is super laggy … especially getting on the boat … the beginning of every
@@ -40,7 +53,7 @@ song is not played », and first « the vaporwave and retrofuturist versions …
 | P3 | **The map's tab changes, smoother**: the camera moves a 5200 × 2600 plane and the browser repaints it at each flight (20–30 fps in headless, few long tasks); the motion blur is an SVG filter over the whole plane | **Built 2026-12-01** on `claude/smooth-flights-2026-12-01` (WORKLOG 1/12, « the map's tab changes, smooth »): not the blur — the grid's drift was written on the map's root every frame and re-styled the whole map; now on `.w-dark` alone. Warm flights ~47 → 56–58 fps, p95 frame gap 43 → 24 ms (headless, this laptop) | **« fire »**; his eye on a visible window. Left: a few 50–80 ms frames in the first flights after a load |
 | P4 | **The first boat (`?boat=1`)**: on his laptop it freezes 8.8 s on start and then draws almost nothing; it froze a Chrome tab on 1/12 | Reachable only by its address | **needs Ortis**: keep it, or retire it to `archive/` now the painted boat is the boat |
 | P5 | **A cassette picked out of the drawer**, by a click, not yet seen working in a browser (the drawer slides out; the check never found a cassette's spot) | Open | S — a smoke check once the spot is found |
-| P6 | **The Crates drawer check is flaky** (« in a drawer of folders … the one under the pointer is picked up, its card shown »): it reads the card while it fades in (`card` 0.10, `lift` 7). Once in three on `71bfab4` and on the next commit, 2026-12-01; red on GitHub on `0e4e5fb` too | Open | S — wait for the card's transition to end before reading it, as the cast reel's slide now does (`scripts/smoke/pages.mjs`) |
+| P6 | **The Crates drawer check is flaky** (« in a drawer of folders … the one under the pointer is picked up, its card shown »): it reads the card while it fades in (`card` 0.10, `lift` 7). Once in three on `71bfab4` and on the next commit, 2026-12-01; red on GitHub on `0e4e5fb` too | **Fixed 2026-12-04** on `claude/atlas-2026-12-04`: it waits for the sleeve's own transitions and measures the lift inside the rack | was S — wait for the card's transition to end before reading it, as the cast reel's slide now does (`scripts/smoke/pages.mjs`) |
 
 ## New on 2026-11-22 — a batch of updates, two guides, the music and the label sheet
 

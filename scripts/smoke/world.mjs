@@ -127,10 +127,10 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
   const back = await shot('radio');
   check('Back flies back to where the reader was', back.current === 'radio' && back.path === '/radio' && back.centre < 30, back.path);
 
-  // The plane is one board: beside Radio, the edge of Ondes shows. A click on it (not on its door's link) opens
-  // Ondes itself, as its tag does — not the door that asks to open what is already in view (Ortis, 2026-11-03).
+  // The plane is one board: beside Radio, the edge of the Antenna shows (Ondes until 2026-12-04). A click on it (not on its door's link) opens
+  // the Antenna itself, as its tag does — not the door that asks to open what is already in view (Ortis, 2026-11-03).
   const beside = await w.evaluate(() => {
-    const win = document.getElementById('w-ondes');
+    const win = document.getElementById('w-zone');
     const r = win.getBoundingClientRect();
     for (let x = Math.min(innerWidth, r.right) - 12; x > Math.max(0, r.left); x -= 14) {
       for (let y = Math.max(80, r.top + 40); y < Math.min(innerHeight - 90, r.bottom); y += 23) {
@@ -142,15 +142,15 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
   });
   if (beside.seen) {
     await w.mouse.click(beside.x, beside.y);
-    await settled('ondes');
-    await w.waitForFunction(() => document.querySelector('#w-ondes .w-box > .page'), null, { timeout: 8000 }).catch(() => {});
+    await settled('zone');
+    await w.waitForFunction(() => document.querySelector('#w-zone .w-box > .page'), null, { timeout: 8000 }).catch(() => {});
   }
-  const besideOpen = { ...beside, ...(await shot('ondes')), ...(await w.evaluate(() => ({
-    page: Boolean(document.querySelector('#w-ondes .w-box > .page')), door: Boolean(document.querySelector('#w-ondes .w-rest')),
+  const besideOpen = { ...beside, ...(await shot('zone')), ...(await w.evaluate(() => ({
+    page: Boolean(document.querySelector('#w-zone .w-box > .page')), door: Boolean(document.querySelector('#w-zone .w-rest')),
     radioDoor: Boolean(document.querySelector('#w-radio .w-rest')) || Boolean(document.querySelector('#w-radio .w-box[inert]')),
   }))) };
   check('a click on the window beside the open one opens its page, as its tag does — not its door',
-    besideOpen.seen && besideOpen.path === '/ondes' && besideOpen.current === 'ondes' && besideOpen.centre < 30 && besideOpen.page && !besideOpen.door && besideOpen.radioDoor, JSON.stringify(besideOpen));
+    besideOpen.seen && besideOpen.path === '/antenna' && besideOpen.current === 'zone' && besideOpen.centre < 30 && besideOpen.page && !besideOpen.door && besideOpen.radioDoor, JSON.stringify(besideOpen));
   await w.goBack({ waitUntil: 'domcontentloaded' });
   await settled('radio');
 
@@ -199,13 +199,16 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
   const pans = ['ondes', 'playlists', 'atlas', 'une', 'articles', 'portfolio', 'booth', 'playlists', 'radio', 'portfolio',
     'booth', 'une', 'radio', 'articles', 'atlas', 'ondes', 'une', 'playlists', 'articles', 'radio'];
   let tunedThrough = 0;
+  const cuts = []; // what a failed reading met: a load still waiting (ready 0, since > 1500) or a load() whose events had not arrived (ready 0, since huge)
   for (const [i, id] of pans.entries()) {
     await w.click(`.w-tag[data-go="${id}"]`);
     if (i % 4 === 3) await settled(id); else await w.waitForTimeout(260);
-    if (await w.evaluate(() => {
-      const au = document.getElementById('audio');
-      return window.radioTower.player.playing && (!au.paused || performance.now() - window.__worldSwap < 1500);
-    })) tunedThrough += 1;
+    const read = await w.evaluate(() => {
+      const au = document.getElementById('audio'), pl = window.radioTower.player, since = performance.now() - window.__worldSwap;
+      return { ok: pl.playing && (!au.paused || since < 1500), since: Math.round(since), swaps: window.__worldSwaps, ready: au.readyState, net: au.networkState,
+        ended: au.ended, ct: +au.currentTime.toFixed(2), live: +(pl.livePosition() ?? -1).toFixed(2) };
+    });
+    if (read.ok) tunedThrough += 1; else cuts.push({ pan: i + 1, id, ...read });
   }
   await settled('radio');
   await w.waitForFunction(() => document.querySelector('#w-radio .w-box > .page .onair') && !document.querySelector('.w-box[aria-hidden]'), null, { timeout: 8000 }).catch(() => {});
@@ -220,7 +223,7 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
   check('20 pans, half of them cut short: the radio never stops (same <audio>, never muted, playing at every pan but a track change, on the station\'s second)',
     tunedThrough === 20 && after20.same && (!after20.paused || after20.sinceSwap < 1500) && after20.muted === 0 && Math.abs(after20.d) < 1.5,
     `${tunedThrough}/20 tuned, ${after20.swaps} track change(s), drift ${after20.d.toFixed(2)}s, ${after20.paused ? `paused ${after20.sinceSwap} ms after a track change` : 'playing'}`
-      + `${after20.same ? '' : ', a new <audio>'}${after20.muted ? `, stopped ${after20.muted}×` : ''}`);
+      + `${after20.same ? '' : ', a new <audio>'}${after20.muted ? `, stopped ${after20.muted}×` : ''}${cuts.length ? ` ${JSON.stringify(cuts)}` : ''}`);
   check('…and one page is live at the end — Radio\'s, in its window; every page left behind is a door again', after20.path === '/radio' && after20.live.join() === 'radio'
     && after20.doors === mapTags - 1 && after20.asleep === 0, JSON.stringify(after20));
 
@@ -237,12 +240,12 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
   }
   if (tabbedTo) await settled(tabbedTo);
   const tabbed = tabbedTo ? { ...(await shot(tabbedTo)), door: await w.evaluate(() => document.activeElement.closest('.w-door') ? document.activeElement.getAttribute('href') : null) } : {};
-  check('Tab follows the camera: past Radio\'s last control, focus reaches the next door and the camera flies there (the address stays)', tabbedTo === 'ondes'
-    && tabbed.door === 'ondes' && tabbed.current === 'ondes' && tabbed.centre < 30 && tabbed.path === '/radio', JSON.stringify({ tabbedTo, ...tabbed }));
+  check('Tab follows the camera: past Radio\'s last control, focus reaches the next door and the camera flies there (the address stays)', tabbedTo === 'zone'
+    && tabbed.door === 'antenna' && tabbed.current === 'zone' && tabbed.centre < 30 && tabbed.path === '/radio', JSON.stringify({ tabbedTo, ...tabbed }));
   await w.keyboard.press('Enter');
-  await w.waitForFunction(() => location.pathname === '/ondes' && document.querySelector('#w-ondes .w-box > .page'), null, { timeout: 8000 }).catch(() => {});
+  await w.waitForFunction(() => location.pathname === '/antenna' && document.querySelector('#w-zone .w-box > .page'), null, { timeout: 8000 }).catch(() => {});
   const opened = await hosting();
-  check('…and Enter opens it in place: /ondes, its page live in Z-02', await w.evaluate(() => location.pathname) === '/ondes' && opened.live.join() === 'ondes' && opened.text > 30,
+  check('…and Enter opens it in place: /antenna, its page live in Z-03', await w.evaluate(() => location.pathname) === '/antenna' && opened.live.join() === 'zone' && opened.text > 30,
     JSON.stringify(opened));
 
   // Every route answers on a cold link, already in its district (no flight), the page live in its window.

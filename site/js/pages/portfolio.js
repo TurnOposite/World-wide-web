@@ -36,7 +36,7 @@ export async function mount(root, ctx) {
   await stylesheet('css/rooms.css');
   // In the world the Archive stands on Echo (E-04): rooms.css dresses it in the Gazette's paper there.
   root.classList.add('pf');
-  root.innerHTML = `<div class="page-head"><h1>Archive</h1>
+  root.innerHTML = `<div class="page-head"><h1 class="win-name">Archive</h1>
     <p class="pf-elsewhere">Elsewhere: ${ELSEWHERE.map(([n, u]) => `<a href="${u}" target="_blank" rel="me noopener">${n}</a>`).join(' · ')}</p></div>
     <nav class="room-tabs" aria-label="Rooms">${Object.entries(ROOMS).filter(([k, r]) => r.tab !== false || k === room).map(([k, r]) =>
       `<a href="portfolio/${k}" data-link${k === room ? ' aria-current="page"' : ''}>${r.label}</a>`).join('')}</nav>

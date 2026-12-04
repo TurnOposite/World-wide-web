@@ -330,6 +330,34 @@ body.theatre .minibar:hover,body.theatre .minibar:focus-within{opacity:1}
 .map-legend .sw.ring{background:none;border:1.5px solid var(--signal)}
 
 .atlas .mapbox{padding:14px 14px 12px}
+/* The countries (2026-12-04): every line keeps its width on screen, whatever the zoom. Pins and names are in pixels. */
+.at-map{overflow:hidden}
+.at-sea{fill:transparent}
+.at-map .map-land,.at-map .co{vector-effect:non-scaling-stroke;stroke-width:.6px;stroke-linejoin:round}
+.co{fill:#25313c;stroke:#4a5c69;cursor:pointer;transition:fill .18s,stroke .18s}
+.co.lit,.co.here{fill:#24483c;stroke:var(--signal)}
+.at-map .co.lit{stroke-width:1.8px}
+.at-map .co.here{stroke-width:1.5px;cursor:default}
+.at-map.flying .co{transition:none}
+.at-eu{transition:opacity .2s}
+.at-map.near .at-eu{opacity:0;pointer-events:none;visibility:hidden}
+.eu-from{fill:none;stroke:#4a5c69;stroke-width:.8px;stroke-dasharray:3 3;vector-effect:non-scaling-stroke;pointer-events:none}
+.at-map .inset-edge{vector-effect:non-scaling-stroke;stroke-width:1px;pointer-events:none}
+.at-map .pin .halo{stroke-width:1.1px}
+.at-map .pin.k-work .dot,.at-map .pin.k-trip .dot{stroke-width:1.6px}
+.at-map .pin text{font-size:12px;stroke-width:3px;stroke-linejoin:round}
+.at-map .pin.mute text{display:none}
+.at-map .pin.mute:hover text,.at-map .pin.mute.on text,.at-map .pin.mute:focus-visible text{display:block}
+.at-map.flying .pin text{opacity:0}
+.atl-head{position:absolute;left:20px;top:18px;display:flex;align-items:center;gap:12px;pointer-events:none}
+.at-back{position:relative;z-index:21;pointer-events:auto;cursor:pointer;font:600 13px/1 var(--font);color:var(--text);background:var(--bg-raise,#151b22);border:1px solid var(--line);border-radius:999px;padding:8px 13px}
+.at-name{margin:0;font:600 18px/1.2 var(--serif);color:var(--text)}
+.ai-chip.lit{border-color:var(--signal)}
+.ai-chip[data-cc]{padding:4px 9px}
+.ai-chip[data-cc] b{font-size:12px}
+.shots{margin-top:14px}
+.clip.shot{width:150px}
+.clip.shot img{width:150px;height:112px;object-position:center}
 
 /* The postcard. Floats beside its pin; unfolds on a rest of the pointer. */
 .postcard{
@@ -483,7 +511,8 @@ body.theatre .minibar:hover,body.theatre .minibar:focus-within{opacity:1}
   .seuil .onair .cover{max-width:84px}
 }
 @media (max-width:759px){
-  .atlas .pin text,.atlas .inset-label{display:none}
+  .atl-head{left:14px;top:12px}
+  .at-name{font-size:15px}
   .atlas .postcard{position:relative;left:auto!important;top:auto!important;width:auto;margin-top:12px;transform:none}
   .atlas .postcard.open .pc-img{height:150px}
   .atlas .postcard.open .pc-more-in{max-height:none;overflow:visible}
@@ -914,7 +943,7 @@ h1.echo-name{font-size:clamp(64px,12.5cqw,140px)}
 }
 
 /* A map grows with its width: in a window it stops at the window's height (world.js --w-room), so the page shows whole. */
-.w-box .atlas .mapbox svg.world-map{max-height:max(240px,calc(var(--w-room,100vh) - 250px))}
+.w-box .atlas .mapbox svg.world-map{max-height:max(240px,calc(var(--w-room,100vh) - 138px))}
 
 /* ------------------------------------------- the Antenna (2026-11-10) */
 /* The streams on the left, each a station on air; the telegraph line — the one chat room — beside them.

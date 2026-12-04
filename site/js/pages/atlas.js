@@ -1,45 +1,45 @@
 /**
- * /atlas — where things were made, where life happened, and where the signal
- * comes from.
+ * /atlas — the countries I have been to, the cities I lived in, the trips.
  *
- * No map library, no tiles, no third-party call: an inlined Natural Earth
- * outline on the linear projection x = lon + 180, y = 90 − lat. Europe holds
- * the places within a few degrees of each other, so it is drawn a second
- * time, magnified, over Siberia, where the map is emptiest (a cartographer's
- * inset), and its pins live there. The tower's own point pulses with the logo's sideways
- * waves; its position is configuration (config.json → station.origin).
+ * Since 2026-12-04 (Ortis: « every country that I've been to when hovered on
+ * kind of lights up its limits, its frontiers… when you click within that, it
+ * becomes bigger, you can see the cities in which I've lived or been »):
+ *   the world   — every visited country is tinted; pointing at one lights its
+ *                 frontier, a click flies into it. The cities lived in are pins.
+ *   a country   — its cities and its trips, as pins and as the chips under the
+ *                 map. « World », Esc or a click on the sea flies back out.
+ * A pin opens a postcard (site/js/ui/postcards.js, or the place's own photos),
+ * which unfolds into the story of that time and its work — for Novo Hamburgo,
+ * the newspaper columns themselves. On a phone the card is a block under the map.
  *
- * Hovering a pin opens a postcard of the city (site/js/ui/postcards.js, or a
- * photo when places.json names one); resting on it unfolds the card into the
- * story of that time and its work — for Novo Hamburgo, the newspaper columns
- * themselves. Click pins a card open; Esc or a click elsewhere puts it away.
- * On a phone the card is a block under the map instead of a floating one.
+ * No map library, no tiles, no third-party call: the frontiers are Natural
+ * Earth's (data/countries.json, made by scripts/atlas-countries.mjs). Europe is
+ * drawn a second time, magnified, over the empty South Pacific, where it hides
+ * nothing (it used to sit on Siberia and ran into Asia). ui/atlas-view.js holds
+ * the arithmetic. Places lived in: data/places.json; trips: data/trips.json.
  *
  * No listener point: a static site has no server-side geo-IP, and the brief
  * forbids guessing ("never guess a location").
  *
- * One Atlas since 2026-11-10 (Ortis: « remove the Atlas from the Zone side,
- * its weird having two anyways »): this one, on Echo's side of the world —
- * the map of the places, the work and the press. The window Zone's stood in
- * is the Antenna (pages/antenna.js). The tower's own point is not drawn in
- * the world for now (« forget about emitting from somewhere »): mapSvg still
- * takes an origin, which the classic front page passes, and pages/zone.js
- * still holds the rule that finds it.
+ * mapSvg, pinPoint, towerSvg and wirePins are the older one-shape map: the
+ * classic front page and the share card (scripts/site-card.mjs) still draw it.
  */
 import { esc } from '../ui/util.js';
 import { postcardSvg } from '../ui/postcards.js';
 import { coords } from './zone.js';
+import { W, H, WORLD as WORLD_CAM, EU, EU_BOX, EU_CAM, globe, onPaper, worldPoint, countryCam, between, placeLabels } from '../ui/atlas-view.js';
 
 export const title = 'Atlas';
 
-let WORLD = null;
-let PLACES = null;
+let DATA = null;
 
 async function load() {
-  const base = document.baseURI;
-  if (!WORLD) WORLD = await (await fetch(new URL('data/world.json', base))).json();
-  if (!PLACES) PLACES = await (await fetch(new URL('data/places.json', base))).json();
-  return { world: WORLD, places: PLACES.places || [] };
+  if (DATA) return DATA;
+  const get = async (f) => { const r = await fetch(new URL(`data/${f}.json`, document.baseURI)); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); };
+  const [map, lived, trips] = await Promise.all([get('countries'), get('places'), get('trips').catch(() => null)]);
+  const data = { map, places: [...(lived.places || []), ...(trips?.places || [])] };
+  if (trips) DATA = data; // without them the page still works, and the next visit asks again
+  return data;
 }
 
 export const project = (lat, lon) => ({ x: lon + 180, y: 90 - lat });
@@ -163,12 +163,16 @@ function stampSvg(p) {
 /** The card's full contents for one place. */
 export function dossierHtml(p) {
   if (!p) return '';
-  const pic = p.photo && safeLink(p.photo) ? `<img src="${esc(p.photo)}" alt="${esc(p.city)}">` : postcardSvg(p.slug);
+  const shots = (p.photos || []).filter((f) => safeLink(f.src));
+  const face = p.photo && safeLink(p.photo) ? p.photo : shots[0] && (safeLink(shots[0].thumb) || shots[0].src);
+  const pic = face ? `<img src="${esc(face)}" alt="${esc(shots[0]?.alt || p.city)}">` : postcardSvg(p.slug);
   const story = (p.story || []).map((s) => `<p>${esc(s)}</p>`).join('');
   return `<div class="pc-img"><div class="pc-pic">${pic}</div><div class="pc-name"><h2 class="place">${esc(p.city)}</h2><span>${esc(p.region ? `${p.region}, ${p.country}` : p.country)}</span></div>${stampSvg(p)}</div>
     <div class="pc-head"><span class="pc-badge k-${esc(p.kind || 'lived')}">${esc(p.badge || '')}</span>${p.years ? `<span class="years">${esc(p.years)}</span>` : ''}</div>
     <div class="pc-more"><div class="pc-more-in">
       ${story ? `<div class="pc-story">${story}</div>` : ''}
+      ${shots.length > 1 ? `<div class="clips shots" tabindex="0" aria-label="Photos, ${esc(p.city)}, scroll sideways">${shots.map((f) => `<a class="clip shot" href="${esc(f.src)}" target="_blank" rel="noopener">
+        <img src="${esc(safeLink(f.thumb) || f.src)}" alt="${esc(f.alt || '')}" loading="lazy" decoding="async" width="150" height="112"></a>`).join('')}</div>` : ''}
       ${projectsHtml(p)}
       ${pressHtml(p.press)}
     </div></div>`;
@@ -194,25 +198,65 @@ export function wirePins(svgRoot, places, on) {
   });
 }
 
+/** The whole drawing: the land, the visited countries, Europe's copy, the pins (placed by mount's draw()). */
+export function atlasSvg(map, places) {
+  const path = (cc, c) => `<path class="co" data-cc="${cc}" d="${c.d}"/>`;
+  const all = Object.entries(map.countries);
+  const land = `<path class="map-land" d="${map.land}"/>${all.map(([cc, c]) => path(cc, c)).join('')}`;
+  // The cities lived in are drawn last: where two pins touch, the tap is theirs.
+  const order = places.map((p, i) => [p, i]).sort(([a], [b]) => (b.kind === 'trip') - (a.kind === 'trip'));
+  const pins = order.map(([p, i]) => `<g class="pin k-${esc(p.kind || 'lived')}" data-i="${i}" data-slug="${esc(p.slug || '')}" data-cc="${esc(p.cc || '')}" tabindex="0" role="button" aria-label="${esc(p.city)}, ${esc(p.country)}">
+      <circle class="halo" r="7.5"/><circle class="dot" r="3.6"/><text>${esc(p.city)}</text><circle class="hit" r="11"/></g>`).join('');
+  return `<svg class="world-map at-map" viewBox="0 0 ${W} ${H}" role="group" aria-label="Map of the countries visited and the places lived in">
+    <defs><clipPath id="at-eu"><rect x="${EU_BOX.x}" y="${EU_BOX.y}" width="${EU_BOX.w}" height="${EU_BOX.h}" rx="1.2"/></clipPath></defs>
+    <rect class="at-sea" width="${W}" height="${H}"/>
+    <g class="at-globe" aria-hidden="true">${land}</g>
+    <g class="at-eu" aria-hidden="true">
+      <rect class="eu-from" x="${(EU.x - WORLD_CAM.x).toFixed(1)}" y="${(EU.y - WORLD_CAM.y).toFixed(1)}" width="${EU.w}" height="${EU.h}" rx=".6"/>
+      <path class="eu-from" d="M${EU_BOX.x + EU_BOX.w} ${EU_BOX.y} L${(EU.x - WORLD_CAM.x).toFixed(1)} ${(EU.y + EU.h - WORLD_CAM.y).toFixed(1)}"/>
+      <rect class="inset-bg" x="${EU_BOX.x}" y="${EU_BOX.y}" width="${EU_BOX.w}" height="${EU_BOX.h}" rx="1.2"/>
+      <g clip-path="url(#at-eu)"><g transform="${matrix(EU_CAM)}">${land}</g></g>
+      <rect class="inset-edge" x="${EU_BOX.x}" y="${EU_BOX.y}" width="${EU_BOX.w}" height="${EU_BOX.h}" rx="1.2"/></g>
+    <g class="at-pins">${pins}</g></svg>`;
+}
+
+/** A camera as an SVG transform, on paths in hundredths of a degree. */
+const matrix = (c) => `matrix(${(c.kx / 100).toFixed(6)} 0 0 ${(c.ky / 100).toFixed(6)} ${(-c.x * c.kx).toFixed(3)} ${(-c.y * c.ky).toFixed(3)})`;
+
 export async function mount(root) {
-  root.innerHTML = `<div class="page-head"><h1>Atlas</h1></div>
+  root.innerHTML = `<div class="page-head win-name"><h1>Atlas</h1></div>
     <div class="atlas">
       <div class="mapbox" id="aMap"><p class="empty">…</p>
+        <div class="atl-head" id="aHead"><button type="button" class="at-back" id="aBack" hidden>← World</button><p class="at-name" id="aName" aria-live="polite"></p></div>
         <article class="postcard" id="aDossier" aria-live="polite" hidden></article></div>
-      <nav class="atlas-index" id="aIndex" aria-label="Places"></nav>
+      <nav class="atlas-index" id="aIndex" aria-label="Countries and places"></nav>
     </div>`;
-  const { world, places } = await load();
+  let data;
+  try { data = await load(); } catch {
+    const p = root.querySelector('.empty');
+    if (p) p.textContent = 'The map did not load. Try again in a moment.';
+    return () => {};
+  }
+  const { map, places } = data;
   const box = root.querySelector('#aMap');
   const card = root.querySelector('#aDossier');
   const index = root.querySelector('#aIndex');
+  const back = root.querySelector('#aBack');
+  const nameEl = root.querySelector('#aName');
 
   box.querySelector('.empty').remove();
-  // The legend (« a place: hover it for its postcard », « Europe enlarged ×2 · Natural Earth 1:110m ») went at
-  // Ortis's word, 2026-11-22, with the page's lead line. The land is Natural Earth, public domain: no credit owed.
-  box.insertAdjacentHTML('afterbegin', mapSvg(world, places, null));
+  box.insertAdjacentHTML('afterbegin', atlasSvg(map, places));
   const svg = box.querySelector('svg');
+  const globeG = svg.querySelector('.at-globe');
+  const pinEls = places.map((_, i) => svg.querySelector(`.pin[data-i="${i}"]`)); // by place: the drawing has its own order
 
-  index.innerHTML = places.map((p, i) => `<button type="button" class="ai-chip k-${esc(p.kind || 'lived')}" data-i="${i}"><b>${esc(p.city)}</b>${p.years ? `<span>${esc(p.years)}</span>` : ''}</button>`).join('');
+  /** Each visited country: its name as places.json writes it, its places (lived first), by name. */
+  const nations = Object.keys(map.countries).map((cc) => {
+    const at = places.map((p, i) => ({ p, i })).filter(({ p }) => p.cc === cc);
+    return { cc, name: at[0]?.p.country || map.countries[cc].name, at, lived: at.some(({ p }) => p.kind === 'lived') };
+  }).filter((n) => n.at.length).sort((a, b) => a.name.localeCompare(b.name));
+  const nation = (cc) => nations.find((n) => n.cc === cc) || null;
+  const count = (n) => `${n.at.length} place${n.at.length === 1 ? '' : 's'}`;
 
   const cleanups = [];
   const on = (t, ...a) => { t.addEventListener(...a); cleanups.push(() => t.removeEventListener(...a)); };
@@ -225,6 +269,99 @@ export async function mount(root) {
   let openT = 0;
 
   const pinEl = (i) => svg.querySelector(`.pin[data-i="${i}"]`);
+
+  /* ---- the camera: the world, or one country ---- */
+  let cam = { ...WORLD_CAM };
+  let here = null; // the country the camera is on, or null for the world
+  let flight = 0;
+  let labelled = [];
+
+  /** Pixels per paper unit: the pins and their names keep their size on screen at any zoom, in any window. */
+  const px = () => Math.max(0.2, Math.min((svg.clientWidth || W) / W, (svg.clientHeight || H) / H));
+  const shown = (p) => (here ? p.cc === here : p.kind !== 'trip');
+
+  function draw({ names = true } = {}) {
+    const u = 1 / px();
+    globeG.setAttribute('transform', matrix(cam));
+    const small = narrow.matches && !here ? 0.65 : 1; // a phone's world is 340 px wide
+    const flat = cam.kx === 1;
+    const at = places.map((p) => (flat && !here ? worldPoint(p) : onPaper(globe(p), cam)));
+    pinEls.forEach((g, i) => {
+      const on = shown(places[i]);
+      g.style.display = on ? '' : 'none';
+      if (on) g.setAttribute('transform', `translate(${at[i].x.toFixed(2)} ${at[i].y.toFixed(2)}) scale(${(u * small).toFixed(4)})`);
+    });
+    if (names) {
+      const size = 12;
+      const list = places.map((p, i) => i).filter((i) => shown(places[i]))
+        .sort((a, b) => (places[a].kind === 'trip') - (places[b].kind === 'trip'));
+      // On a phone the world's names would cover it; a country's fit.
+      const fit = narrow.matches && !here ? list.map(() => null)
+        : placeLabels(list.map((i) => ({ x: at[i].x / u, y: at[i].y / u, text: places[i].city })), { w: W / u, h: H / u, size });
+      labelled = list.map((i, k) => [i, fit[k]]);
+      for (const [i, l] of labelled) {
+        const t = pinEls[i].querySelector('text');
+        t.setAttribute('x', l ? l.dx : 8);
+        t.setAttribute('y', l ? l.dy : 4);
+        t.setAttribute('text-anchor', l ? l.anchor : 'start');
+        pinEls[i].classList.toggle('mute', !l);
+      }
+    }
+  }
+
+  function light(cc) {
+    svg.querySelectorAll('.co').forEach((c) => c.classList.toggle('lit', c.dataset.cc === cc));
+    index.querySelectorAll('[data-cc]').forEach((c) => c.classList.toggle('lit', c.dataset.cc === cc));
+    const n = nation(here || cc);
+    nameEl.textContent = n ? `${n.name} · ${count(n)}` : '';
+  }
+
+  /* A flight (a click, or Esc) puts a new chip or a pin under a pointer that has not moved: that is not pointing at it. */
+  let last = null;
+  let parked = null; // set by go()
+  for (const ev of ['pointermove', 'pointerdown']) on(root, ev, (e) => { last = [e.clientX, e.clientY]; });
+  const atRest = (e) => {
+    if (parked && Math.hypot(e.clientX - parked[0], e.clientY - parked[1]) >= 4) parked = null;
+    return Boolean(parked);
+  };
+
+  function chips() {
+    const n = nation(here);
+    index.innerHTML = n
+      ? n.at.map(({ p, i }) => `<button type="button" class="ai-chip k-${esc(p.kind || 'lived')}" data-i="${i}" aria-pressed="false"><b>${esc(p.city)}</b>${p.years ? `<span>${esc(p.years)}</span>` : ''}</button>`).join('')
+      : nations.map((c) => `<button type="button" class="ai-chip ${c.lived ? 'k-lived' : 'k-trip'}" data-cc="${c.cc}"><b>${esc(c.name)}</b></button>`).join('');
+  }
+
+  /** Fly to a country (its ISO code), or back to the world (null). */
+  function go(cc, { still = false } = {}) {
+    const n = cc ? nation(cc) : null;
+    if (cc && !n) return;
+    hide();
+    here = cc;
+    parked = last;
+    const from = cam;
+    const to = n ? countryCam(map.countries[cc].box, n.at.map(({ p }) => p)) : { ...WORLD_CAM };
+    svg.classList.toggle('near', Boolean(cc));
+    svg.querySelectorAll('.co').forEach((c) => c.classList.toggle('here', c.dataset.cc === cc));
+    back.hidden = !cc;
+    chips();
+    light(null);
+    cancelAnimationFrame(flight);
+    if (still || reduce.matches) { cam = to; svg.classList.remove('flying'); draw(); return; }
+    svg.classList.add('flying');
+    const t0 = performance.now();
+    const ms = 620;
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / ms);
+      cam = between(from, to, t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+      if (t >= 1) { svg.classList.remove('flying'); draw(); return; }
+      draw({ names: false });
+      flight = requestAnimationFrame(step);
+    };
+    flight = requestAnimationFrame(step);
+  }
+  cleanups.push(() => cancelAnimationFrame(flight));
+
   const mark = (i) => {
     svg.querySelectorAll('.pin').forEach((x) => x.classList.toggle('on', Number(x.dataset.i) === i));
     index.querySelectorAll('.ai-chip').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.i) === i)));
@@ -254,6 +391,7 @@ export async function mount(root) {
 
   function show(i, { open = false } = {}) {
     clearTimeout(hideT);
+    if (!shown(places[i])) go(places[i].cc, { still: true });
     if (i !== current) {
       // glide from pin to pin while a card is up; appear in place otherwise
       card.classList.toggle('moving', current >= 0 && !narrow.matches);
@@ -289,12 +427,21 @@ export async function mount(root) {
     card.classList.remove('open', 'in');
     mark(-1);
   }
+  /* Closing a card that holds the focus gives it back to its pin, without opening the card again. */
+  let quiet = false;
+  function close() {
+    const pin = card.contains(document.activeElement) ? pinEl(current) : null;
+    hide();
+    quiet = true;
+    pin?.focus({ preventScroll: true });
+    quiet = false;
+  }
   const hideSoon = (ms = 280) => { if (pinned || narrow.matches) return; clearTimeout(hideT); hideT = setTimeout(hide, ms); };
 
   wirePins(svg, places, {
-    enter: (p, i) => { if (narrow.matches) return; show(i); clearTimeout(openT); openT = setTimeout(expand, 650); },
+    enter: (p, i, g, e) => { if (narrow.matches || atRest(e)) return; show(i); clearTimeout(openT); openT = setTimeout(expand, 650); },
     leave: () => { clearTimeout(openT); hideSoon(); },
-    focus: (p, i) => show(i, { open: true }),
+    focus: (p, i) => { if (!quiet) show(i, { open: true }); },
     blur: (p, i, g, e) => { if (!card.contains(e.relatedTarget)) hideSoon(400); },
     click: (p, i) => {
       pinned = true;
@@ -307,11 +454,11 @@ export async function mount(root) {
   on(card, 'pointerleave', () => hideSoon(360));
   on(card, 'focusout', (e) => { if (!card.contains(e.relatedTarget) && !e.relatedTarget?.closest?.('.pin')) hideSoon(400); });
   on(card, 'click', (e) => {
-    if (e.target.closest('.pc-close')) { hide(); return; }
+    if (e.target.closest('.pc-close')) { close(); return; }
     const jump = e.target.closest('[data-place]');
     if (jump) {
       const j = places.findIndex((p) => p.slug === jump.dataset.place);
-      if (j >= 0) { pinned = true; show(j, { open: true }); }
+      if (j >= 0) { show(j, { open: true }); pinned = true; } // in another country, show() flies there and unpins
     }
   });
   // A vertical wheel over the strip of clippings scrolls it sideways.
@@ -324,15 +471,29 @@ export async function mount(root) {
     strip.scrollLeft += e.deltaY;
   }, { passive: false });
 
+  on(svg, 'pointerover', (e) => { if (e.pointerType !== 'touch') light(e.target.closest?.('.co, .pin')?.dataset.cc || null); });
+  on(svg, 'pointerleave', () => light(null));
+  on(svg, 'click', (e) => {
+    if (e.target.closest('.pin')) return;
+    const cc = e.target.closest('.co')?.dataset.cc || null;
+    // Another country in view is a step sideways; the sea, or a land not visited, is the way out.
+    if (cc && cc !== here) go(cc);
+    else if (!cc && here) go(null);
+  });
+  const leave = () => { const was = here; go(null); index.querySelector(`[data-cc="${was}"]`)?.focus({ preventScroll: true }); };
+  on(back, 'click', leave);
+
   on(index, 'pointerover', (e) => {
     const c = e.target.closest('.ai-chip');
-    if (!c || e.pointerType !== 'mouse' || narrow.matches) return;
+    if (c?.dataset.cc) { light(c.dataset.cc); return; }
+    if (!c || e.pointerType !== 'mouse' || narrow.matches || atRest(e)) return;
     show(Number(c.dataset.i));
   });
-  on(index, 'pointerout', (e) => { if (e.target.closest('.ai-chip') && !e.relatedTarget?.closest?.('.ai-chip')) hideSoon(); });
+  on(index, 'pointerout', (e) => { if (e.target.closest('[data-cc]')) light(null); else if (e.target.closest('.ai-chip') && !e.relatedTarget?.closest?.('.ai-chip')) hideSoon(); });
   on(index, 'click', (e) => {
     const c = e.target.closest('.ai-chip');
     if (!c) return;
+    if (c.dataset.cc) { go(c.dataset.cc); back.focus({ preventScroll: true }); return; }
     pinned = true;
     show(Number(c.dataset.i), { open: true });
     if (narrow.matches) card.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'nearest' });
@@ -342,11 +503,19 @@ export async function mount(root) {
     if (current < 0 || card.contains(e.target) || e.target.closest?.('.pin') || e.target.closest?.('.ai-chip')) return;
     hide();
   });
-  on(document, 'keydown', (e) => { if (e.key === 'Escape' && current >= 0) { const back = pinEl(current); hide(); back?.focus({ preventScroll: true }); } });
-  on(window, 'resize', place);
+  on(document, 'keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || !svg.isConnected) return; // another panel's Esc is not the map's
+    if (current >= 0) close(); else if (here) leave();
+  });
+  const sized = new ResizeObserver(() => { draw(); place(); });
+  sized.observe(svg);
+  cleanups.push(() => sized.disconnect());
+  chips();
+  draw();
 
-  // atlas#novo-hamburgo opens that card
+  // atlas#novo-hamburgo opens that card; atlas#it flies to Italy
   const deep = (location.hash || '').slice(1);
+  if (nation(deep.toUpperCase())) go(deep.toUpperCase(), { still: true });
   const k = places.findIndex((p) => p.slug && p.slug === deep);
   if (k >= 0) { pinned = true; show(k, { open: true }); }
 

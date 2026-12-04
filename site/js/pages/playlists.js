@@ -34,7 +34,7 @@ export async function mount(root, ctx) {
   try { data = await loadPlaylists(); } catch { /* no intro, no Bandcamp */ }
   root.innerHTML = `
     <div class="page-head">
-      <h1>Playlists</h1>
+      <h1 class="win-name">Playlists</h1>
       <p>${esc(data.intro || '')}</p>
     </div>
     <div id="plDeck"></div>

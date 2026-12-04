@@ -238,6 +238,12 @@ try {
     // 9 pages of today (Lectures and Archives went on 2026-11-03, the Bibliothèque became the Archive) + 4 of the past (v3 kept them, offline)
     opened.rows === 13 && opened.switches.join() === 'En ligne,En ligne,Hors ligne,Hors ligne' && opened.wix && opened.picked === 'E-05' && /Identique/.test(opened.state), JSON.stringify(opened));
   const a11yPanel = await axeRun(at, '.at-panel');
+  // The Atlas is a page under the panel and shares its stylesheet's names: one of them once made this button deaf to the mouse (2026-12-04).
+  const quit = await at.evaluate(() => {
+    const b = document.querySelector('.at-quit'), r = b.getBoundingClientRect();
+    return { hit: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b, events: getComputedStyle(b).pointerEvents };
+  });
+  check('the Atelier\'s « Quitter » answers the mouse', quit.hit && quit.events !== 'none', JSON.stringify(quit));
   check('the Atelier’s panel passes axe', a11yPanel.length === 0, a11yPanel.slice(0, 3).join(' | '));
   await at.click('.at-tools button:first-child');
   await at.waitForSelector('.at-grip[data-id="atlas"]');

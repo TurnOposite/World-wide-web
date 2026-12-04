@@ -26,8 +26,9 @@ function memoryStorage() {
 test('nine districts — the Antenna on Zone (Z-03: the streams and the telegraph line, where Zone\'s Atlas stood), one Atlas, Echo\'s (E-05), the Archive on Echo, each on its own half, none overlapping', () => {
   assert.equal(DISTRICTS.length, 9);
   // In the order a visitor meets them (Ortis, 2026-11-01): Zone's five, then Echo's four — since 2026-11-03 (evening)
+  // the Antenna second since 2026-12-04, where Ondes was (« I want to be able to switch channels more easily »);
   // Une, Articles, the Archive (the Bibliothèque renamed, in Archives' place and with its code), Atlas.
-  assert.deepEqual(DISTRICTS.map((d) => d.code), ['Z-01', 'Z-02', 'Z-06', 'Z-03', 'Z-07', 'E-01', 'E-02', 'E-04', 'E-05']);
+  assert.deepEqual(DISTRICTS.map((d) => d.code), ['Z-01', 'Z-03', 'Z-06', 'Z-02', 'Z-07', 'E-01', 'E-02', 'E-04', 'E-05']);
   assert.equal(new Set(DISTRICTS.map((d) => d.id)).size, 9);
   assert.equal(byId('lectures'), null, 'Lectures\' window went into the Livre miroir');
   assert.equal(byId('archives'), null, 'Archives went into Articles and the Archive');
@@ -46,7 +47,7 @@ test('nine districts — the Antenna on Zone (Z-03: the streams and the telegrap
   // What may scroll inside its window, and what shows whole (world.js fitPage).
   // Ondes and Playlists by Ortis's word; Articles (the list, the press, the reading pages) because it is read.
   // The Archive scrolls too: the bookcase, then the map table under it.
-  assert.deepEqual(DISTRICTS.filter((d) => d.scroll).map((d) => d.id), ['ondes', 'playlists', 'articles', 'portfolio']);
+  assert.deepEqual(DISTRICTS.filter((d) => d.scroll).map((d) => d.id), ['playlists', 'ondes', 'articles', 'portfolio']);
   for (const d of DISTRICTS) {
     assert.ok(d.x >= 0 && d.y >= 0 && d.x + d.w <= WORLD.w && d.y + d.h <= WORLD.h, `${d.id} is inside the world`);
     if (d.half === 'zone') assert.ok(d.x + d.w <= WORLD.seam - 100, `${d.id} stays left of the seam`);
@@ -288,7 +289,7 @@ test('the seam: 0 in Zone, 1 in Echo, half-way on the line', () => {
 test('a click on the minimap picks the district under it', () => {
   for (const d of DISTRICTS) assert.equal(nearest(d.x + d.w / 2, d.y + d.h / 2).id, d.id);
   assert.equal(nearest(0, 0).id, 'radio');
-  assert.equal(nearest(0, WORLD.h).id, 'zone');
+  assert.equal(nearest(0, WORLD.h).id, 'ondes');
   assert.equal(nearest(4800, WORLD.h).id, 'portfolio', 'the bottom right of Echo: the Archive');
 });
 

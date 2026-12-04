@@ -29,7 +29,7 @@ export const title = 'Antenna';
 export function mount(root, ctx) {
   const { client, toast } = ctx;
   root.innerHTML = `
-    <div class="page-head antenna-head"><h1>Antenna</h1></div>
+    <div class="page-head antenna-head win-name"><h1>Antenna</h1></div>
     <div class="antenna">
       <section class="antenna-streams" aria-label="Streams">
         <div class="channels antenna-dial" id="anDial" hidden></div>
