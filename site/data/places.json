@@ -38,6 +38,43 @@
       "spots": [
         "Centro Cultural Franco-Moçambicano",
         "Parque dos Continuadores"
+      ],
+      "photos": [
+        {
+          "src": "assets/atlas/maputo-1.jpg",
+          "thumb": "assets/atlas/maputo-1-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Maputo, June 2026"
+        },
+        {
+          "src": "assets/atlas/maputo-2.jpg",
+          "thumb": "assets/atlas/maputo-2-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Maputo, September 2026"
+        },
+        {
+          "src": "assets/atlas/maputo-3.jpg",
+          "thumb": "assets/atlas/maputo-3-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Maputo, July 2026"
+        },
+        {
+          "src": "assets/atlas/maputo-4.jpg",
+          "thumb": "assets/atlas/maputo-4-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Maputo, May 2026"
+        },
+        {
+          "src": "assets/atlas/maputo-5.jpg",
+          "thumb": "assets/atlas/maputo-5-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Maputo, August 2026"
+        }
       ]
     },
     {
@@ -210,6 +247,36 @@
           "name": "GUT Amsterdam",
           "what": "from October 2026",
           "link": "https://www.gut.agency/offices/amsterdam"
+        }
+      ],
+      "photos": [
+        {
+          "src": "assets/atlas/amsterdam-1.jpg",
+          "thumb": "assets/atlas/amsterdam-1-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Amsterdam, October 2026"
+        },
+        {
+          "src": "assets/atlas/amsterdam-2.jpg",
+          "thumb": "assets/atlas/amsterdam-2-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Amsterdam, October 2026"
+        },
+        {
+          "src": "assets/atlas/amsterdam-3.jpg",
+          "thumb": "assets/atlas/amsterdam-3-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Amsterdam, October 2026"
+        },
+        {
+          "src": "assets/atlas/amsterdam-4.jpg",
+          "thumb": "assets/atlas/amsterdam-4-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Amsterdam, October 2026"
         }
       ]
     },
@@ -563,7 +630,37 @@
         0.6
       ],
       "story": [],
-      "projects": []
+      "projects": [],
+      "photos": [
+        {
+          "src": "assets/atlas/vilanculos-1.jpg",
+          "thumb": "assets/atlas/vilanculos-1-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Vilanculos, September 2026"
+        },
+        {
+          "src": "assets/atlas/vilanculos-2.jpg",
+          "thumb": "assets/atlas/vilanculos-2-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Vilanculos, September 2026"
+        },
+        {
+          "src": "assets/atlas/vilanculos-3.jpg",
+          "thumb": "assets/atlas/vilanculos-3-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Vilanculos, September 2026"
+        },
+        {
+          "src": "assets/atlas/vilanculos-4.jpg",
+          "thumb": "assets/atlas/vilanculos-4-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Vilanculos, September 2026"
+        }
+      ]
     },
     {
       "slug": "novo-hamburgo",
@@ -924,6 +1021,15 @@
         "Bukit Kiara",
         "Batang Kali",
         "Bukit Tinggi"
+      ],
+      "photos": [
+        {
+          "src": "assets/atlas/kuala-lumpur-1.jpg",
+          "thumb": "assets/atlas/kuala-lumpur-1-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Publika, Kuala Lumpur, January 2026"
+        }
       ]
     },
     {
@@ -1127,6 +1233,36 @@
       "projects": [],
       "spots": [
         "Central Park"
+      ],
+      "photos": [
+        {
+          "src": "assets/atlas/new-york-1.jpg",
+          "thumb": "assets/atlas/new-york-1-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Central Park, New York, December 2023"
+        },
+        {
+          "src": "assets/atlas/new-york-2.jpg",
+          "thumb": "assets/atlas/new-york-2-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "New York, December 2023"
+        },
+        {
+          "src": "assets/atlas/new-york-3.jpg",
+          "thumb": "assets/atlas/new-york-3-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "New York, December 2023"
+        },
+        {
+          "src": "assets/atlas/new-york-4.jpg",
+          "thumb": "assets/atlas/new-york-4-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Central Park, New York, December 2023"
+        }
       ]
     }
   ]

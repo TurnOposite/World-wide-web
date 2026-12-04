@@ -124,7 +124,7 @@ const PAGES_UNDER = ['echo/lectures', 'echo/archives', 'echo/articles', 'echo/pr
  * time). In tower mode nothing needs doing: the tower names them from the
  * root (`/collections/…`, server/lib/collections.js), which is today's copy.
  */
-export const FAR = ['collections', 'press'];
+export const FAR = ['collections', 'press', 'assets/atlas'];
 export function pointHome(value, own = () => false) {
   if (typeof value === 'string') return FAR.some((d) => value.startsWith(`${d}/`)) && !own(value) ? `../../${value}` : value;
   if (Array.isArray(value)) return value.map((v) => pointHome(v, own));

@@ -107,15 +107,15 @@ export function pastRoutes(page, { texts = [], echo = [] } = {}) {
   return [...new Set(out)];
 }
 
-async function copyTree(src, dst) {
-  if (!fs.existsSync(src)) return 0;
+async function copyTree(src, dst, skip = () => false) {
+  if (!fs.existsSync(src) || skip(src)) return 0;
   let n = 0;
   await fsp.mkdir(dst, { recursive: true });
   for (const e of await fsp.readdir(src, { withFileTypes: true })) {
     if (e.name.startsWith('.')) continue;
     const s = path.join(src, e.name);
     const d = path.join(dst, e.name);
-    if (e.isDirectory()) n += await copyTree(s, d);
+    if (e.isDirectory()) n += await copyTree(s, d, skip);
     else { await fsp.copyFile(s, d); n++; }
   }
   return n;
@@ -135,7 +135,9 @@ export async function assemble(page, { dist, base = '/', root = ROOT }) {
   const out = path.join(dist, 'past', page.id);
   await fsp.rm(out, { recursive: true, force: true });
   let files = 0;
-  for (const dir of [...NEAR, ...LIVE]) files += await copyTree(path.join(dist, dir), path.join(out, dir));
+  // The Atlas's photos (70 MB on 2026-12-05) are inside assets/, and are not small: one copy, today's.
+  const heavy = new Set(FAR.map((d) => path.join(dist, d)));
+  for (const dir of [...NEAR, ...LIVE]) files += await copyTree(path.join(dist, dir), path.join(out, dir), (d) => heavy.has(d));
   files += await copyTree(src, out);
   await fsp.rm(path.join(out, 'SNAPSHOT.json'), { force: true });
   const kept = (rel) => fs.existsSync(path.join(src, rel));

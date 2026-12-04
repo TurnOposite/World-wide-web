@@ -241,8 +241,8 @@ test('a version of the past: its shell, its config (today’s tower), its routes
   const r = pastRoutes(page, { texts: [{ slug: 'odes' }], echo: [{ slug: 'x' }] });
   assert.ok(r.includes('ecrits/odes') && r.includes('portfolio/photos') && r.includes('atlas'));
   assert.ok(!r.includes('echo/x'), 'v1 had no Echo');
-  assert.deepEqual(pointHome({ a: 'collections/u/x.jpg', b: ['press/nh/1.pdf', 'assets/k.svg'], c: 3 }),
-    { a: '../../collections/u/x.jpg', b: ['../../press/nh/1.pdf', 'assets/k.svg'], c: 3 });
+  assert.deepEqual(pointHome({ a: 'collections/u/x.jpg', b: ['press/nh/1.pdf', 'assets/k.svg', 'assets/atlas/rio-1.jpg'], c: 3 }),
+    { a: '../../collections/u/x.jpg', b: ['../../press/nh/1.pdf', 'assets/k.svg', '../../assets/atlas/rio-1.jpg'], c: 3 });
   assert.equal(pointHome('press/kept.pdf', (rel) => rel === 'press/kept.pdf'), 'press/kept.pdf', 'a file the snapshot kept is its own');
 });
 
@@ -254,11 +254,15 @@ test('the build lays an online version out under past/<id>/, with today’s stat
   fs.writeFileSync(path.join(dist, 'fonts/f.woff2'), 'font');
   fs.writeFileSync(path.join(dist, 'station/library.json'), '{"today":true}');
   fs.writeFileSync(path.join(dist, 'collections/big.jpg'), 'big');
+  fs.mkdirSync(path.join(dist, 'assets/atlas'), { recursive: true });
+  fs.writeFileSync(path.join(dist, 'assets/k.svg'), 'small');
+  fs.writeFileSync(path.join(dist, 'assets/atlas/rio-1.jpg'), 'big');
   fs.writeFileSync(path.join(dist, 'config.json'), JSON.stringify({ mode: 'tower', tower: { url: 'https://today' } }));
   const page = all().find((p) => p.id === 'v1');
   const out = await assemble(page, { dist, base: '/' });
   const v = path.join(dist, 'past/v1');
   assert.equal(out.id, 'v1');
+  assert.ok(fs.existsSync(path.join(v, 'assets/k.svg')) && !fs.existsSync(path.join(v, 'assets/atlas')), 'the small shared files are copied, the Atlas’s photos are not');
   assert.match(fs.readFileSync(path.join(v, 'index.html'), 'utf8'), /<base href="\/past\/v1\/">/);
   assert.match(fs.readFileSync(path.join(v, 'atlas/index.html'), 'utf8'), /past\/bar\.js/);
   assert.equal(fs.readFileSync(path.join(v, 'station/library.json'), 'utf8'), '{"today":true}');

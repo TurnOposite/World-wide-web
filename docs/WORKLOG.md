@@ -4219,3 +4219,19 @@ there's no pictures. They're just like weird red things. So rework those. »
 - **Proof.** Full self-test: green, 561/561 unit tests, 198/198 site checks and 27/27 Atelier checks, 14 min 18 s on the battery with Premiere open (the same parts took 10 min 43 s before). The first run was red on a typo in the new phone check; the second was cut by a restart of the laptop. Not pushed.
 - **Published** at Ortis's word (« Yes, publish »): `8c46884` on GitHub, Vercel and the tower, 5 min 1 s, GitHub's self-test green.
   Looked at live: 26 countries, no Chile, all 364 photo files answer on both addresses with no metadata, no page error.
+
+## 2026-12-05 — the Atlas: the second sheet, picked on the phone
+
+Ortis went through the 33 places left on the phone page, all marked Done. « take all the selection to the site live now ».
+
+- **147 more photos on 33 places**, his picks and only those: 329 photos on 58 places in all. His two lines are on their
+  cards, « À Marseille, j'ai nagé. » and « À Valence, j'ai randonné. » (an accent and the full stops are ours). Every photo
+  was looked at again at full size: no face to recognise, two number plates blurred (Vilanculos, Ancona).
+- **Off the map: Budapest and Dragør.** He has never been to either, and Hungary goes with Budapest. 67 trips, 25 countries.
+- **The build was 255 MB, now 115 MB.** Versions 1 and 2 of the site each carried their own copy of every Atlas photo.
+  They read the live site's now, as they already did for the collections and the press: `assets/atlas` joins `FAR` in
+  `site/js/refs.js`, and `copyTree` skips it. `tests/atelier.test.js` checks both.
+- **What he passed on is written down** (`tools/passed.json`, on the laptop) and is never proposed again.
+- **A test that looked in the wrong place.** The Atlas test looked for every photo in `collections/`; Kruger's are there, the
+  others under `site/`. It looks in both. Nothing weakened.
+- **Proof.** Full self-test: green, 561/561 unit tests, 198/198 site checks and 27/27 Atelier checks, 7 min 46 s on the laptop.

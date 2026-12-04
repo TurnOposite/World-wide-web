@@ -77,7 +77,8 @@ test('the drawing: one path a country on the world and in the copy of Europe; a 
   assert.equal((svg.match(/class="co"/g) || []).length, 2 * Object.keys(map.countries).length);
   assert.equal((svg.match(/class="hit"/g) || []).length, places.length);
   const kruger = places.find((p) => p.slug === 'kruger');
-  for (const f of kruger.photos) assert.ok(fs.existsSync(new URL(`../${f.src}`, import.meta.url)), f.src);
+  // Twelve from the Archive's safari set (collections/), the others picked for the card (site/assets/atlas/).
+  for (const f of kruger.photos) assert.ok(fs.existsSync(new URL(`../${f.src.startsWith('assets/') ? 'site/' : ''}${f.src}`, import.meta.url)), f.src);
   assert.equal((dossierHtml(kruger).match(/class="clip shot"/g) || []).length, kruger.photos.length);
   assert.doesNotMatch(dossierHtml({ slug: 'x', city: 'X', country: 'Y', photos: [{ src: 'javascript:alert(1)' }, { src: 'a.jpg' }] }), /javascript:/);
 });
