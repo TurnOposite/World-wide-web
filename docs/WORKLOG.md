@@ -4235,3 +4235,23 @@ Ortis went through the 33 places left on the phone page, all marked Done. « tak
 - **A test that looked in the wrong place.** The Atlas test looked for every photo in `collections/`; Kruger's are there, the
   others under `site/`. It looks in both. Nothing weakened.
 - **Proof.** Full self-test: green, 561/561 unit tests, 198/198 site checks and 27/27 Atelier checks, 7 min 46 s on the laptop.
+- **Published** at his word: `907c645` on GitHub, Vercel and the tower, 4 min 56 s, GitHub's self-test green. Looked at
+  live: all 658 photo files answer on both addresses.
+
+## 2026-12-05 — the Atlas: a third selection, on the phone
+
+« work on a new selection w new photos and destinations, go through the iphone backup and icloud for more kuala lumpur and
+older stuff ». Nothing of it is on the site: it waits for his picks.
+
+- **Where the photos came from.** The phone's backup on the laptop, and iCloud for the ones it only holds in the cloud: read
+  through the iCloud page already open in Chrome, read only, nothing changed there. The two are one library: his own photos
+  start in late 2017, so « older » means 2018 to 2022.
+- **228 photos, 154 proposed, 74 places.** 5 new places, first photos for 14 places whose card was empty, Kuala Lumpur, then
+  more of what is there. Only his own phones' photos, none shown or passed on before, none where the phone found a face.
+  Every one was looked at at a readable size: 10 cropped (strangers, dashboards, a car at the edge), 5 dropped, 11 marked
+  « check » with the reason, 27 sights named from what is in the picture.
+- **Kuala Lumpur.** About 1,100 of his photos are from there; nearly all show people, homes, school or papers. 15 show the city.
+- **The phone page** is the same private page, with a new store (`picks-3`), so round 2's answers stay as they were. It asks
+  where the map is still missing a place. Its 13 checks pass against a stand-in for the store.
+- **Ready for the answers:** `from_phone3.py` reads them; `apply.py --add` adds photos to a place instead of replacing them
+  and puts a new place in `trips.json`, tried on a copy of the data.
