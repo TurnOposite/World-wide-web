@@ -4342,3 +4342,13 @@ Ortis: « Yes, download it » (the telex's face from the T2 maquette, held back 
   lift 0, the pointer never on the sleeve, as on 2026-11-27. The check now aims again when its pointer misses (three
   tries at most, `aims` in its detail); what it asks of the hover is unchanged. A new commit, since re-running a job on
   GitHub needs the repository's admin rights.
+- **Aiming again was not enough: `93d03d3` and `1762ffa` were red the same way** (aims 4). The second said what stood
+  under the pointer: the Archive district itself, not its window. Measured on the laptop, the crates' box scrolls
+  ~96 px to bring the sleeve in, and GitHub's point lay just below the window's lower edge: the sleeve was there but
+  clipped by its box. A probe pushed to a side branch (`claude/probe-crates-2026-12-06`, `d263cfe`, not main) came back
+  green, so it is a flaky aim, not a broken page. The check now asks the page whether its point is the sleeve's before
+  the pointer goes there, and if the window cuts the sleeve off it scrolls the box by hand to bring the sleeve to its
+  middle (`scrollIntoView` would also scroll the window's frame, which clips too), waits for it to stand still, and
+  aims again. Proved by scrolling the box back to the top on the laptop first: caught on the second aim, the check green.
+  A miss now reports the window's, box's and sleeve's rects, the box's scroll and fit, and the stack under the pointer.
+  The hover is still asked for the same lift and card.

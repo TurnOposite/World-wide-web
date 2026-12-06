@@ -773,42 +773,58 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
     const at = Math.max(0, await a.evaluate(() => [...document.querySelectorAll('.room .crate-row')].findIndex((r) => r.querySelectorAll('.sleeve').length >= 2)));
     const ss = rows[at] ? await rows[at].$$('.sleeve') : [];
     const s = ss[1] || ss[0]; if (!s) return null;
-    await s.scrollIntoViewIfNeeded();
     // The window re-fits a frame after its page grows: aim once the sleeve has stood still for five frames (GitHub, 2026-11-27: lift -12).
-    const settled = await a.waitForFunction((el) => {
+    const settle = () => a.waitForFunction((el) => {
       const r = el.getBoundingClientRect(), at = `${r.left.toFixed(1)},${r.top.toFixed(1)}`;
-      const still = (window.__rackStill ??= { at: '', n: 0 });
+      const still = window.__rackStill;
       still.n = still.at === at ? still.n + 1 : 0;
       still.at = at;
       return still.n >= 5;
     }, s, { timeout: 4000 }).then(() => true, () => false);
+    await s.scrollIntoViewIfNeeded();
+    await a.evaluate(() => { window.__rackStill = { at: '', n: 0 }; });
+    let settled = await settle();
     // The lift is the sleeve's own, out of its rack: the page moving under both is not a lift.
     const inRack = () => s.evaluate((el) => el.getBoundingClientRect().top - el.closest('.crate-row').getBoundingClientRect().top);
     const y0 = await inRack();
-    // Aim where the sleeve is now, and again if the pointer missed it (GitHub, 2026-12-06: card 0, lift 0 — the pointer
-    // never reached it; the page had moved between the measure and the move). What is asked of the hover is unchanged.
+    // Aim at a point that is the sleeve's, and again if the pointer missed it. GitHub, 2026-12-06, three runs in four:
+    // card 0, lift 0, and under the pointer the Archive district itself — the point was past the window's edge, where
+    // the box clips the sleeve. So the point is asked of the page before the pointer goes there, and a sleeve the
+    // window cuts off is brought to the middle of its box first. What is asked of the hover is unchanged.
     let aims = 0;
     let missed = null;
     for (; aims < 3; aims++) {
       const b0 = await s.boundingBox();
       const x = b0.x + 14, y = b0.y + b0.height * 0.6;
-      await a.mouse.move(x, y);
-      await a.waitForTimeout(80);
-      if (await s.evaluate((el) => el.matches(':hover'))) break;
+      const mine = await s.evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x, y)), [x, y]);
+      if (mine) {
+        await a.mouse.move(x, y);
+        await a.waitForTimeout(80);
+        if (await s.evaluate((el) => el.matches(':hover'))) break;
+      }
       // What stood under the pointer instead: said in the check's detail, the one place GitHub shows without admin rights.
-      missed = await s.evaluate((el, [x, y]) => {
+      missed = await s.evaluate((el, [x, y, mine]) => {
         const say = (e) => (e ? `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${typeof e.className === 'string' && e.className ? `.${e.className.trim().split(/\s+/).slice(0, 3).join('.')}` : ''}` : 'nothing');
         const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round); };
         const box = el.closest('.w-box'), win = el.closest('.w-win'), dist = el.closest('.w-district');
-        return { at: [Math.round(x), Math.round(y)], vp: [innerWidth, innerHeight], stack: document.elementsFromPoint(x, y).slice(0, 6).map(say),
+        return { at: [Math.round(x), Math.round(y)], mine, vp: [innerWidth, innerHeight], stack: document.elementsFromPoint(x, y).slice(0, 6).map(say),
           dialog: say(document.querySelector('dialog[open]')), path: location.pathname, body: document.body.className, live: el.isConnected,
           rooms: document.querySelectorAll('.room').length, rows: document.querySelectorAll('.room .crate-row').length,
           sleeve: r(el), win: r(win), winCls: win?.className, dist: [dist?.id, ...(r(dist) || [])], plane: getComputedStyle(document.querySelector('.w-plane') || document.body).transform,
           box: box && { rect: r(box), cls: box.className, fit: box.dataset.fit, zoom: box.style.zoom, inert: box.inert, scroll: [box.scrollTop, box.scrollHeight, box.clientHeight] },
           vis: el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) };
-      }, [x, y]);
+      }, [x, y, mine]);
       await a.mouse.move(2, 2);
-      await a.waitForTimeout(250);
+      // Into the middle of its own box, by hand: scrollIntoView would also scroll the window's frame, which clips too
+      // (as world/tags.js says). The box's zoom turns the screen's pixels into its own, as fitPage reads it. Then still again.
+      await s.evaluate((el) => {
+        const box = el.closest('.w-box');
+        if (!box) return;
+        const b = box.getBoundingClientRect(), r = el.getBoundingClientRect(), k = b.height / (box.clientHeight || 1);
+        box.scrollTop += (r.top + r.height / 2 - (b.top + b.height / 2)) / (k || 1);
+      });
+      await a.evaluate(() => { window.__rackStill = { at: '', n: 0 }; });
+      settled = await settle();
     }
     // Read when the pointer is on it and its transitions have ended, not after a fixed time: at 450 ms a slow machine
     // was one frame into them (card 0.10, lift 7: BACKLOG P6). A hover that does nothing has no transition and is read as it is.
