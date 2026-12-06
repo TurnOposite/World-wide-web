@@ -167,12 +167,27 @@ function stampSvg(p) {
     <text x="32" y="35.5" text-anchor="middle" font-size="10.5" font-weight="700">${esc(big)}</text></svg>`;
 }
 
+/**
+ * The card's picture: the place's own (`photo`), else its first photo's small copy (22 KB, there at once) with the
+ * large one beside it (`big`), which sharpen() swaps in once loaded where the screen has the pixels for it.
+ */
+export function faceOf(p) {
+  if (p?.photo && safeLink(p.photo)) return { src: p.photo };
+  const f = (p?.photos || []).find((x) => safeLink(x.src));
+  if (!f) return null;
+  const small = safeLink(f.thumb);
+  return small && small !== f.src ? { src: small, big: f.src } : { src: f.src };
+}
+
+/** Is the small copy too few pixels for where it is drawn? A quarter of slack: a slightly soft picture beats 200 KB. */
+export const wantsBig = (cssWidth, naturalWidth, dpr = 1) => naturalWidth > 0 && cssWidth * dpr > naturalWidth * 1.25;
+
 /** The card's full contents for one place. */
 export function dossierHtml(p) {
   if (!p) return '';
   const shots = (p.photos || []).filter((f) => safeLink(f.src));
-  const face = p.photo && safeLink(p.photo) ? p.photo : shots[0] && (safeLink(shots[0].thumb) || shots[0].src);
-  const pic = face ? `<img src="${esc(face)}" alt="${esc(shots[0]?.alt || p.city)}">` : postcardSvg(p.slug);
+  const face = faceOf(p);
+  const pic = face ? `<img src="${esc(face.src)}"${face.big ? ` data-big="${esc(face.big)}"` : ''} alt="${esc(shots[0]?.alt || p.city)}" decoding="async">` : postcardSvg(p.slug);
   const story = (p.story || []).map((s) => `<p>${esc(s)}</p>`).join('');
   return `<div class="pc-img"><div class="pc-pic">${pic}</div><div class="pc-name"><h2 class="place">${esc(p.city)}</h2><span>${esc(p.region ? `${p.region}, ${p.country}` : p.country)}</span></div>${stampSvg(p)}</div>
     <div class="pc-head"><span class="pc-badge k-${esc(p.kind || 'lived')}">${esc(p.badge || '')}</span>${p.years ? `<span class="years">${esc(p.years)}</span>` : ''}</div>
@@ -360,6 +375,7 @@ export async function mount(root) {
     back.hidden = !cc;
     chips();
     light(null);
+    warm(n);
     cancelAnimationFrame(flight);
     if (still || reduce.matches) { cam = to; svg.classList.remove('flying'); draw(); return; }
     svg.classList.add('flying');
@@ -426,10 +442,43 @@ export async function mount(root) {
     place();
   }
 
+  /** An open card's picture, sharp: the large copy replaces the small one once it is loaded, never before (no blank). */
+  function sharpen() {
+    const img = card.querySelector('.pc-pic img[data-big]');
+    if (!img || navigator.connection?.saveData) return;
+    const swap = () => {
+      if (!img.isConnected || !wantsBig(img.clientWidth, img.naturalWidth, window.devicePixelRatio || 1)) return;
+      const big = new Image();
+      big.decoding = 'async';
+      big.src = img.dataset.big;
+      big.decode().then(() => { if (img.isConnected) { img.src = big.src; img.removeAttribute('data-big'); } }, () => {});
+    };
+    if (img.complete && img.naturalWidth) swap(); else img.addEventListener('load', swap, { once: true });
+  }
+
+  /** Inside a country, its cards' pictures are fetched while nothing else happens, so each card opens with its picture. */
+  const warmed = new Set();
+  function warm(n) {
+    if (!n || navigator.connection?.saveData) return;
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 400));
+    idle(() => {
+      if (here !== n.cc) return;
+      for (const { p } of n.at.slice(0, 16)) {
+        const u = faceOf(p)?.src;
+        if (!u || warmed.has(u)) continue;
+        warmed.add(u);
+        const im = new Image();
+        im.fetchPriority = 'low';
+        im.src = u;
+      }
+    });
+  }
+
   function expand() {
     clearTimeout(openT);
     if (card.classList.contains('open')) return;
     card.classList.add('open');
+    sharpen();
     place();
     // the card grows; keep following its pin while it does
     if (!reduce.matches) { const t0 = performance.now(); const f = (t) => { place(); if (t - t0 < 520) requestAnimationFrame(f); }; requestAnimationFrame(f); }

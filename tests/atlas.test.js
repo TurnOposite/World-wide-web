@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { W, H, WORLD, EU, EU_BOX, globe, onPaper, inEu, worldPoint, countryCam, between, placeLabels } from '../site/js/ui/atlas-view.js';
-import { atlasSvg, dossierHtml } from '../site/js/pages/atlas.js';
+import { atlasSvg, dossierHtml, faceOf, wantsBig } from '../site/js/pages/atlas.js';
 
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`../site/data/${f}.json`, import.meta.url), 'utf8'));
 const map = read('countries');
@@ -123,4 +123,21 @@ test('every photo on a card is there, small and large, says where it is, and car
   assert.deepEqual(files.filter((f) => !used.has(f)), [], 'no photo is published that no card shows');
   // A photo of the phone's knows its street and its second: they are re-encoded from the pixels, so no metadata at all.
   for (const f of files) assert.doesNotMatch(fs.readFileSync(new URL(f, dir)).subarray(0, 65536).toString('latin1'), /Exif\0\0|http:\/\/ns\.adobe|GPSL/, f);
+});
+
+test('a card opens on its small picture and names the large one; the large one is fetched only where the screen needs it', () => {
+  const paris = places.find((p) => p.slug === 'paris');
+  const f = faceOf(paris);
+  assert.equal(f.src, paris.photos[0].thumb);
+  assert.equal(f.big, paris.photos[0].src);
+  assert.match(dossierHtml(paris), new RegExp(`src="${f.src}" data-big="${f.big}"`));
+  // A place's own picture, or a photo with no small copy: one file, nothing to swap.
+  assert.deepEqual(faceOf({ photo: 'assets/places/x.jpg', photos: paris.photos }), { src: 'assets/places/x.jpg' });
+  assert.deepEqual(faceOf({ photos: [{ src: 'a.jpg' }] }), { src: 'a.jpg' });
+  assert.equal(faceOf({ photos: [{ src: 'javascript:alert(1)' }] }), null);
+  assert.doesNotMatch(dossierHtml({ slug: 'x', city: 'X', country: 'Y', photos: [{ src: 'a.jpg', thumb: 'javascript:x' }] }), /data-big|javascript:/);
+  // 427 px small copies: enough for a card on a plain screen, not on a phone's.
+  assert.equal(wantsBig(340, 427, 1), false);
+  assert.equal(wantsBig(336, 427, 3), true);
+  assert.equal(wantsBig(340, 0, 2), false, 'not before the small one has loaded');
 });

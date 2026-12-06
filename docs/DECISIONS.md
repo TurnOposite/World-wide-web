@@ -4403,3 +4403,19 @@ without its metadata, and no photo with a face is proposed (« places only »).
 readable size, and still has no room for small towns. Tiles or a map library: a third party on every visit.
 
 **Revisit if** the photos weigh too much for Vercel: they can be served by the tower, as the music is.
+
+## 2026-12-06 — An Atlas card shows the small copy first, and the large one only where the screen needs it
+
+**Context.** A card's main picture was the small copy (about 430 px wide). On a phone, it is drawn over some 780 pixels.
+
+**Decision.** The card opens on the small copy and names the large one (`data-big`). Once the small copy has loaded, if
+the drawn width times the device pixel ratio is more than 1.25 times the small copy's width, the large copy is loaded
+and decoded off-screen, then swapped in. Nothing is swapped under Save-Data. Entering a country prefetches its cards'
+small copies while the page is idle.
+
+**Rejected.** `srcset`: the browser would pick the large copy at once on a phone, and the card would stay empty until
+200 KB had arrived. Content-hashed file names with an « immutable » cache: `apply.py` rewrites a photo under its
+name, and places.json would have to change with every hash.
+
+**Revisit if** the photos get hashed names (then the cache can be a year), or if cards grow wide enough on desktops
+that the large copy is wanted there too (`wantsBig` already decides that from the drawn width).

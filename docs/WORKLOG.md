@@ -4255,3 +4255,26 @@ older stuff ». Nothing of it is on the site: it waits for his picks.
   where the map is still missing a place. Its 13 checks pass against a stand-in for the store.
 - **Ready for the answers:** `from_phone3.py` reads them; `apply.py --add` adds photos to a place instead of replacing them
   and puts a new place in `trips.json`, tried on a copy of the data.
+
+## 2026-12-06 — the Atlas: where its photos live, how they load, and a sharp card picture on phones
+
+« make sure the code for the atlas is running smoothly and allows for an optimized loading of the pictures, go see if
+they're stored on the cloud or what ».
+
+- **Where the photos live.** In this repo, `site/assets/atlas/`: 634 files, 71 MB. Each photo has a large copy (1280 px,
+  about 205 KB) and a small one (at most 480 × 320, about 22 KB), with no metadata. Vercel serves them from its CDN (a large
+  file was a MISS on first fetch, a small one a HIT), and the tower serves the same files from its clone. Nothing is read
+  from iCloud: the originals stay on his phone, in iCloud and in the laptop's backup.
+- **Measured on the live site,** on a desktop and on an emulated phone: no photo loads with the page, and a card's photos
+  load when it opens, small copies first. One weak point: the card's main picture was the small copy, about 430 px wide,
+  stretched over some 780 pixels on a phone, so it looked soft.
+- **Fixed.** The card still opens on the small copy, which is there at once. Where the screen has a quarter more pixels
+  than the small copy holds, the large copy replaces it once loaded and decoded, so the card never goes blank. Skipped
+  under Save-Data. Entering a country fetches the small pictures of its first 16 cards while the page is idle, at low
+  priority, so a card opens with its picture. See `faceOf()`, `wantsBig()`, `sharpen()` and `warm()` in `atlas.js`.
+- **Tests.** A unit test for `faceOf` and `wantsBig` (`tests/atlas.test.js`), and a phone check that the card ends on the
+  large copy (`scripts/smoke/phone.mjs`: Sydney, 1280 px loaded where 636 were needed). `npm test` 562/562;
+  `site-smoke --only phone,pages` 101/101 against the installed Chrome (`CHROME_PATH`), because Playwright's own browser
+  is not on this laptop. Not published.
+- **Left as it is:** photos are cached for 7 days, not as « immutable », because `apply.py` can rewrite a photo under
+  the same name.

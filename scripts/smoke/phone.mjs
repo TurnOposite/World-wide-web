@@ -180,6 +180,10 @@ export default async function phone({ check, AXE, axeRun, dev, browser, watch })
     return { names: names.length, past: names.filter((n) => n.getBoundingClientRect().right > edge).length, photos: strip?.childElementCount, slides: strip ? strip.scrollWidth - strip.clientWidth : 0 };
   });
   check('Atlas on a phone: the photos of a card slide sideways, and the names under them stay inside the card', syd.names >= 5 && syd.past === 0 && syd.photos >= 5 && syd.slides > 300, JSON.stringify(syd));
+  // The card's picture was the 427 px copy stretched over a phone's 780 pixels (2026-12-06): the large one takes its place.
+  await m.waitForFunction(() => !document.querySelector('#aDossier .pc-pic img')?.dataset.big, null, { timeout: 8000 }).catch(() => {});
+  const face = await m.evaluate(() => { const i = document.querySelector('#aDossier .pc-pic img'); return { src: i?.currentSrc.split('/').pop(), natural: i?.naturalWidth, need: Math.round(i?.clientWidth * devicePixelRatio) }; });
+  check('Atlas on a phone: the card\'s picture is the large copy, as sharp as the screen', face.natural >= face.need / 1.25 && !/-s\.jpg$/.test(face.src), JSON.stringify(face));
   check('the mini-player stays on screen on a phone', await m.$eval('#minibar', (el) => el.getBoundingClientRect().bottom <= innerHeight + 1 && el.offsetHeight > 40));
 
   // A tap, not a click: the gesture path a phone takes (tower-mobile-check).
