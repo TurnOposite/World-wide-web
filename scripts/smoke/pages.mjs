@@ -775,13 +775,13 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
     const s = ss[1] || ss[0]; if (!s) return null;
     await s.scrollIntoViewIfNeeded();
     // The window re-fits a frame after its page grows: aim once the sleeve has stood still for five frames (GitHub, 2026-11-27: lift -12).
-    await a.waitForFunction((el) => {
+    const settled = await a.waitForFunction((el) => {
       const r = el.getBoundingClientRect(), at = `${r.left.toFixed(1)},${r.top.toFixed(1)}`;
       const still = (window.__rackStill ??= { at: '', n: 0 });
       still.n = still.at === at ? still.n + 1 : 0;
       still.at = at;
       return still.n >= 5;
-    }, s, { timeout: 4000 }).catch(() => {});
+    }, s, { timeout: 4000 }).then(() => true, () => false);
     // The lift is the sleeve's own, out of its rack: the page moving under both is not a lift.
     const inRack = () => s.evaluate((el) => el.getBoundingClientRect().top - el.closest('.crate-row').getBoundingClientRect().top);
     const y0 = await inRack();
@@ -796,11 +796,16 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
       await a.waitForTimeout(80);
       if (await s.evaluate((el) => el.matches(':hover'))) break;
       // What stood under the pointer instead: said in the check's detail, the one place GitHub shows without admin rights.
-      missed = await a.evaluate(([x, y]) => {
+      missed = await s.evaluate((el, [x, y]) => {
         const say = (e) => (e ? `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${typeof e.className === 'string' && e.className ? `.${e.className.trim().split(/\s+/).slice(0, 3).join('.')}` : ''}` : 'nothing');
-        const e = document.elementFromPoint(x, y);
-        return { at: [Math.round(x), Math.round(y)], vp: [innerWidth, innerHeight], under: [e, e?.parentElement, e?.parentElement?.parentElement].map(say).join(' < '),
-          dialog: say(document.querySelector('dialog[open]')) };
+        const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round); };
+        const box = el.closest('.w-box'), win = el.closest('.w-win'), dist = el.closest('.w-district');
+        return { at: [Math.round(x), Math.round(y)], vp: [innerWidth, innerHeight], stack: document.elementsFromPoint(x, y).slice(0, 6).map(say),
+          dialog: say(document.querySelector('dialog[open]')), path: location.pathname, body: document.body.className, live: el.isConnected,
+          rooms: document.querySelectorAll('.room').length, rows: document.querySelectorAll('.room .crate-row').length,
+          sleeve: r(el), win: r(win), winCls: win?.className, dist: [dist?.id, ...(r(dist) || [])], plane: getComputedStyle(document.querySelector('.w-plane') || document.body).transform,
+          box: box && { rect: r(box), cls: box.className, fit: box.dataset.fit, zoom: box.style.zoom, inert: box.inert, scroll: [box.scrollTop, box.scrollHeight, box.clientHeight] },
+          vis: el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) };
       }, [x, y]);
       await a.mouse.move(2, 2);
       await a.waitForTimeout(250);
@@ -814,7 +819,7 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
       return { drawer: Boolean(document.querySelector('.room .crate-drawer .category .crate-row')), overlap: r1 ? r1.left < r0.right - 20 : 'one record', card: +getComputedStyle((s1 || s0).querySelector('.s-cap')).opacity };
     }, at);
     await a.mouse.move(2, 2);
-    return { ...seen, lift: Math.round(y0 - y1), aims: aims + 1, ...(aims >= 3 ? { missed } : {}) };
+    return { ...seen, lift: Math.round(y0 - y1), aims: aims + 1, ...(aims >= 3 ? { missed, settled } : {}) };
   })();
   check('…in a drawer of folders, standing overlapped like records in a rack; the one under the pointer is picked up, its card shown',
     Boolean(rack) && rack.drawer && rack.overlap !== false && rack.lift >= 12 && rack.card > 0.9, JSON.stringify(rack));
