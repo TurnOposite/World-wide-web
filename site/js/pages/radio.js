@@ -175,6 +175,7 @@ export function mount(root, ctx) {
   let alive = true;
   let busy = false;
   let list = [];
+  let fresh = 0;
   let at = null;
   const band = $('rStream');
   band.classList.add('band');
@@ -183,6 +184,7 @@ export function mount(root, ctx) {
     const { channels = [], current } = await client.channels();
     if (!alive) return;
     list = channels;
+    fresh = Date.now();
     const on = client.channel ?? current;
     band.hidden = channels.length < 2;
     if (band.hidden) return;
@@ -197,7 +199,23 @@ export function mount(root, ctx) {
     if (from !== i) requestAnimationFrame(() => requestAnimationFrame(() => band.style.setProperty('--at', String(bandAt(i, n)))));
   };
   // The peek: the stream's name, whether you are on it, and what it is playing now (the tower's /api/channels).
+  // The list was read when the band was drawn, and another stream changes song on its own clock: the peek shows what
+  // it has at once, then asks the tower again (once in a few seconds at most) and redraws if it is still open.
+  let peeking = null;
+  const refresh = async () => {
+    if (Date.now() - fresh < 4000 || typeof client.channels !== 'function') return false;
+    fresh = Date.now();
+    const { channels = [] } = await client.channels();
+    if (!alive || !channels.length) return false;
+    list = channels;
+    return true;
+  };
   const peek = (b) => {
+    peeking = b;
+    draw(b);
+    refresh().then((again) => { if (again && peeking === b) draw(b); }, () => {});
+  };
+  const draw = (b) => {
     const p = band.querySelector('.band-peek');
     const k = list.findIndex((c) => c.slug === b?.dataset.ch);
     const c = list[k];
@@ -209,7 +227,7 @@ export function mount(root, ctx) {
     p.style.left = `${Math.max(0, Math.min(b.offsetLeft, band.clientWidth - 40))}px`;
     p.hidden = false;
   };
-  const unpeek = () => { const p = band.querySelector('.band-peek'); if (p) p.hidden = true; };
+  const unpeek = () => { peeking = null; const p = band.querySelector('.band-peek'); if (p) p.hidden = true; };
   band.addEventListener('mouseover', (e) => { const b = e.target.closest('button[data-ch]'); if (b) peek(b); });
   band.addEventListener('focusin', (e) => { const b = e.target.closest('button[data-ch]'); if (b) peek(b); });
   band.addEventListener('mouseleave', unpeek);

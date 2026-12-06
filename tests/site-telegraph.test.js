@@ -155,3 +155,17 @@ test('a sender’s name in Morse, under it on the slip: letters and figures only
   assert.equal(morse(null), '');
   assert.equal(morse('abcdefghijklmnop').split(' ').length, 12, 'twelve letters at most');
 });
+
+test('the telex’s face (VT323) is self-hosted, small, credited, and drawn only on the telex’s screen', () => {
+  const css = read('site/css/site.css');
+  const face = css.match(/@font-face\{font-family:"VT323";[^}]*\}/)?.[0];
+  assert.ok(face, 'declared in site.css');
+  assert.match(face, /url\("\.\.\/fonts\/VT323-400\.woff2"\) format\("woff2"\)/, 'a local woff2, no Google Fonts call');
+  assert.match(face, /font-display:swap/);
+  const bytes = fs.statSync(path.join(ROOT, 'site/fonts/VT323-400.woff2')).size;
+  assert.ok(bytes > 1000 && bytes < 24 * 1024, `small: ${bytes} bytes`);
+  assert.match(read('site/fonts/OFL.txt'), /VT323 Project Authors/);
+  const uses = [...css.matchAll(/"VT323"/g)].length;
+  assert.equal(uses, 2, 'named twice: the face, and the telex screen’s --tg-crt');
+  assert.match(css, /\.tg-screen\{[^}]*--tg-crt:"VT323"/);
+});

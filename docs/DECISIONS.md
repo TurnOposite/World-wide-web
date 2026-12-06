@@ -4449,3 +4449,17 @@ each ring a hit area and a title for free). Hiding the receiver while joining on
 
 **Revisit if** a fourth or fifth stream comes: three keys side by side are the limit at 856; with more, the keys go to
 two rows or the names shorten.
+
+## 2026-12-06 — VT323 for the telex, self-hosted, fetched only when it opens
+
+**Context.** The T2 telex was built in IBM Plex Mono until Ortis said yes to the download (« Yes, download it »).
+
+**Decision.** VT323's Latin woff2 from Fontsource's npm package (as for the other faces: no Google Fonts call),
+17.9 KB, in `site.css` rather than `world.css`: the world's faces stay Chakra Petch and IBM Plex Mono under their 60 KB
+test, and a browser fetches a face only when text uses it, so VT323 costs nothing until someone opens the telex. One
+custom property, `--tg-crt`, names it, on `.tg-screen` only, with Plex Mono behind it.
+
+**Rejected.** VT323 on the line's slips or the receiver's display (the picks were T3's paper for the line and B1's
+display; the CRT face is T2's). Faux bold: VT323 has one weight, so nothing on the screen asks for 700.
+
+**Revisit if** a listener's name needs letters outside Latin: they fall back to Plex Mono glyph by glyph.

@@ -352,16 +352,19 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
   if (fromRadio) {
     // The switch as a tuning band (2026-12-06, Ortis picked A3: « just making sure we can see its smtg we can change »):
     // the pointer on another stream's name shows what that stream is playing, before any press.
+    // What it plays is asked of the tower as the peek opens; the fixture's songs last seconds, so the song may change
+    // in between: what the tower said just before or just after is right, anything older is not.
+    const onAirOf = (ch) => b.evaluate(async (ch) => (await window.radioTower.client.channels()).channels?.find((x) => x.slug === ch), ch);
+    await b.waitForTimeout(4200); // past the peek's own few seconds between asks, as a listener who hovers later is
+    const before = await onAirOf(fromRadio);
     await b.hover(`#rStream button[data-ch="${fromRadio}"]`);
     await b.waitForFunction(() => document.querySelector('#rStream .band-peek')?.hidden === false, null, { timeout: 4000 }).catch(() => {});
-    const peek = await b.evaluate(async (ch) => {
-      const { channels = [] } = await window.radioTower.client.channels();
-      const c = channels.find((x) => x.slug === ch);
-      const p = document.querySelector('#rStream .band-peek');
-      return { shown: p?.hidden === false, text: p?.textContent || '', label: c?.label, title: c?.onAir?.title, needle: Boolean(document.querySelector('#rStream .band-needle')) };
-    }, fromRadio);
-    check('…worn as a tuning band: the pointer on another stream shows what it plays, before any press', peek.shown && peek.needle && Boolean(peek.title)
-      && peek.text.includes(peek.label) && peek.text.includes(peek.title) && /press to switch/.test(peek.text), JSON.stringify(peek));
+    await b.waitForTimeout(600);
+    const after = await onAirOf(fromRadio);
+    const peek = await b.evaluate(() => { const p = document.querySelector('#rStream .band-peek'); return { shown: p?.hidden === false, text: p?.textContent || '', title: p?.querySelector('.band-np')?.textContent, needle: Boolean(document.querySelector('#rStream .band-needle')) }; });
+    const titles = [before?.onAir?.title, after?.onAir?.title].filter(Boolean);
+    check('…worn as a tuning band: the pointer on another stream shows what it plays now, before any press', peek.shown && peek.needle && titles.includes(peek.title)
+      && peek.text.includes(after?.label) && /press to switch/.test(peek.text), JSON.stringify({ ...peek, titles }));
     await b.click(`#rStream button[data-ch="${fromRadio}"]`);
     await b.waitForFunction((ch) => window.radioTower.player.data?.station?.channel === ch, fromRadio, { timeout: 8000 }).catch(() => {});
     const switched = await b.evaluate(() => ({ ch: window.radioTower.client.channel, on: window.radioTower.player.data?.station?.channel, pressed: document.querySelector('#rStream [aria-pressed="true"]')?.dataset.ch }));

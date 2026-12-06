@@ -610,6 +610,9 @@ body.theatre .minibar:hover,body.theatre .minibar:focus-within{opacity:1}
 @font-face{font-family:"Libre Caslon Text";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/LibreCaslonText-400.woff2") format("woff2")}
 @font-face{font-family:"Libre Caslon Text";font-style:italic;font-weight:400;font-display:swap;src:url("../fonts/LibreCaslonText-400i.woff2") format("woff2")}
 @font-face{font-family:"Libre Caslon Text";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/LibreCaslonText-700.woff2") format("woff2")}
+/* The telex's screen (the Antenna, joining the line): fetched only when it opens. */
+@font-face{font-family:"VT323";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/VT323-400.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 body.on-echo{background:#111214;--signal:#f5f4f1;--signal-ink:#111214;--signal-soft:rgba(245,244,241,.14);--live:#f5f4f1}
 /* Zone's visuals do not draw on Echo: no wave canvases, no scanline veil, no ambient dim. */
 body.on-echo #stage,body.on-echo #stageFront,body.on-echo .scanlines,body.on-echo .masthead,body.on-echo .mb-spec,body.on-echo .mb-visuals,body.on-echo .visuals{display:none!important}
@@ -1362,28 +1365,32 @@ h1.echo-name{font-size:clamp(64px,12.5cqw,140px)}
 .tg-carrier::before{content:"";width:9px;height:9px;border-radius:50%;background:#3ad16f;box-shadow:0 0 8px #3ad16f,inset 0 -2px 2px rgba(0,0,0,.3)}
 .tg-screen{position:relative;display:grid;grid-template-columns:minmax(180px,230px) minmax(0,1fr);gap:12px 22px;align-items:start;margin:8px;padding:12px 18px;overflow:hidden;
   border-radius:26px/18px;color:#ffb000;background:radial-gradient(ellipse at 50% 45%,#2b1903,#120a01 70%,#050300);box-shadow:0 0 0 8px #26221c,0 0 0 10px #4a4438,inset 0 0 50px rgba(0,0,0,.9);
-  font:15px/1.35 var(--w-mono,monospace);text-transform:uppercase;text-shadow:0 0 5px rgba(255,176,0,.75),0 0 14px rgba(255,120,0,.3)}
+  --tg-crt:"VT323",var(--w-mono,"IBM Plex Mono"),ui-monospace,monospace;font:20px/1.1 var(--tg-crt);text-transform:uppercase;text-shadow:0 0 5px rgba(255,176,0,.75),0 0 14px rgba(255,120,0,.3)}
 .tg-screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),radial-gradient(70% 50% at 28% 18%,rgba(255,240,210,.08),transparent 60%)}
-.tg-status{grid-column:1/-1;margin:0;padding:2px 8px;color:#1a0f00;background:#ffb000;text-shadow:none;font:700 13px/1.35 var(--w-mono,monospace);letter-spacing:.06em}
+.tg-status{grid-column:1/-1;margin:0;padding:2px 8px;color:#1a0f00;background:#ffb000;text-shadow:none;font:19px/1.15 var(--tg-crt);letter-spacing:.04em}
 .tg-status::before{content:">> "}
-.antenna .tg-jwho>label:first-child{color:#ffb000;font:13px/1.3 var(--w-mono,monospace)}
+.antenna .tg-jwho>label:first-child{color:#ffb000;font:18px/1.1 var(--tg-crt)}
 .antenna .tg-joinform input[type=text]{padding:4px 0;border:0;border-bottom:2px dashed rgba(255,176,0,.5);border-radius:0;color:#ffb000;background:transparent;caret-color:#ffb000;
-  font:18px/1.2 var(--w-mono,monospace);text-transform:uppercase;text-shadow:inherit}
+  font:24px/1.05 var(--tg-crt);text-transform:uppercase;text-shadow:inherit}
 .antenna .tg-joinform input[type=text]::placeholder{color:rgba(255,176,0,.45)}
 .antenna .tg-joinform input[type=text]:focus-visible{outline:2px solid #ffb000;outline-offset:3px}
-.antenna .tg-keep{color:#ffb000;font:13px/1.3 var(--w-mono,monospace)}
+.antenna .tg-keep{color:#ffb000;font:18px/1.1 var(--tg-crt)}
 .antenna .tg-keep input{accent-color:#ffb000}
-.antenna .tg-joinform .hint{grid-column:1;grid-row:3;color:#d99a1c;font:12px/1.45 var(--w-mono,monospace);text-transform:none;text-shadow:none}
+.antenna .tg-joinform .hint{grid-column:1;grid-row:3;color:#d99a1c;font:17px/1.1 var(--tg-crt);text-transform:none;text-shadow:none}
 .antenna .tg-screen .cast-legend,.antenna .tg-screen .cast-name,.antenna .tg-screen .cast-arrow{color:#ffb000}
+.antenna .tg-screen .cast-legend{font-size:18px;line-height:1.1}
+.antenna .tg-screen .cast-name{font-size:18px;line-height:1.1}
 .antenna .tg-screen .cast-line{color:#d99a1c}
 .antenna .tg-screen .cast-stage{border-color:rgba(255,176,0,.45);background:linear-gradient(180deg,#2a1a04 0,#1a1003 62%,#0e0901 62%)}
 .antenna .tg-screen .cast-side{opacity:.55;filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-12deg) brightness(.9)}
 .antenna .tg-screen .cast-thumb{background:#1a1003}
 .antenna .tg-screen .cast-thumb[aria-pressed=true]{border-color:#ffb000}
-.antenna .tg-screen .btn{border-color:rgba(255,176,0,.6);color:#ffb000;background:transparent;text-shadow:inherit}
+.antenna .tg-screen .btn{border-color:rgba(255,176,0,.6);color:#ffb000;background:transparent;text-shadow:inherit;padding:4px 10px}
+/* As specific as the world's own button rule (world.css, loaded after), and one class more. */
+.antenna .tg-screen .cast .btn{font:400 16px/1.05 var(--tg-crt);letter-spacing:.02em;text-transform:uppercase}
 .tg-jkeys{display:flex;justify-content:flex-end;gap:10px;margin:0 6px}
 /* The character picker on the screen: the stage, with its name and the dress-up key beside it, the strip under. */
-.antenna .tg-screen .cast{grid-column:2;grid-row:2/4;grid-template-columns:minmax(0,300px) minmax(120px,1fr);gap:6px 14px;align-items:center;justify-items:stretch}
+.antenna .tg-screen .cast{grid-column:2;grid-row:2/4;grid-template-columns:minmax(0,250px) minmax(150px,1fr);gap:6px 14px;align-items:center;justify-items:stretch}
 .antenna .tg-screen .cast-legend{grid-column:1/-1}
 .antenna .tg-screen .cast-stage{grid-column:1;grid-row:2/4}
 .antenna .tg-screen .cast-name{grid-column:2;grid-row:2;align-self:end;min-height:0;text-align:left}

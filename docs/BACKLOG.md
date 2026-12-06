@@ -36,7 +36,7 @@ Ortis, 2026-12-06 (WORKLOG, DECISIONS; maquettes in `Radio Tower\Claude outputs\
 |---|---|---|---|
 | R1 | **Radio's stream switch, more obviously a switch** (« it looks like the other stats … keep the minimal look ») — A3, a small tuning band with a peek | **Built 2026-12-06**, fired at his word (« u fire ») | His look on a phone |
 | R2 | **The Antenna revamped** (« pretty dull rn I need a whole revamp ») — B1's face plate and knob, three long keys, the line below, a tall thin mast column | **Built 2026-12-06**, fired at his word | His look; the boat panel is checked at 1440 only |
-| R3 | **The telegraph line, retro-futurist** — T3's slips with the STOPs in grey, T2's telex for joining | **Built 2026-12-06**, fired at his word | **needs Ortis**: VT323 for the telex (one font file, a download) — today IBM Plex Mono |
+| R3 | **The telegraph line, retro-futurist** — T3's slips with the STOPs in grey, T2's telex for joining | **Built 2026-12-06**, fired at his word; **VT323 added the same night** (« Yes, download it ») | Nothing |
 
 ## New on 2026-12-04 — the Atlas by country
 

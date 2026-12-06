@@ -4319,3 +4319,21 @@ longer buttons below and telegraph line below that and a tall and thin space on 
   scans; the settled caption is still checked. Second full run: 202/202 site checks, 27/27 atelier, but one unit test
   failed inside it, unnamed (the self-test keeps no list); `npm test` alone three times after: 566/566 each. Fired
   with GitHub's self-test as the gate.
+
+## 2026-12-06 (late) — the telex in VT323
+
+Ortis: « Yes, download it » (the telex's face from the T2 maquette, held back until he said yes).
+
+- `@fontsource/vt323` 5.3.1 from the npm registry (OFL-1.1, no scripts in the package), the same source as the site's
+  other faces; its Latin woff2 copied to `site/fonts/VT323-400.woff2` (17.9 KB), credited in `site/fonts/OFL.txt`.
+- Declared in `site.css`, used only on the telex's screen (`--tg-crt`, IBM Plex Mono behind it): fetched when the telex
+  opens, never with the page (measured: five faces on load, VT323 only after « Join the telegraph line »).
+- VT323 is drawn smaller than Plex Mono at a given size: the screen at 20 px, the name typed at 24 px, the rest 16–19 px.
+  The dress-up key had wrapped onto five lines; its column is wider and the key smaller, and it needed one class more
+  than the world's button rule to take the face. The map window stays at 1:1 while joining (the form 395 px).
+- Looked at on the map, a 390-px phone and the boat's panel (801 wide there: the screen keeps its two columns).
+- Test: `tests/site-telegraph.test.js`, the face is local, small, credited, and named only by the telex.
+- **Radio's peek was stale, fixed in the same push.** The band read `/api/channels` when it was drawn (the page opening,
+  a switch), so on a page left open the peek named a song another stream had finished long ago. The self-test caught
+  it: its songs last seconds. The peek now shows what it has at once, asks the tower again (once in 4 s at most) and
+  redraws if still open. The smoke check accepts what the tower said just before or just after the hover.
