@@ -20,6 +20,7 @@ test('classifies the real library by filename alone', () => {
     // Barber beats — the artists that define the bucket.
     ['April music re-up/Macroblank - 能界蘭極境 - Macroblank.mp3', 'barber-beats'],
     ['undersaken - 斬鉄剣 - 01 Exilium.mp3', 'barber-beats'],
+    ['Crates/Bandcamp/Cloaked何Wanderer - epiphany.ひらめき/02 epiphany.ひらめき.mp3', 'barber-beats'],
     ['iTunes/Haircuts for Men  -  ダウンタンブルと死にます.mp3', 'barber-beats'],
     ['August/Dirty River - The desire to move forward [VaporwaveBarber Beats].mp3', 'barber-beats'],
 

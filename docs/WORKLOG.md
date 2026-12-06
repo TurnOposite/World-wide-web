@@ -4352,3 +4352,13 @@ Ortis: « Yes, download it » (the telex's face from the T2 maquette, held back 
   aims again. Proved by scrolling the box back to the top on the laptop first: caught on the second aim, the check green.
   A miss now reports the window's, box's and sleeve's rects, the box's scroll and fit, and the stack under the pointer.
   The hover is still asked for the same lift and card.
+
+## 2026-12-07 — new albums on air, and Cloaked何Wanderer labelled Barber Beats
+
+- Library (no code): four WAV albums converted to MP3 320 and filed in normal crates by the bot (silph skyline ◓
+  SHOWDOWN! シルフ社の戦い, イェロー冒険, ボリウスBORRIUS¹; Cloaked何Wanderer epiphany.ひらめき), plus a 55-minute
+  DJ set from the SHOTEN 商店 series in Long mixes. Tower 3,312 → 3,349. The two Mabisyo re-downloads were already on air.
+  Priorities for every track: `Claude outputs\labels-2026-12-07\…_priorities.xlsx` (laptop folder), from the tower's own
+  planner run on the tower over 365 days.
+- `genre.js`: Cloaked何Wanderer (with or without the 何) is Barber Beats, at Ortis's word — it showed as Unsorted.
+  One rule, one test case in `library-curation.test.js`.

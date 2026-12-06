@@ -94,7 +94,9 @@ const RULES = [
   ['barber-beats',
     'macroblank', 'undersaken', 'haircuts for men', 'slowerpace', 'dirty river',
     'snowpoint lounge', 'barber beats', 'barber', 'mabisyo', 'doze into purgatory',
-    'telepath', 'lost epoch', 'plastic fables'],
+    'telepath', 'lost epoch', 'plastic fables',
+    // Ortis, 2026-12-07: Cloaked何Wanderer is barber beats, like undersaken.
+    /cloaked\s*何?\s*wanderer/],
 
   // Explicit vaporwave markers outrank the VGM list below. "𝗟𝗢𝗦𝗧
   // 𝗩𝗜𝗗𝗘𝗢𝗚𝗔𝗠𝗘 𝗠𝗔𝗟𝗟 … 1990s Low Poly Ambient Vaporwave" contains
