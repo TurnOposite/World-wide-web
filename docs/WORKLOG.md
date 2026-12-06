@@ -4337,3 +4337,8 @@ Ortis: « Yes, download it » (the telex's face from the T2 maquette, held back 
   a switch), so on a page left open the peek named a song another stream had finished long ago. The self-test caught
   it: its songs last seconds. The peek now shows what it has at once, asks the tower again (once in 4 s at most) and
   redraws if still open. The smoke check accepts what the tower said just before or just after the hover.
+- **First fire of `72cdeb9` stopped at GitHub's self-test** (nothing went live: Vercel and the tower refuse a red
+  commit). The red was the Archive's crate drawer, untouched here: « the one under the pointer is picked up » read card 0,
+  lift 0, the pointer never on the sleeve, as on 2026-11-27. The check now aims again when its pointer misses (three
+  tries at most, `aims` in its detail); what it asks of the hover is unchanged. A new commit, since re-running a job on
+  GitHub needs the repository's admin rights.

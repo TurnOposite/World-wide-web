@@ -784,9 +784,18 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
     }, s, { timeout: 4000 }).catch(() => {});
     // The lift is the sleeve's own, out of its rack: the page moving under both is not a lift.
     const inRack = () => s.evaluate((el) => el.getBoundingClientRect().top - el.closest('.crate-row').getBoundingClientRect().top);
-    const b0 = await s.boundingBox();
     const y0 = await inRack();
-    await a.mouse.move(b0.x + 14, b0.y + b0.height * 0.6);
+    // Aim where the sleeve is now, and again if the pointer missed it (GitHub, 2026-12-06: card 0, lift 0 — the pointer
+    // never reached it; the page had moved between the measure and the move). What is asked of the hover is unchanged.
+    let aims = 0;
+    for (; aims < 3; aims++) {
+      const b0 = await s.boundingBox();
+      await a.mouse.move(b0.x + 14, b0.y + b0.height * 0.6);
+      await a.waitForTimeout(80);
+      if (await s.evaluate((el) => el.matches(':hover'))) break;
+      await a.mouse.move(2, 2);
+      await a.waitForTimeout(250);
+    }
     // Read when the pointer is on it and its transitions have ended, not after a fixed time: at 450 ms a slow machine
     // was one frame into them (card 0.10, lift 7: BACKLOG P6). A hover that does nothing has no transition and is read as it is.
     await a.waitForFunction((el) => el.matches(':hover') && !el.getAnimations({ subtree: true }).some((x) => x.playState === 'running'), s, { timeout: 4000 }).catch(() => {});
@@ -796,7 +805,7 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
       return { drawer: Boolean(document.querySelector('.room .crate-drawer .category .crate-row')), overlap: r1 ? r1.left < r0.right - 20 : 'one record', card: +getComputedStyle((s1 || s0).querySelector('.s-cap')).opacity };
     }, at);
     await a.mouse.move(2, 2);
-    return { ...seen, lift: Math.round(y0 - y1) };
+    return { ...seen, lift: Math.round(y0 - y1), aims: aims + 1 };
   })();
   check('…in a drawer of folders, standing overlapped like records in a rack; the one under the pointer is picked up, its card shown',
     Boolean(rack) && rack.drawer && rack.overlap !== false && rack.lift >= 12 && rack.card > 0.9, JSON.stringify(rack));
