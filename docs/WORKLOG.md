@@ -4278,3 +4278,44 @@ they're stored on the cloud or what ».
   is not on this laptop. Not published.
 - **Left as it is:** photos are cached for 7 days, not as « immutable », because `apply.py` can rewrite a photo under
   the same name.
+
+## 2026-12-06 — the Antenna as a radio set, Radio's switch as a tuning band, the line as telegrams
+
+« make the antenna interface more visible, and the switch between the three lines on the radio window itself also a
+little more obvious … keep the minimal look … for the antenna window it's pretty dull rn I need a whole revamp ». Three
+maquettes for each in `Radio Tower\Claude outputs\antenna-switch-2026-12-06\`; he picked A3 for Radio and B1 with B2's
+mast for the Antenna, then three telegraph lines, then the final mix: « joining design of T2 and in the line of T3 with
+the stops in grey at the end of the messages … go back to how B1 looked, have the face plate, with the doorknob and 3
+longer buttons below and telegraph line below that and a tall and thin space on the side of it all of the antenna ».
+
+- **Radio** (`pages/radio.js`): `#rStream` is the same element, worn as a small tuning band, 252 × 32: the streams'
+  names on a ruler, a needle on yours that swings across when you change, the names dotted underneath like links. The
+  pointer (or focus) on a name opens a peek: that stream, « you are here » or « press to switch », the song it plays
+  now. A switch flickers the on-air block.
+- **The Antenna** (`pages/antenna.js`, `ui/channels.js` `receiver`, new `ui/mast.js`): a face plate (a display with the
+  stream's name, its count and length, ‹ ›, a scale with every stream and the needle on yours, what it plays) and a knob
+  beside it (press: next stream; drag: turn, it lands on the nearest one on air; arrow keys); under them three long
+  preset keys, the one you hear pressed in with its light on. At the side, a tall thin column: a lattice mast under
+  stars, one ring of waves per stream in its accent, yours lit and sending waves out, each ring tuning when pressed; the
+  join slots at its foot. The mast is drawn for its column's shape (`mastHeight`), so a short column shortens the tower
+  and never crops the rings.
+- **The line** (`ui/telegraph.js`, CSS): telegram slips (« Radio Tower Telegraph », Nº, the sender as a stamp, their
+  name in Morse, the words on pasted strips ending in a grey STOP), nixie tubes counting today's telegrams, a pneumatic
+  tube, the new one dropping in; saying something is a telegram form with a brass Morse key (still the Send button).
+  Joining is the RT-3 telex: an orange key, then an amber screen in a cream housing. While it is open the receiver
+  folds away and the telex has the column (it would not fit under it at 1:1).
+- **Fit.** The map window shows the page whole at 1:1 (it was 0.874 on the first build, then 0.62 while joining: the
+  boat's narrower rule had caught the map's 856-px page and stacked the telex, a loop with the window's zoom). Measured
+  at 1440 × 900: fit 1.000 with the list at 158 px, 1.000 while joining; boat panel and a 390-px phone without
+  overflow; no console errors.
+- **Not done:** VT323 (the telex font of the maquettes) is not on the site; the telex uses IBM Plex Mono. Adding it is
+  one woff2 in `site/assets/fonts/`, his yes to the download first.
+- **Tests.** `tests/site-lanes.test.js`: the needle, the knob, the nearest stream, the mast's rings (one per stream on
+  air, one lit, names escaped) and its drawing for any column. `tests/site-telegraph.test.js`: `morse()`.
+  `scripts/smoke/pages.mjs`: Radio's peek shows another stream's song before any press; the needle, the knob and the lit
+  ring follow the stream; a ring tunes. The first full run had one red, not this change's: the Une's accessibility scan
+  ran while a track change slid its caption in, and axe read the artist tag halfway through its 0.3 s fade as low
+  contrast. `axeRun` (`scripts/smoke/harness.mjs`) now lets a caption's animation finish (at most 1.5 s) before it
+  scans; the settled caption is still checked. Second full run: 202/202 site checks, 27/27 atelier, but one unit test
+  failed inside it, unnamed (the self-test keeps no list); `npm test` alone three times after: 566/566 each. Fired
+  with GitHub's self-test as the gate.

@@ -47,6 +47,12 @@ export async function open({ towerUrl = null } = {}) {
   async function axeRun(page) {
     if (!AXE) return null;
     await page.addScriptTag({ content: AXE });
+    // A track that changes as the page is scanned slides its caption in (ui/caption.js): halfway through its 0.3 s fade,
+    // the dark-on-cream artist tag reads as low contrast (2026-12-06, a red run on the Une). Scan it once it has settled.
+    await page.evaluate(() => Promise.race([
+      Promise.all(document.getAnimations().filter((a) => a.effect?.target?.closest?.('.cap')).map((a) => a.finished.catch(() => {}))),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]));
     return page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations
       .filter((v) => v.impact !== 'minor')
       .map((v) => `${v.id} (${v.impact}) ${v.nodes[0]?.target.join(' ')}`));

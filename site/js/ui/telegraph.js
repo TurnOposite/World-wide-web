@@ -13,6 +13,10 @@
  * Everything a stranger typed is put on the page as text (textContent),
  * never as markup, and nothing in a message becomes a link.
  *
+ * Dressed (Ortis, 2026-12-06: « joining design of T2 and in the line of T3, with the stops in grey at the end of
+ * the messages »): each message a telegram slip, its sender's name spelled in Morse beside it, its words on pasted
+ * strips ending STOP (site.css; the STOP is drawn, never part of the text); joining is done at an amber telex screen.
+ *
  * The top of this file is pure (no DOM) so node:test can check it.
  */
 import { clock } from './util.js';
@@ -50,6 +54,20 @@ export function mergeMessages(have, incoming = [], removed = [], keep = KEEP) {
  * (an older message it restored stays until the next morning); everything when the tower gives none.
  */
 export const sinceDay = (messages, day) => (Number.isFinite(day) ? messages.filter((m) => !(m.t < day) || m.restored >= day) : messages);
+
+const MORSE = {
+  A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--',
+  N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..',
+  0: '-----', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.',
+};
+/**
+ * A name in Morse, for the slip: its letters and digits (accents dropped), dots and dashes drawn as · and −, letters
+ * apart by a space, at most `max` letters. Whatever has no code (an emoji, a sign) is left out.
+ */
+export function morse(text, max = 12) {
+  const letters = [...String(text ?? '').normalize('NFD').replace(/\p{M}/gu, '').toUpperCase()].filter((c) => MORSE[c]);
+  return letters.slice(0, max).map((c) => MORSE[c].replace(/\./g, '·').replace(/-/g, '−')).join(' ');
+}
 
 /** The first letter of a name, for a listener whose icon the bank does not hold. */
 export const initial = (name) => ([...String(name || '?').trim()][0] || '?').toUpperCase();
@@ -127,10 +145,12 @@ export class TelegraphLine {
     this.latest = 0;
     this._timer = 0;
     this._alive = true;
+    this._seen = null; // the newest message already drawn: those after it drop in from the tube
 
     root.classList.add('tg');
     root.innerHTML = `
-      <div class="tg-head"><h2 id="tgH">Telegraph line</h2></div>
+      <div class="tg-head"><span class="tg-nix" aria-hidden="true"><i>0</i><i>0</i></span><h2 id="tgH">Telegraph line</h2>
+        <span class="tg-today" aria-hidden="true">today</span><span class="tg-tube" aria-hidden="true"></span></div>
       <ol class="tg-log" id="tgLog" aria-labelledby="tgH" aria-live="polite" tabindex="0"></ol>
       <div class="tg-foot" id="tgFoot"></div>`;
     this.log = root.querySelector('#tgLog');
@@ -211,6 +231,11 @@ export class TelegraphLine {
     const nearEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
     const mod = Boolean(this.client.canWrite);
     log.replaceChildren();
+    // The nixie tubes count today's telegrams (the room empties every morning).
+    const count = String(Math.min(99, this.messages.length)).padStart(2, '0');
+    this.root.querySelectorAll('.tg-nix i').forEach((d, k) => { d.textContent = count[k]; });
+    const seen = this._seen;
+    this._seen = Math.max(seen ?? 0, ...this.messages.map((m) => m.id), 0);
     if (!this.messages.length) {
       const empty = {
         loading: 'Listening to the line…',
@@ -223,11 +248,13 @@ export class TelegraphLine {
       return;
     }
     for (const m of this.messages) {
-      const li = h('li', `tg-msg${m.host ? ' tg-host' : ''}`);
+      const li = h('li', `tg-msg${m.host ? ' tg-host' : ''}${seen !== null && m.id > seen ? ' tg-new' : ''}`);
       li.dataset.id = String(m.id);
       const body = h('div', 'tg-body');
       const top = h('p', 'tg-top');
       top.append(h('b', 'tg-name', m.name));
+      const code = morse(m.name);
+      if (code) { const mo = h('span', 'tg-morse', code); mo.setAttribute('aria-hidden', 'true'); top.append(mo); }
       if (m.host) top.append(h('span', 'tg-badge', 'tower'));
       top.append(h('span', 'tg-meta', `${clock(m.t)}${m.stream ? ` · ${m.stream}` : ''}${m.restored ? ' · put back' : ''}`));
       body.append(top, h('p', 'tg-text', m.text));
@@ -310,7 +337,8 @@ export class TelegraphLine {
     input.placeholder = 'Say something to the room';
     input.setAttribute('aria-label', 'Your message');
     input.enterKeyHint = 'send';
-    const send = h('button', 'btn primary', 'Send');
+    // The brass key (site.css draws it): still a button that says Send.
+    const send = h('button', 'btn primary tg-key', 'Send');
     send.type = 'submit';
     form.append(this.face(me.name, me.icon, 'tg-face tg-me'), input, send);
     form.addEventListener('submit', (e) => { e.preventDefault(); this.send(input); });
@@ -353,17 +381,24 @@ export class TelegraphLine {
     keep.checked = Boolean(me?.kept);
     keepL.append(keep, ' Remember me on this device');
     const note = h('p', 'hint', 'Unticked, your name and character last until you close or reload this page. What you say on the line is kept by the tower, with the name and character you said it under.');
-    const row = h('div', 'v-row');
+    const row = h('div', 'v-row tg-jkeys');
     const go = h('button', 'btn primary', me ? 'Save' : 'Join');
     go.type = 'submit';
     const no = h('button', 'btn', 'Cancel');
     no.type = 'button';
     no.addEventListener('click', () => { this.joining = false; this.paintFoot(); });
-    row.append(go, no);
-    // Two columns on a desktop (site.css): who you are and the buttons on the left, the character select on the right.
+    row.append(no, go);
+    // The telex (site.css): a plate across the top, the amber screen — who you are on the left, the character select
+    // on the right, the note under them — and the keys on the housing below it.
+    const plate = h('div', 'tg-plate');
+    plate.setAttribute('aria-hidden', 'true');
+    plate.append(h('b', '', 'RT-3 Telex'), h('i', 'tg-stripes'), h('span', 'tg-carrier', 'Carrier'));
+    const screen = h('div', 'tg-screen');
+    const status = h('p', 'tg-status', me ? 'Station on the line: change your call sign' : 'New station on the line');
     const who = h('div', 'tg-jwho');
-    who.append(nameL, name, keepL, row);
-    form.append(who, set, note);
+    who.append(nameL, name, keepL);
+    screen.append(status, who, set, note);
+    form.append(plate, screen, row);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const icon = picker.value;

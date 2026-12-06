@@ -350,6 +350,18 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
   check('/radio has a switch of the streams, the one on air here marked; the dial with what each plays is not on it', lead.chs.length >= 2 && lead.chs.filter((c) => c.endsWith('*')).length === 1 && !lead.dial, JSON.stringify(lead));
   const fromRadio = lead.chs.find((c) => !c.endsWith('*'));
   if (fromRadio) {
+    // The switch as a tuning band (2026-12-06, Ortis picked A3: « just making sure we can see its smtg we can change »):
+    // the pointer on another stream's name shows what that stream is playing, before any press.
+    await b.hover(`#rStream button[data-ch="${fromRadio}"]`);
+    await b.waitForFunction(() => document.querySelector('#rStream .band-peek')?.hidden === false, null, { timeout: 4000 }).catch(() => {});
+    const peek = await b.evaluate(async (ch) => {
+      const { channels = [] } = await window.radioTower.client.channels();
+      const c = channels.find((x) => x.slug === ch);
+      const p = document.querySelector('#rStream .band-peek');
+      return { shown: p?.hidden === false, text: p?.textContent || '', label: c?.label, title: c?.onAir?.title, needle: Boolean(document.querySelector('#rStream .band-needle')) };
+    }, fromRadio);
+    check('…worn as a tuning band: the pointer on another stream shows what it plays, before any press', peek.shown && peek.needle && Boolean(peek.title)
+      && peek.text.includes(peek.label) && peek.text.includes(peek.title) && /press to switch/.test(peek.text), JSON.stringify(peek));
     await b.click(`#rStream button[data-ch="${fromRadio}"]`);
     await b.waitForFunction((ch) => window.radioTower.player.data?.station?.channel === ch, fromRadio, { timeout: 8000 }).catch(() => {});
     const switched = await b.evaluate(() => ({ ch: window.radioTower.client.channel, on: window.radioTower.player.data?.station?.channel, pressed: document.querySelector('#rStream [aria-pressed="true"]')?.dataset.ch }));
@@ -395,6 +407,30 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
     const laneAfter = await b.evaluate(() => ({ ch: window.radioTower.client.channel, on: document.querySelector('#anDial .ch.on')?.dataset.ch }));
     check('the streams as a lane select (MB-02): each lane its emblem and its own accent, and ▼ tunes to the next one on air',
       lanes.cards >= 2 && lanes.emblems === lanes.cards && lanes.accents === lanes.cards && laneAfter.ch !== laneBefore && laneAfter.on === laneAfter.ch, JSON.stringify({ lanes, laneBefore, laneAfter }));
+    // The radio set (2026-12-06, Ortis: « the face plate, with the doorknob and 3 longer buttons below … and a tall and thin
+    // space on the side of it all of the antenna »): the display's needle, the knob and the mast's lit ring all point at
+    // the stream you hear; a ring of the mast tunes like its key.
+    const set = () => b.evaluate(() => {
+      const d = document.querySelector('#anDial');
+      const keys = [...d.querySelectorAll('.rx-keys button[data-ch]')];
+      const i = keys.findIndex((k) => k.getAttribute('aria-pressed') === 'true');
+      return { ch: window.radioTower.client.channel, key: keys[i]?.dataset.ch, i, n: keys.length, at: Number(d.style.getPropertyValue('--at')), a: parseFloat(d.style.getPropertyValue('--a')),
+        lit: [...document.querySelectorAll('#anMast .mast-ring.on')].map((r) => r.dataset.tune), rings: document.querySelectorAll('#anMast .mast-ring').length,
+        knob: Boolean(d.querySelector('button[data-knob]')), lcd: d.querySelector('.rx-lcd b')?.textContent || '', name: keys[i]?.querySelector('.ch-name')?.textContent || '' };
+    });
+    const points = (r) => r.key === r.ch && Math.abs(r.at - (r.i + 0.5) / r.n) < 0.002 && Math.abs(r.a - (r.n > 1 ? -60 + (120 * r.i) / (r.n - 1) : 0)) < 0.01
+      && r.lit.length === 1 && r.lit[0] === r.ch && r.knob && r.lcd.length > 0 && r.name.includes(r.lcd);
+    await b.waitForTimeout(300);
+    const rx = await set();
+    check('the Antenna is a radio set: the needle, the knob and the mast’s lit ring all on the stream you hear', points(rx) && rx.rings >= 2, JSON.stringify(rx));
+    const ringTo = await b.evaluate(() => document.querySelector('#anMast .mast-ring:not(.on)')?.dataset.tune);
+    if (ringTo) {
+      await b.$eval(`#anMast .mast-ring[data-tune="${ringTo}"] .mast-hit`, (el) => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+      await b.waitForFunction((ch) => window.radioTower.client.channel === ch, ringTo, { timeout: 8000 }).catch(() => {});
+      await b.waitForTimeout(400);
+      const rx2 = await set();
+      check('…and a ring of the mast tunes to its stream, the rest following', rx2.ch === ringTo && points(rx2), JSON.stringify({ ringTo, rx2 }));
+    }
     await b.evaluate((ch) => window.radioTower.client.setChannel(ch), homeCh);
     await b.waitForFunction((ch) => window.radioTower.player.data?.station?.channel === ch, homeCh, { timeout: 8000 }).catch(() => {});
   }

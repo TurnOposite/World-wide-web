@@ -17,7 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { identity, validIdentity, mergeMessages, sinceDay, initial, IDENTITY_KEY, KEEP } from '../site/js/ui/telegraph.js';
+import { identity, validIdentity, mergeMessages, sinceDay, initial, morse, IDENTITY_KEY, KEEP } from '../site/js/ui/telegraph.js';
 import { iconBank, labelOf, manifest, DIR, OUT, MAX_BYTES, NAME } from '../scripts/site-telegraph.mjs';
 import { cleanIcon } from '../server/lib/telegraph.js';
 
@@ -144,4 +144,14 @@ test('the Antenna holds the dial and the line; /radio switches the stream; the p
   const booth = read('site/js/pages/booth.js');
   assert.match(booth, /id="bBig">Visuals on the big screen</);
   assert.doesNotMatch(booth, /<span class="kbd">F<\/span> full screen/, 'a button, not « press F »');
+});
+
+test('a sender’s name in Morse, under it on the slip: letters and figures only, accents dropped, never too long', () => {
+  assert.equal(morse('Mara'), '−− ·− ·−· ·−');
+  assert.equal(morse('SOS'), '··· −−− ···');
+  assert.equal(morse('Zoé 9'), '−−·· −−− · −−−−·', 'é is an e; a space is not a letter');
+  assert.equal(morse('<b>'), '−···', 'what is not a letter is left out');
+  assert.equal(morse('ゾーン'), '', 'a name with no latin letter has none');
+  assert.equal(morse(null), '');
+  assert.equal(morse('abcdefghijklmnop').split(' ').length, 12, 'twelve letters at most');
 });

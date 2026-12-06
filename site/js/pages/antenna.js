@@ -16,9 +16,15 @@
  * show — is set aside for now (« forget about emitting from somewhere »);
  * the rule that finds it is still pages/zone.js, which Echo's Atlas uses.
  * /zone, the window's old address, still opens it.
+ *
+ * 2026-12-06 (Ortis picked B1 with B2's mast, round two): the window is a radio set. The streams are a receiver's front
+ * (ui/channels.js `receiver`: a display with the needle on yours, a knob, three long preset keys), the line runs under
+ * it, dressed as telegrams, and a tall thin column at the side holds the mast (ui/mast.js), whose rings tune too,
+ * with the listeners' join slots at its foot.
  */
 import { ChannelDial } from '../ui/channels.js';
 import { TelegraphLine } from '../ui/telegraph.js';
+import { mastSvg, mastHeight } from '../ui/mast.js';
 import { PHONE_MEDIA } from '../world/layout.js';
 
 /** The line's list is never shorter than this: about three messages. */
@@ -30,14 +36,18 @@ export function mount(root, ctx) {
   const { client, toast } = ctx;
   root.innerHTML = `
     <div class="page-head antenna-head win-name"><h1>Antenna</h1></div>
-    <div class="antenna">
+    <div class="antenna"><div class="an-rx">
+      <aside class="an-mast" aria-label="The mast">
+        <span class="an-mast-tag" aria-hidden="true">Mast</span>
+        <div class="an-mast-art" id="anMast"></div>
+        <div class="lane-slots" id="anSlots" role="group" aria-label="Who is listening" hidden></div>
+      </aside>
       <section class="antenna-streams" aria-label="Streams">
         <div class="channels antenna-dial" id="anDial" hidden></div>
         <p class="hint antenna-one" id="anOne" hidden>One stream is on air for now: Everything.</p>
-        <div class="lane-slots" id="anSlots" role="group" aria-label="Who is listening" hidden></div>
       </section>
       <section class="panel antenna-line" id="anLine"></section>
-    </div>`;
+    </div></div>`;
   const one = root.querySelector('#anOne');
   // The listeners as join slots (MB-02): one lit per person tuned in, the rest waiting for whoever presses play.
   const slots = root.querySelector('#anSlots');
@@ -60,7 +70,26 @@ export function mount(root, ctx) {
   const onStation = () => paintSlots();
   ctx.player?.addEventListener?.('station', onStation);
   paintSlots();
-  const dial = new ChannelDial({ root: root.querySelector('#anDial'), client, label: 'Streams', noun: 'streams', onPaint: (n) => { one.hidden = n >= 2; } });
+  const mast = root.querySelector('#anMast');
+  // The mast is drawn for its column's shape (ui/mast.js): measured each paint, and again when the column changes.
+  let drawn = null;
+  const drawMast = (now = drawn?.now) => {
+    if (!now) return;
+    const h = mastHeight(mast.offsetWidth, mast.offsetHeight);
+    if (drawn && drawn.now === now && Math.abs(drawn.h - h) < 4) return;
+    drawn = { now, h };
+    mast.innerHTML = mastSvg(now.channels, now.on, h);
+  };
+  const dial = new ChannelDial({
+    root: root.querySelector('#anDial'), client, label: 'Streams', noun: 'streams', receiver: true,
+    onPaint: (n, now) => { one.hidden = n >= 2; drawMast(now); },
+  });
+  // A ring of the mast is a stream too: pressed, it tunes like its preset key (the keys and the knob are the way in
+  // for a keyboard; the rings are for the eye and the pointer).
+  mast.addEventListener('click', (e) => {
+    const ring = e.target.closest('[data-tune]');
+    if (ring) dial.tune(ring.dataset.tune);
+  });
   const lineEl = root.querySelector('#anLine');
   const line = new TelegraphLine({ root: lineEl, client, toast });
 
@@ -91,8 +120,10 @@ export function mount(root, ctx) {
   const watch = box && globalThis.ResizeObserver ? new ResizeObserver(resize) : null;
   watch?.observe(box);
   watch?.observe(lineEl.querySelector('.tg-foot'));
+  const watchMast = globalThis.ResizeObserver ? new ResizeObserver(() => drawMast()) : null;
+  watchMast?.observe(mast);
   phone.addEventListener?.('change', resize);
   resize();
 
-  return () => { ctx.player?.removeEventListener?.('station', onStation); dial.destroy(); line.destroy(); watch?.disconnect(); phone.removeEventListener?.('change', resize); cancelAnimationFrame(queued); };
+  return () => { ctx.player?.removeEventListener?.('station', onStation); dial.destroy(); line.destroy(); watch?.disconnect(); watchMast?.disconnect(); phone.removeEventListener?.('change', resize); cancelAnimationFrame(queued); };
 }

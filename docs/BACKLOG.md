@@ -28,6 +28,16 @@ Size: **S** = under an hour of work, **M** = a session, **L** = several sessions
 | U1 | **The Oracle account is on the Free Tier** (screenshots, 2026-11-13: plan type Free Tier, the trial's Universal Credits suspended since 5 Nov). Oracle can stop an Always Free server that looks idle for 7 days — CPU, network and memory all under 20 % — and the tower looks idle (0 listeners, 128 MB of 12 GB). Stopped is not deleted: it can be started again from the console. | Explained to him 2026-11-13; his worry: a budget alert does not stop spending | **needs Ortis**: go Pay As You Go or not. If yes, B1 first or right after |
 | U2 | **The same song twice across 05:00.** `scripts/repeats.mjs` on 2026-11-13, 14 days ahead: 13 tracks play in the last hours of a broadcast day and again in the first hour of the next, as close as 12 min (« zanzibar » 17/11 04:40 → 05:00, « Heavy Smoke » 21/11 04:52 → 05:13). Each day is dealt on its own (`buildDay`), and nothing looks at the day before. | Found, not fixed | **needs Ortis**: changing `buildDay` changes what plays from the moment the tower takes it (see the note under B2) |
 
+## New on 2026-12-06 — the Antenna as a radio set
+
+Ortis, 2026-12-06 (WORKLOG, DECISIONS; maquettes in `Radio Tower\Claude outputs\antenna-switch-2026-12-06\`).
+
+| # | What | State | Needs |
+|---|---|---|---|
+| R1 | **Radio's stream switch, more obviously a switch** (« it looks like the other stats … keep the minimal look ») — A3, a small tuning band with a peek | **Built 2026-12-06**, fired at his word (« u fire ») | His look on a phone |
+| R2 | **The Antenna revamped** (« pretty dull rn I need a whole revamp ») — B1's face plate and knob, three long keys, the line below, a tall thin mast column | **Built 2026-12-06**, fired at his word | His look; the boat panel is checked at 1440 only |
+| R3 | **The telegraph line, retro-futurist** — T3's slips with the STOPs in grey, T2's telex for joining | **Built 2026-12-06**, fired at his word | **needs Ortis**: VT323 for the telex (one font file, a download) — today IBM Plex Mono |
+
 ## New on 2026-12-04 — the Atlas by country
 
 Ortis, 2026-12-04 (WORKLOG, and `docs/plans/ATLAS-2026-12-04.md`, which has every step).

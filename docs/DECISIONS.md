@@ -4419,3 +4419,33 @@ name, and places.json would have to change with every hash.
 
 **Revisit if** the photos get hashed names (then the cache can be a year), or if cards grow wide enough on desktops
 that the large copy is wanted there too (`wantsBig` already decides that from the drawn width).
+
+## 2026-12-06 — The Antenna is a radio set; Radio's stream switch a tuning band; the line telegrams
+
+**Context.** Ortis: Radio's switch « looks like the other stats with which the users can't interact », and the Antenna
+« is pretty dull ». He picked among maquettes (`Radio Tower\Claude outputs\antenna-switch-2026-12-06\`): A3, B1 with B2's
+mast, the line of T3 with T2's joining.
+
+**Decision.**
+- Radio keeps `#rStream`, its buttons and the switch logic the tests pin; only its look and a peek change. The peek reads
+  the tower's `/api/channels`, which the page already fetched.
+- The Antenna's streams stay one `ChannelDial`, in a `receiver` mode beside the Booth's cards: the same `button[data-ch]`
+  keys, the same `aria-pressed`, the same ‹ › (`data-cycle`). The knob, the scale's stations and the mast's rings are
+  extra ways in that call the same `tune()` / `cycle()`; the keys stay the keyboard's way.
+- The mast is SVG drawn from data (`ui/mast.js`, pure), 160 wide and as tall as its column's shape, between 330 and
+  1000. The rings keep 92 units above the rod; the tower grows to 370 and then the sky grows instead.
+- Container queries on `.antenna` decide the layout, not media queries: the map's page is 856 wide, the boat's panel
+  about 700, a phone under 620. The telex goes to one column only under 760: under 900 it caught the map too, and the
+  window's zoom and the stacked telex chased each other down to 0.62.
+- Joining folds the receiver away (`.an-rx:has(.tg-joining)`), above 620 only: the telex is taller than the room under
+  the receiver, and a window drawn at 0.62 is unreadable. On a phone the page scrolls, and the mast column would be
+  left alone in its row.
+- A key shows its stream's count, not its length: three keys side by side have room for a name, a song and one figure;
+  the display shows the length for the stream you hear.
+- No new font: the telex is in IBM Plex Mono, already on the site. VT323 waits for his yes to the download.
+
+**Rejected.** A knob that replaces the keys (a keyboard and a screen reader need the buttons). A canvas mast (SVG gives
+each ring a hit area and a title for free). Hiding the receiver while joining on the phone too.
+
+**Revisit if** a fourth or fifth stream comes: three keys side by side are the limit at 856; with more, the keys go to
+two rows or the names shorten.

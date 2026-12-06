@@ -18,6 +18,7 @@
  */
 import { esc, fmt, fmtSpan, coverSvg, artistOf, blankCover } from '../ui/util.js';
 import { PHONE_MEDIA } from '../world/layout.js';
+import { LANE_ACCENTS, bandAt } from '../ui/channels.js';
 
 export const title = 'Radio';
 
@@ -167,24 +168,60 @@ export function mount(root, ctx) {
   // Up next, Just played and the guide for the next hours live on /ondes; the queue's editor in the Booth;
   // the streams, with what each is playing, in the Antenna. Here, with more than one, a switch of their names:
   // a stream still waiting for its music is shown, and cannot be chosen.
+  // Since 2026-12-06 (Ortis picked A3: « just making sure we can see it's something we can change, but keep the
+  // minimal look and the little space it takes ») the switch is a small tuning band: a ruler, the stations on it,
+  // a needle on yours that swings across when you change, and a peek of what the other stream is playing as the
+  // pointer or the focus reaches its name.
   let alive = true;
   let busy = false;
+  let list = [];
+  let at = null;
+  const band = $('rStream');
+  band.classList.add('band');
   const paintStream = async () => {
     if (typeof client.channels !== 'function') return;
     const { channels = [], current } = await client.channels();
     if (!alive) return;
-    const el = $('rStream');
+    list = channels;
     const on = client.channel ?? current;
-    el.hidden = channels.length < 2;
-    if (el.hidden) return;
-    el.innerHTML = channels.map((c) => `<button type="button" data-ch="${esc(c.slug)}" aria-pressed="${c.slug === on}"${c.empty ? ' aria-disabled="true"' : ''}
-      title="${esc(c.empty ? `${c.label}: no music yet` : c.blurb || c.label)}">${esc(c.label)}</button>`).join('');
+    band.hidden = channels.length < 2;
+    if (band.hidden) return;
+    const n = channels.length;
+    const i = channels.findIndex((c) => c.slug === on);
+    const from = at ?? i;
+    at = i;
+    band.style.setProperty('--lane', LANE_ACCENTS[Math.max(i, 0) % LANE_ACCENTS.length]);
+    band.style.setProperty('--at', String(bandAt(from, n)));
+    band.innerHTML = `<i class="band-ticks" aria-hidden="true"></i><i class="band-needle" aria-hidden="true"></i>${channels.map((c, k) => `<button type="button" data-ch="${esc(c.slug)}" aria-pressed="${c.slug === on}"${c.empty ? ' aria-disabled="true"' : ''}
+      style="--k:${LANE_ACCENTS[k % LANE_ACCENTS.length]};--x:${bandAt(k, n).toFixed(4)}" title="${esc(c.empty ? `${c.label}: no music yet` : c.blurb || c.label)}">${esc(c.label)}</button>`).join('')}<span class="band-peek" hidden></span>`;
+    if (from !== i) requestAnimationFrame(() => requestAnimationFrame(() => band.style.setProperty('--at', String(bandAt(i, n)))));
   };
-  $('rStream').addEventListener('click', async (e) => {
+  // The peek: the stream's name, whether you are on it, and what it is playing now (the tower's /api/channels).
+  const peek = (b) => {
+    const p = band.querySelector('.band-peek');
+    const k = list.findIndex((c) => c.slug === b?.dataset.ch);
+    const c = list[k];
+    if (!p || !c) return;
+    const here = b.getAttribute('aria-pressed') === 'true';
+    p.style.setProperty('--k', LANE_ACCENTS[k % LANE_ACCENTS.length]);
+    p.innerHTML = c.empty ? `<b>${esc(c.label)}</b> · no music yet`
+      : `<b>${esc(c.label)}</b> · ${here ? 'you are here' : 'press to switch'}<span class="band-np">${c.onAir ? esc(c.onAir.title) : '—'}</span>${c.onAir?.artist ? `<span class="band-by">${esc(c.onAir.artist)} · ${c.trackCount} tracks</span>` : ''}`;
+    p.style.left = `${Math.max(0, Math.min(b.offsetLeft, band.clientWidth - 40))}px`;
+    p.hidden = false;
+  };
+  const unpeek = () => { const p = band.querySelector('.band-peek'); if (p) p.hidden = true; };
+  band.addEventListener('mouseover', (e) => { const b = e.target.closest('button[data-ch]'); if (b) peek(b); });
+  band.addEventListener('focusin', (e) => { const b = e.target.closest('button[data-ch]'); if (b) peek(b); });
+  band.addEventListener('mouseleave', unpeek);
+  band.addEventListener('focusout', (e) => { if (!band.contains(e.relatedTarget)) unpeek(); });
+  band.addEventListener('click', async (e) => {
     const b = e.target.closest('button[data-ch]');
     if (!b || busy || b.getAttribute('aria-disabled') === 'true' || b.dataset.ch === client.channel) return;
     busy = true;
     try { await client.setChannel(b.dataset.ch); } finally { busy = false; paintStream(); }
+    // The card crackles once, like a set between stations.
+    const card = root.querySelector('.onair');
+    if (card) { card.classList.remove('r-static'); void card.offsetWidth; card.classList.add('r-static'); }
   });
   const offCh = client.on?.('channel', paintStream);
   paintStream();

@@ -954,18 +954,10 @@ h1.echo-name{font-size:clamp(64px,12.5cqw,140px)}
 .w-box .atlas .mapbox svg.world-map{max-height:max(240px,calc(var(--w-room,100vh) - 138px))}
 
 /* ------------------------------------------- the Antenna (2026-11-10) */
-/* The streams on the left, each a station on air; the telegraph line — the one chat room — beside them.
+/* The base of the line (ui/telegraph.js); the Antenna dresses it as a radio set further down (2026-12-06).
    The window scrolls (layout.js), and the line takes the height the window has left (--w-room, world.js). */
 .antenna-head{margin:2px 0 10px}
 .antenna-head h1{font-size:30px}
-.antenna{display:grid;grid-template-columns:minmax(210px,270px) minmax(0,1fr);gap:20px;align-items:start}
-.antenna-streams{min-width:0}
-.antenna-dial{margin:0}
-.antenna-dial .dial{flex-direction:column;overflow:visible;padding:2px}
-.antenna-dial .ch{width:auto;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 12px;align-items:baseline}
-.antenna-dial .ch-now{grid-column:1/-1;grid-row:2}
-.antenna-dial .ch-meta{grid-column:2;grid-row:1;white-space:nowrap}
-.antenna-dial .dial-hint{display:none}
 .ch.waiting{cursor:default;border-style:dashed;background:transparent}
 .ch.waiting .ch-name{color:var(--text-dim)}
 .ch.waiting .ch-meta{color:var(--warm,#f0b35a)}
@@ -1066,13 +1058,7 @@ h1.echo-name{font-size:clamp(64px,12.5cqw,140px)}
   .status-line{margin-top:10px}
   .booth-keys{display:none}
   .booth-lights #bBig{margin-left:0}
-  .antenna{grid-template-columns:1fr;gap:14px}
-  .antenna-dial .dial{flex-direction:row;overflow-x:auto;padding:2px 2px 10px}
-  .antenna-dial .ch{width:clamp(150px,44vw,206px)}
   .tg{padding:14px}
-  .antenna-dial .ch{grid-template-columns:1fr;padding:12px 14px}
-  .antenna-dial .ch-now,.antenna-dial .ch-meta{grid-column:auto;grid-row:auto}
-  .antenna-dial .dial-hint{display:inline}
   .tg-foot{min-height:0}
   .tg-log{height:max(150px,calc(var(--w-room,560px) - 344px))}
   .tg-sub{display:none}
@@ -1201,24 +1187,11 @@ h1.echo-name{font-size:clamp(64px,12.5cqw,140px)}
 /* MB-10: a cover drawn for a track that came without one. */
 .cover svg.blank{width:100%;height:100%;display:block}
 
-/* The lane select (MB-02): the Antenna's streams as a cast on a stage. Each lane is a card with its emblem and its
-   numbers; the one you hear is in full colour and wears its own accent, the others are tinted silhouettes until
-   pointed at. ▲ ▼ cycle among the lanes on air; the listeners stand in join slots underneath. */
-.antenna-dial{position:relative;padding:12px 12px 14px;background:radial-gradient(110% 70% at 50% -10%,rgba(90,174,191,.16),transparent 62%),linear-gradient(#0d1120,#0a0d18);border:1px solid var(--line)}
-.antenna-dial .dial-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+/* The lane select (MB-02, 2026-11-18): ▲ ▼ cycle among the lanes on air (the Booth's dial; the receiver's ‹ ›), and
+   the listeners stand in join slots (at the foot of the Antenna's mast since 2026-12-06). */
 .lane-cycle{margin-left:auto;display:flex;gap:4px}
 .lane-cycle button{width:32px;height:26px;border:1px solid var(--line);background:#11172a;color:var(--text);cursor:pointer;font-size:11px;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)}
 .lane-cycle button:hover,.lane-cycle button:focus-visible{background:var(--w-neon-a,#5aaebf);color:#0c0e18;outline:none}
-.antenna-dial .ch{grid-template-columns:44px minmax(0,1fr) auto;filter:saturate(.25) brightness(.86);background:linear-gradient(rgba(80,120,190,.16),rgba(80,120,190,.16)),#0e1322;
-  transition:filter .15s,transform .17s cubic-bezier(.2,1.4,.4,1)}
-.antenna-dial .ch-emblem{grid-column:1;grid-row:1/4;width:40px;height:40px;align-self:center}
-.antenna-dial .ch-emblem svg{display:block;width:100%;height:100%}
-.antenna-dial .ch-name{grid-column:2/4;grid-row:1}
-.antenna-dial .ch-now{grid-column:2/4;grid-row:2}
-.antenna-dial .ch-meta{grid-column:2/4;grid-row:3}
-.antenna-dial .ch:hover,.antenna-dial .ch:focus-visible{filter:saturate(.7) brightness(.95)}
-.antenna-dial .ch.on{filter:none;transform:scale(1.02) rotate(-.5deg);background:#121a2c;box-shadow:inset 0 0 0 2px var(--lane,#5aaebf),5px 5px 0 rgba(0,0,0,.4)}
-.antenna-dial .ch.on .ch-name{color:var(--lane,#5aaebf)}
 .lane-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .lane-slots .slot{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:4px 6px;border:1px dashed var(--line);background:none;color:var(--text-dim);
   font:600 10px/1.1 var(--w-ui,system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;text-align:center;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
@@ -1228,12 +1201,274 @@ h1.echo-name{font-size:clamp(64px,12.5cqw,140px)}
 .lane-slots .slot.lit svg{width:14px;height:17px;fill:#0c0e18}
 .lane-slots .slot.lit b{font-size:11px}
 .lane-slots .slot.lit i{position:absolute;right:8px;top:3px;font-style:normal;font-size:9px}
-@media (max-width:760px){
-  .antenna-dial .ch{grid-template-columns:40px minmax(0,1fr)}
-  .antenna-dial .ch-emblem{grid-row:1/4;width:34px;height:34px}
-  .antenna-dial .ch-name,.antenna-dial .ch-now,.antenna-dial .ch-meta{grid-column:2;grid-row:auto}
+/* ------------------------------------------- the Antenna as a radio set (2026-12-06) */
+/* Ortis picked B1 with B2's mast, then: « go back to how B1 looked, have the face plate, with the doorknob and
+   3 longer buttons below and telegraph line below that and a tall and thin space on the side of it all of the
+   antenna »; the line « joining design of T2 and in the line of T3 with the stops in grey ». The window is a
+   container: the map (1160 wide), the painted boat's panel (up to 880) and a phone each get their own layout. */
+.antenna{container:an/inline-size}
+.an-rx{display:grid;grid-template-columns:176px minmax(0,1fr);grid-template-areas:"mast streams" "mast line";gap:10px 16px;align-items:start}
+.antenna-streams{grid-area:streams;min-width:0}
+.antenna-line{grid-area:line;min-width:0}
+/* The mast: as tall as all the rest, never taller (its picture is laid in, not stacked). */
+.an-mast{grid-area:mast;align-self:stretch;position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  border:1px solid var(--w-edge,#2e3858);background:linear-gradient(#090d1c,#131a30 60%,#1c1732)}
+.an-mast-tag{position:absolute;left:10px;top:9px;z-index:1;font:400 10.5px/1 var(--w-mono,monospace);letter-spacing:.22em;text-transform:uppercase;color:var(--text-dim)}
+.an-mast-art{position:relative;flex:1;min-height:0}
+.an-mast-art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mast-hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.mast-arc{fill:none;stroke-width:3;stroke-linecap:round;opacity:.32;pointer-events:none;transition:opacity .3s,stroke-width .3s}
+.mast-wave{fill:none;stroke-width:3;opacity:0;pointer-events:none}
+.mast-em{opacity:.5;pointer-events:none;transition:opacity .3s}
+.mast-ring{cursor:pointer}
+.mast-ring:hover .mast-arc,.mast-ring:hover .mast-em{opacity:.8}
+.mast-ring.on .mast-arc{opacity:1;stroke-width:5}
+.mast-ring.on .mast-em{opacity:1}
+.mast-ring.on .mast-wave{transform-box:view-box;transform-origin:80px var(--cy,166px);animation:mast-wave 2.2s ease-out infinite}
+@keyframes mast-wave{0%{opacity:.9;transform:scale(.55)}100%{opacity:0;transform:scale(1.25)}}
+.mast-beacon{animation:rx-blink 1.4s infinite}
+@keyframes rx-blink{50%{opacity:.25}}
+.an-mast .lane-slots{flex:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0;padding:8px;background:rgba(8,10,20,.82);border-top:1px solid var(--w-edge,#2e3858)}
+.an-mast .lane-slots .slot{min-height:30px;padding:3px 4px;font-size:9px}
+
+/* The face plate: the display (the streams on one scale, the needle on yours, what it plays) and the knob. */
+.antenna-dial.rx{display:grid;gap:9px;margin:0}
+.rx-plate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px 14px 8px 8px;
+  background:linear-gradient(#1b2238,#121828);border:1px solid var(--w-edge,#2e3858);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.rx-disp{position:relative;overflow:hidden;min-width:0;padding:9px 16px 8px;background:radial-gradient(120% 160% at 50% 0,#0f2438,#05080f 72%);
+  border:1px solid #1f3a52;box-shadow:inset 0 0 34px rgba(90,174,191,.16),inset 0 1px 0 rgba(255,255,255,.08);color:#a8e6f0}
+.rx-disp::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+.rx-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rx-lcd{margin:0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-width:0}
+.rx-lcd b{font:700 23px/1 var(--w-ui,system-ui,sans-serif);letter-spacing:.16em;text-transform:uppercase;color:var(--lane);
+  text-shadow:0 0 12px color-mix(in srgb,var(--lane) 70%,transparent);transition:color .3s}
+.rx-lcd small{font:12.5px/1 var(--w-mono,monospace);color:#7fb7c4}
+.rx-air{display:inline-flex;align-items:center;gap:6px;font:11px/1 var(--w-mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:#7fb7c4}
+.rx-air i{width:7px;height:7px;border-radius:50%;background:var(--live,#ff4d4d);box-shadow:0 0 8px var(--live,#ff4d4d);animation:rx-blink 1.6s infinite}
+.rx-seek{margin-left:auto}
+.rx-seek button{border-color:#2b5470;background:#0a1626;color:#a8e6f0;font-size:13px;font-weight:700}
+.rx-scale{position:relative;height:39px;margin:4px 3% 1px}
+.rx-rule{position:absolute;left:0;right:0;top:4px;height:16px;
+  background:repeating-linear-gradient(90deg,rgba(168,230,240,.6) 0 1px,transparent 1px 50%) 0 0/20% 100%,repeating-linear-gradient(90deg,rgba(168,230,240,.35) 0 1px,transparent 1px 10px) 0 6px/100% 10px no-repeat}
+.rx-needle{position:absolute;top:-2px;left:calc(var(--at,.5) * 100%);width:3px;height:28px;transform:translateX(-1px);background:var(--lane);box-shadow:0 0 14px var(--lane);
+  transition:left .65s cubic-bezier(.3,1.3,.5,1),background .3s}
+.rx-st{position:absolute;bottom:0;left:var(--x);transform:translateX(-50%);border:0;background:none;cursor:pointer;padding:5px 6px;white-space:nowrap;
+  color:rgba(168,230,240,.55);font:700 12px/1 var(--w-ui,system-ui,sans-serif);letter-spacing:.16em;text-transform:uppercase}
+.rx-st:hover{color:#d8f6fa}
+.rx-st.on{color:var(--k);text-shadow:0 0 10px var(--k)}
+.rx-st:disabled{opacity:.4;cursor:default}
+.rx-marq{margin:0;font:14px/1.25 var(--w-mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:#bdf0f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 0 8px rgba(168,230,240,.5)}
+.rx-static .rx-lcd,.rx-static .rx-marq,.rx-static .rx-needle{animation:rx-flick .4s steps(4)}
+@keyframes rx-flick{0%{opacity:.15}40%{opacity:1}60%{opacity:.35}100%{opacity:1}}
+.rx-knob{width:100px;height:100px;border:0;padding:0;border-radius:50%;background:none;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.rx-knob:active{cursor:grabbing}
+.rx-knob:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
+.rx-knob svg{display:block;width:100%;height:100%;overflow:visible}
+.rx-rot{transform-box:view-box;transform-origin:60px 60px;transform:rotate(var(--a,0deg));transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.rx-turning .rx-rot{transition:none}
+.rx-ptr{stroke:var(--lane);transition:stroke .3s}
+
+/* The three long preset keys: one per stream, side by side; the one you hear is pressed in, its light on. */
+.antenna .rx-keys{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;overflow:visible;padding:0 0 3px;scroll-snap-type:none}
+.antenna .rx-keys .ch{position:relative;width:auto;display:grid;grid-template-columns:6px 30px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;
+  align-items:center;padding:7px 12px 8px 10px;text-align:left;color:var(--text);border:1px solid #36425f;border-radius:0;
+  background:linear-gradient(#2a3350,#1c2338);box-shadow:0 3px 0 #080b16,inset 0 1px 0 rgba(255,255,255,.1);transition:transform .08s,box-shadow .08s,border-color .15s}
+.antenna .rx-keys .ch::before{content:"";grid-column:1;grid-row:1/3;align-self:stretch;min-height:32px;background:#252b3c;box-shadow:inset 0 0 3px #000}
+.antenna .rx-keys .ch-emblem{grid-column:2;grid-row:1/3;width:30px;height:30px}
+.antenna .rx-keys .ch-emblem svg{display:block;width:100%;height:100%}
+.antenna .rx-keys .ch-name{grid-column:3/5;grid-row:1;font:700 13px/1.15 var(--w-ui,system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase}
+.antenna .rx-keys .ch-now{grid-column:3;grid-row:2;min-width:0;font-size:12px;line-height:1.3}
+.antenna .rx-keys .ch-meta{grid-column:4;grid-row:2;text-align:right;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.antenna .rx-keys .ch .dot{display:none}
+/* A key keeps the count; how long the stream runs is on the display, for the one you hear. */
+.antenna .rx-keys .ch-span{display:none}
+.antenna .rx-keys .ch:hover{border-color:var(--lane)}
+.antenna .rx-keys .ch.on{transform:translateY(2px);border-color:var(--lane);background:linear-gradient(#262f4b,#1a2135);box-shadow:0 1px 0 #080b16,inset 0 1px 0 rgba(255,255,255,.05)}
+.antenna .rx-keys .ch.on::before{background:var(--lane);box-shadow:0 0 10px var(--lane)}
+.antenna .rx-keys .ch.on .ch-name{color:var(--lane)}
+.antenna .rx-keys .ch.on .ch-now{color:var(--text)}
+.antenna .rx-keys .ch.waiting{border-style:dashed;background:transparent;box-shadow:none}
+
+/* The line, as telegrams: a desk with a pneumatic tube, nixie tubes counting today's telegrams, and each message a
+   slip — its sender a stamp, their name in Morse, the words on pasted strips that end STOP, in grey. */
+.antenna .tg{position:relative;padding:9px 14px 10px;border:1px solid var(--w-edge,#2e3858);border-radius:0;background:linear-gradient(#1a2139,#10162a);
+  box-shadow:inset 0 0 0 3px rgba(196,161,96,.35)}
+.antenna .tg-head{position:relative;align-items:center;gap:10px;min-height:30px;margin:0 2px 8px;padding-right:76px}
+.antenna .tg-head h2{font:700 12.5px/1 var(--w-ui,system-ui,sans-serif);letter-spacing:.2em;text-transform:uppercase;color:var(--w-neon-c,#c4a160)}
+.tg-nix{display:flex;gap:3px}
+.tg-nix i{display:grid;place-items:center;width:20px;height:29px;border:1px solid #4a3a2c;border-radius:10px 10px 4px 4px;font:400 19px/1 var(--w-mono,monospace);font-style:normal;color:#ff8a3d;
+  text-shadow:0 0 6px #ff6a1a,0 0 14px rgba(255,106,26,.6);background:radial-gradient(80% 60% at 50% 40%,rgba(255,138,61,.16),transparent),linear-gradient(90deg,rgba(255,255,255,.08),transparent 40%),#120c0a}
+.tg-today{font:11px/1 var(--w-mono,monospace);letter-spacing:.08em;color:var(--text-faint)}
+.tg-tube{position:absolute;right:20px;top:-12px;width:40px;height:42px;border-radius:0 0 10px 10px;background:linear-gradient(90deg,#4b5468,#c9d0dc 35%,#7f889c 60%,#3a4152);
+  box-shadow:0 6px 0 -2px #c4a160,0 7px 0 0 #6d5a33}
+.tg-tube::after{content:"";position:absolute;left:8px;right:8px;bottom:6px;height:9px;border-radius:50%;background:#05070d}
+.antenna .tg-log{gap:0;padding:6px 8px 14px 4px;border:0;background:rgba(5,7,13,.35);box-shadow:inset 0 6px 12px rgba(0,0,0,.35)}
+.antenna .tg-msg{position:relative;width:94%;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px;margin:0 0 -3px;padding:31px 14px 12px;color:#231d15;
+  background:radial-gradient(120% 80% at 0 0,rgba(255,255,255,.35),transparent 60%),#efe5c6;box-shadow:0 2px 0 rgba(0,0,0,.25),0 10px 16px rgba(0,0,0,.35);transform:rotate(-.5deg)}
+.antenna .tg-msg:nth-child(even){margin-left:5%;transform:rotate(.5deg)}
+.antenna .tg-msg::before{content:"Radio Tower Telegraph";position:absolute;left:14px;right:14px;top:9px;padding-bottom:4px;border-bottom:1px solid rgba(163,22,31,.45);
+  font:700 10.5px/1 "Old Standard TT",Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:#a3161f}
+.antenna .tg-msg::after{content:"Nº " attr(data-id);position:absolute;right:14px;top:9px;font:11px/1 var(--w-mono,monospace);color:#a3161f}
+.antenna .tg-msg .tg-face{grid-row:1/3;width:34px;height:34px;padding:3px;border-radius:0;background:#fff;object-fit:contain;
+  -webkit-mask:radial-gradient(circle,#000 1.3px,transparent 1.6px) -2.5px -2.5px/5px 5px,linear-gradient(#000,#000) 3px 3px/28px 28px no-repeat;
+  mask:radial-gradient(circle,#000 1.3px,transparent 1.6px) -2.5px -2.5px/5px 5px,linear-gradient(#000,#000) 3px 3px/28px 28px no-repeat}
+.antenna .tg-msg .tg-letter{border:0;color:#231d15;background:#fbf9f2}
+.antenna .tg-body{min-width:0}
+.antenna .tg-top{gap:3px 8px;margin-bottom:4px}
+.antenna .tg-top::before{content:"From";font:700 9.5px/1 "Old Standard TT",Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:#a3161f}
+.antenna .tg-name{font:700 13px/1.2 var(--w-ui,system-ui,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#231d15}
+.antenna .tg-host .tg-name{color:#0f6b4b}
+.tg-morse{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:11px/1 var(--w-mono,monospace);letter-spacing:.04em;color:#6d5f4c}
+.antenna .tg-meta{color:#6d5f4c}
+.antenna .tg-badge{position:absolute;right:16px;top:24px;padding:6px 7px;border:2px solid #0f7a55;border-radius:50%;background:none;color:#0f7a55;
+  font:700 9.5px/1 var(--w-ui,system-ui,sans-serif);letter-spacing:.14em;transform:rotate(-14deg);opacity:.85}
+.antenna .tg-text{display:inline;margin:0;padding:2px 7px;color:#231d15;background:#fbf9f2;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  box-shadow:0 1px 1px rgba(0,0,0,.18);font:13.5px/2.05 var(--w-mono,monospace);letter-spacing:.03em;text-transform:uppercase}
+.antenna .tg-text::after{content:" STOP";color:#707070}
+.antenna .tg-x{color:#6d5f4c}
+.antenna .tg-x:hover,.antenna .tg-x:focus-visible{color:#a3161f;background:rgba(163,22,31,.1)}
+.antenna .tg-empty{margin:18px auto;padding:16px 18px;max-width:40ch;color:#4a3f30;background:#efe5c6;font:13px/1.5 var(--w-mono,monospace);transform:rotate(-.6deg);
+  box-shadow:0 8px 14px rgba(0,0,0,.35)}
+.antenna .tg-new{animation:tg-drop .5s cubic-bezier(.3,1.25,.5,1)}
+@keyframes tg-drop{from{translate:24px -60px;rotate:6deg;opacity:0}}
+.antenna .tg-foot{min-height:0;margin-top:8px}
+/* Saying something: a telegram form, and a brass Morse key to send it (still the button that says Send). */
+.antenna .tg-say{position:relative;grid-template-columns:34px minmax(0,1fr) 112px;gap:10px;padding:22px 0 8px 12px}
+.antenna .tg-say::before{content:"Telegram · to the line";position:absolute;left:0;top:0;bottom:0;right:124px;padding:7px 12px 0;background:#efe5c6;
+  box-shadow:0 6px 12px rgba(0,0,0,.3);font:700 10px/1 "Old Standard TT",Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:#a3161f}
+.antenna .tg-say>*{position:relative}
+.antenna .tg-say input{margin-right:12px;padding:6px 2px;border:0;border-bottom:1px dotted #6d5f4c;border-radius:0;background:transparent;color:#231d15;
+  font:15px var(--w-mono,monospace);text-transform:uppercase}
+.antenna .tg-say input::placeholder{color:#8a7b62}
+.antenna .tg-say input:focus-visible{outline:2px solid #a3161f;outline-offset:2px}
+.antenna .tg-me{width:34px;height:34px;padding:3px;border-radius:0;background:#fff}
+.antenna .tg-key{display:flex;align-items:flex-end;justify-content:center;width:112px;height:56px;min-height:0;padding:0 0 8px;border:0;border-radius:0;box-shadow:none;cursor:pointer;
+  color:#2a1d0a;font:700 9.5px/1 var(--w-ui,system-ui,sans-serif);letter-spacing:.22em;text-transform:uppercase;transition:transform .08s;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 58'%3E%3Crect x='4' y='40' width='104' height='14' rx='3' fill='%238b6d36'/%3E%3Crect x='4' y='38' width='104' height='12' rx='3' fill='%23c4a160'/%3E%3Crect x='10' y='40' width='92' height='2' fill='%23e6cf98' opacity='.7'/%3E%3Ccircle cx='30' cy='36' r='6' fill='%236d5a33'/%3E%3Crect x='24' y='31' width='68' height='7' rx='3' fill='%232a2620'/%3E%3Crect x='24' y='31' width='68' height='2' rx='1' fill='%236b6255'/%3E%3Cellipse cx='88' cy='26' rx='14' ry='7' fill='%23151310'/%3E%3Cellipse cx='88' cy='23' rx='13' ry='5' fill='%232e2a24'/%3E%3Ccircle cx='98' cy='45' r='2.5' fill='%236d5a33'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.antenna .tg-key:hover{filter:brightness(1.08)}
+.antenna .tg-key:active{transform:translateY(2px)}
+.antenna .tg-key:focus-visible{outline:2px solid var(--w-neon-c,#c4a160);outline-offset:2px}
+/* Joining: the orange key, then an amber telex screen in a cream housing. */
+.antenna .tg-join{min-height:38px;padding:0 20px;border:0;border-radius:6px;background:linear-gradient(#f39a4c,#d9661c);box-shadow:0 4px 0 #8a3f0e,inset 0 1px 0 rgba(255,255,255,.4);
+  color:#2a1405;font:700 12.5px/1 var(--w-ui,system-ui,sans-serif);letter-spacing:.18em;text-transform:uppercase}
+.antenna .tg-join:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3f0e}
+.antenna .tg-joinform{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 12px 12px;border-radius:20px;color:#2b2620;background:linear-gradient(#e4ddcc,#c6bda9);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -5px 0 rgba(0,0,0,.18),0 12px 26px rgba(0,0,0,.5)}
+.tg-plate{display:flex;align-items:center;gap:12px;margin:0 6px}
+.tg-plate b{font:700 12.5px/1 var(--w-ui,system-ui,sans-serif);letter-spacing:.26em;text-transform:uppercase}
+.tg-stripes{width:70px;height:11px;background:linear-gradient(#e8792b 0 33%,#f2a541 33% 66%,#8a4b1c 66%)}
+.tg-carrier{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:700 10px/1 var(--w-ui,system-ui,sans-serif);letter-spacing:.18em;text-transform:uppercase}
+.tg-carrier::before{content:"";width:9px;height:9px;border-radius:50%;background:#3ad16f;box-shadow:0 0 8px #3ad16f,inset 0 -2px 2px rgba(0,0,0,.3)}
+.tg-screen{position:relative;display:grid;grid-template-columns:minmax(180px,230px) minmax(0,1fr);gap:12px 22px;align-items:start;margin:8px;padding:12px 18px;overflow:hidden;
+  border-radius:26px/18px;color:#ffb000;background:radial-gradient(ellipse at 50% 45%,#2b1903,#120a01 70%,#050300);box-shadow:0 0 0 8px #26221c,0 0 0 10px #4a4438,inset 0 0 50px rgba(0,0,0,.9);
+  font:15px/1.35 var(--w-mono,monospace);text-transform:uppercase;text-shadow:0 0 5px rgba(255,176,0,.75),0 0 14px rgba(255,120,0,.3)}
+.tg-screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),radial-gradient(70% 50% at 28% 18%,rgba(255,240,210,.08),transparent 60%)}
+.tg-status{grid-column:1/-1;margin:0;padding:2px 8px;color:#1a0f00;background:#ffb000;text-shadow:none;font:700 13px/1.35 var(--w-mono,monospace);letter-spacing:.06em}
+.tg-status::before{content:">> "}
+.antenna .tg-jwho>label:first-child{color:#ffb000;font:13px/1.3 var(--w-mono,monospace)}
+.antenna .tg-joinform input[type=text]{padding:4px 0;border:0;border-bottom:2px dashed rgba(255,176,0,.5);border-radius:0;color:#ffb000;background:transparent;caret-color:#ffb000;
+  font:18px/1.2 var(--w-mono,monospace);text-transform:uppercase;text-shadow:inherit}
+.antenna .tg-joinform input[type=text]::placeholder{color:rgba(255,176,0,.45)}
+.antenna .tg-joinform input[type=text]:focus-visible{outline:2px solid #ffb000;outline-offset:3px}
+.antenna .tg-keep{color:#ffb000;font:13px/1.3 var(--w-mono,monospace)}
+.antenna .tg-keep input{accent-color:#ffb000}
+.antenna .tg-joinform .hint{grid-column:1;grid-row:3;color:#d99a1c;font:12px/1.45 var(--w-mono,monospace);text-transform:none;text-shadow:none}
+.antenna .tg-screen .cast-legend,.antenna .tg-screen .cast-name,.antenna .tg-screen .cast-arrow{color:#ffb000}
+.antenna .tg-screen .cast-line{color:#d99a1c}
+.antenna .tg-screen .cast-stage{border-color:rgba(255,176,0,.45);background:linear-gradient(180deg,#2a1a04 0,#1a1003 62%,#0e0901 62%)}
+.antenna .tg-screen .cast-side{opacity:.55;filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-12deg) brightness(.9)}
+.antenna .tg-screen .cast-thumb{background:#1a1003}
+.antenna .tg-screen .cast-thumb[aria-pressed=true]{border-color:#ffb000}
+.antenna .tg-screen .btn{border-color:rgba(255,176,0,.6);color:#ffb000;background:transparent;text-shadow:inherit}
+.tg-jkeys{display:flex;justify-content:flex-end;gap:10px;margin:0 6px}
+/* The character picker on the screen: the stage, with its name and the dress-up key beside it, the strip under. */
+.antenna .tg-screen .cast{grid-column:2;grid-row:2/4;grid-template-columns:minmax(0,300px) minmax(120px,1fr);gap:6px 14px;align-items:center;justify-items:stretch}
+.antenna .tg-screen .cast-legend{grid-column:1/-1}
+.antenna .tg-screen .cast-stage{grid-column:1;grid-row:2/4}
+.antenna .tg-screen .cast-name{grid-column:2;grid-row:2;align-self:end;min-height:0;text-align:left}
+.antenna .tg-screen .cast-ctl{grid-column:2;grid-row:3;align-self:start;justify-content:flex-start}
+.antenna .tg-screen .cast-strip{grid-column:1/-1}
+/* Joining folds the receiver away: the telex takes the desk until you join or cancel (it would not fit under it). */
+@container an (min-width:621px){
+  .an-rx:has(.tg-joining){grid-template-areas:"mast line"}
+  .an-rx:has(.tg-joining) .antenna-streams{display:none}
 }
-@media (prefers-reduced-motion:reduce){.antenna-dial .ch{transition:none}}
+.antenna .tg-jkeys .btn{min-height:34px;padding:0 14px;border:0;border-radius:5px;color:#2b2620;background:linear-gradient(#f2ede1,#cfc7b5);box-shadow:0 3px 0 #8f8674;
+  font:700 11.5px/1 var(--w-ui,system-ui,sans-serif);letter-spacing:.14em;text-transform:uppercase}
+.antenna .tg-jkeys .btn.primary{min-height:36px;padding:0 22px;color:#2a1405;background:linear-gradient(#f39a4c,#d9661c);box-shadow:0 4px 0 #8a3f0e,inset 0 1px 0 rgba(255,255,255,.4);letter-spacing:.2em}
+.antenna .tg-jkeys .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f8674}
+
+/* The painted boat's panel (up to 880 px): a narrower mast and knob. */
+@container an (max-width:900px){
+  .an-rx{grid-template-columns:132px minmax(0,1fr);gap:12px 14px}
+  .rx-knob{width:96px;height:96px}
+  .rx-lcd b{font-size:22px}
+}
+/* Narrower than the map's window (its page is 856 wide): the telex screen in one column. */
+@container an (max-width:760px){
+  .tg-screen{grid-template-columns:minmax(0,1fr)}
+  .antenna .tg-screen .cast,.antenna .tg-joinform .hint{grid-column:auto;grid-row:auto}
+}
+/* A phone: the mast beside the face plate and the keys, the line under them across the whole width. */
+@container an (max-width:620px){
+  .an-rx{grid-template-columns:76px minmax(0,1fr);grid-template-areas:"mast streams" "line line";gap:12px 10px}
+  .an-mast-tag{left:6px;letter-spacing:.12em}
+  .an-mast .lane-slots{grid-template-columns:1fr;gap:4px;padding:5px}
+  .an-mast .lane-slots .slot{min-height:26px;font-size:8.5px;letter-spacing:.02em}
+  .rx-plate{grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;padding:8px}
+  .rx-disp{width:100%;padding:10px 12px 8px}
+  .rx-lcd b{font-size:18px}
+  .rx-lcd small{font-size:11px}
+  .rx-air{display:none}
+  .rx-scale{height:42px;margin-inline:0}
+  .rx-st{padding:4px 2px;font-size:10px;letter-spacing:.06em}
+  .rx-marq{font-size:12px}
+  .rx-knob{width:72px;height:72px}
+  .antenna .rx-keys{grid-auto-flow:row}
+  .antenna .rx-keys .ch{padding:7px 10px 8px 8px}
+  .antenna .tg-head{padding-right:60px}
+  .antenna .tg-head h2{letter-spacing:.12em}
+  .tg-nix i{width:18px;height:28px;font-size:18px}
+  .antenna .tg-msg{width:97%;padding:28px 10px 10px}
+  .antenna .tg-msg:nth-child(even){margin-left:3%}
+  .antenna .tg-msg::before{right:64px;font-size:9px;letter-spacing:.1em}
+  .antenna .tg-say{grid-template-columns:30px minmax(0,1fr) 84px;padding-left:10px}
+  .antenna .tg-say::before{right:94px}
+  .antenna .tg-key{width:84px;height:44px;padding-bottom:6px}
+  .tg-screen{padding:14px 14px 12px;margin:6px}
+  .antenna .tg-screen .cast{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .antenna .tg-screen .cast-stage,.antenna .tg-screen .cast-name,.antenna .tg-screen .cast-ctl{grid-column:auto;grid-row:auto;align-self:auto}
+  .antenna .tg-screen .cast-name{text-align:center}
+  .antenna .tg-screen .cast-ctl{justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .rx-needle,.rx-rot,.antenna .rx-keys .ch{transition:none}
+  .mast-ring.on .mast-wave,.rx-static .rx-lcd,.rx-static .rx-marq,.rx-static .rx-needle,.antenna .tg-new,.mast-beacon,.rx-air i{animation:none}
+}
+
+/* Radio's stream switch as a small tuning band (2026-12-06, Ortis picked A3): a ruler with the stations on it and a
+   needle on yours, a peek at what another stream plays. Still the .seg element the page always had, worn otherwise. */
+.seg.band{position:relative;display:inline-block;width:252px;height:32px;padding:0;border:1px solid #39435f;border-radius:3px;clip-path:none;overflow:visible;
+  background:linear-gradient(#0f1424,#0a0d18);vertical-align:middle}
+.band-ticks{position:absolute;left:8px;right:8px;bottom:3px;height:6px;background:repeating-linear-gradient(90deg,rgba(143,153,175,.45) 0 1px,transparent 1px 6px)}
+.band-needle{position:absolute;bottom:1px;left:calc(8px + var(--at,.5) * (100% - 16px));width:2px;height:8px;transform:translateX(-1px);background:var(--lane);box-shadow:0 0 8px var(--lane);
+  transition:left .55s cubic-bezier(.3,1.35,.5,1),background .3s}
+.band-needle::before{content:"";position:absolute;left:-3px;top:-4px;border:4px solid transparent;border-top-color:var(--lane);border-bottom:0}
+.seg.band button{position:absolute;top:2px;left:calc(8px + var(--x,.5) * (100% - 16px));transform:translateX(-50%);padding:2px 4px;border-bottom:1px dotted rgba(143,153,175,.55);clip-path:none;animation:none;background:none;color:var(--text-dim);
+  font:700 10.5px/1 var(--w-ui,var(--font));letter-spacing:.12em}
+.seg.band button[aria-pressed="true"],.seg.band button:nth-child(even)[aria-pressed="true"]{clip-path:none;animation:none;background:none;color:var(--k);border-bottom-color:transparent;
+  text-shadow:0 0 10px color-mix(in srgb,var(--k) 70%,transparent)}
+.seg.band button:hover,.seg.band button:focus-visible{color:var(--k);border-bottom-color:var(--k)}
+.seg.band button:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+.band-peek{position:absolute;z-index:5;top:36px;width:max-content;max-width:280px;padding:8px 11px;border:1px solid var(--k,#5aaebf);background:#0a0d18;
+  box-shadow:4px 4px 0 rgba(0,0,0,.45);font:12px/1.35 var(--w-ui,var(--font));letter-spacing:.02em;color:var(--text);text-transform:none;white-space:normal}
+.band-peek b{color:var(--k,#5aaebf)}
+.band-np{display:block;margin-top:2px}
+.band-by{display:block;margin-top:2px;font:11px/1.3 var(--w-mono,monospace);color:var(--text-dim)}
+.onair.r-static{animation:rx-flick .4s steps(4)}
+@media (max-width:420px){.seg.band{width:236px}}
+@media (prefers-reduced-motion:reduce){.band-needle{transition:none}.onair.r-static{animation:none}}
 
 /* MB-04 on the paper: the lead story's crawl under the masthead. */
 .echo-crawl{display:flex;overflow:hidden;white-space:nowrap;margin:4px 0 12px;padding:5px 0;border-block:1px solid currentColor;font:italic 13px/1.2 "Old Standard TT",Georgia,serif;opacity:.8;
