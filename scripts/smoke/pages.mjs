@@ -788,11 +788,20 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
     // Aim where the sleeve is now, and again if the pointer missed it (GitHub, 2026-12-06: card 0, lift 0 — the pointer
     // never reached it; the page had moved between the measure and the move). What is asked of the hover is unchanged.
     let aims = 0;
+    let missed = null;
     for (; aims < 3; aims++) {
       const b0 = await s.boundingBox();
-      await a.mouse.move(b0.x + 14, b0.y + b0.height * 0.6);
+      const x = b0.x + 14, y = b0.y + b0.height * 0.6;
+      await a.mouse.move(x, y);
       await a.waitForTimeout(80);
       if (await s.evaluate((el) => el.matches(':hover'))) break;
+      // What stood under the pointer instead: said in the check's detail, the one place GitHub shows without admin rights.
+      missed = await a.evaluate(([x, y]) => {
+        const say = (e) => (e ? `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${typeof e.className === 'string' && e.className ? `.${e.className.trim().split(/\s+/).slice(0, 3).join('.')}` : ''}` : 'nothing');
+        const e = document.elementFromPoint(x, y);
+        return { at: [Math.round(x), Math.round(y)], vp: [innerWidth, innerHeight], under: [e, e?.parentElement, e?.parentElement?.parentElement].map(say).join(' < '),
+          dialog: say(document.querySelector('dialog[open]')) };
+      }, [x, y]);
       await a.mouse.move(2, 2);
       await a.waitForTimeout(250);
     }
@@ -805,7 +814,7 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
       return { drawer: Boolean(document.querySelector('.room .crate-drawer .category .crate-row')), overlap: r1 ? r1.left < r0.right - 20 : 'one record', card: +getComputedStyle((s1 || s0).querySelector('.s-cap')).opacity };
     }, at);
     await a.mouse.move(2, 2);
-    return { ...seen, lift: Math.round(y0 - y1), aims: aims + 1 };
+    return { ...seen, lift: Math.round(y0 - y1), aims: aims + 1, ...(aims >= 3 ? { missed } : {}) };
   })();
   check('…in a drawer of folders, standing overlapped like records in a rack; the one under the pointer is picked up, its card shown',
     Boolean(rack) && rack.drawer && rack.overlap !== false && rack.lift >= 12 && rack.card > 0.9, JSON.stringify(rack));
