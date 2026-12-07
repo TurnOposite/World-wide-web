@@ -440,6 +440,41 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
       cassette.tried && cassette.open > 0.9 && cassette.inView >= 3 && cassette.held === cassette.spot?.i && cassette.card === `Cassette ${cassette.spot.i + 1} of ${await pp.evaluate(() => fetch('data/playlists.json').then((r) => r.json()).then((d) => d.playlists.length))}` && Boolean(cassette.title),
       JSON.stringify(cassette));
   } else console.log('SKIP  a cassette out of the drawer: no WebGL here, so no painting to click in');
+  // Walking (walk.js, Ortis 2026-12-07: « move away from [the stops] with WASD »): W at a stop loads the 3D boat over
+  // the painting and walks you forward; the things are there to point at; Esc settles you back onto the nearest stop
+  // and its painting. Real keys, as a listener presses them. (Headless Chrome draws few frames a second and walk.js caps
+  // each frame's step, so a second and a half of S is a third of a metre or more here, two on a laptop.)
+  let walked = { tried: false };
+  if (paint2.by === 'painting') {
+    await pp.keyboard.press('Escape'); // the cassette goes back
+    await pp.waitForFunction(() => window.radioTower.world.held == null, null, { timeout: 5000 }).catch(() => {});
+    await pp.evaluate(() => document.querySelector('.b2-close')?.click());
+    await pp.waitForFunction(() => window.radioTower.world.mode === 'stop' && !window.radioTower.world.moving, null, { timeout: 10000 }).catch(() => {});
+    const from = await pp.evaluate(() => window.radioTower.world.stop);
+    const before = await pp.evaluate(() => ({ mode: window.radioTower.world.mode, held: window.radioTower.world.held, moving: window.radioTower.world.moving,
+      card: !document.querySelector('.b2-card')?.hidden, panel: !document.querySelector('.b2-panel')?.hidden, focus: document.activeElement?.className || document.activeElement?.tagName,
+      dialog: Boolean(document.querySelector('dialog[open]')) }));
+    await pp.mouse.move(640, 300);
+    // S, back toward the cabin: from the deck there is a desk in front and two metres of deck behind
+    await pp.keyboard.down('KeyS');
+    await pp.waitForFunction(() => window.radioTower.world.walk?.active, null, { timeout: 45000 }).catch(() => {});
+    await pp.waitForTimeout(1500);
+    await pp.keyboard.up('KeyS');
+    await pp.waitForTimeout(600);
+    walked = { tried: true, from, before, ...(await pp.evaluate((s) => {
+      const w = window.radioTower.world, k = w.walk || {}, st = { deck: [-0.45, -2.9], door: [0, -0.25], study: [0.35, 4.05], helm: [0, 6.6] }[s] || [0, 0];
+      const c = document.querySelector('.b2-walk');
+      return { mode: w.mode, active: k.active, moved: k.position ? +Math.hypot(k.position[0] - st[0], k.position[2] - st[1]).toFixed(2) : 0, draws: k.draws, things: k.things?.length || 0,
+        floors: k.floors, solids: k.solids, shown: Boolean(c) && !c.hidden && getComputedStyle(c).opacity === '1', err: w.lastError };
+    }, from)) };
+    await pp.keyboard.press('Escape');
+    await pp.waitForFunction(() => window.radioTower.world.mode === 'stop' && document.querySelector('.b2-walk')?.hidden, null, { timeout: 10000 }).catch(() => {});
+    walked.back = await pp.evaluate(() => ({ mode: window.radioTower.world.mode, stop: window.radioTower.world.stop, hidden: document.querySelector('.b2-walk')?.hidden ?? null, err: window.radioTower.world.lastError }));
+    check('…and S at a stop walks: the 3D boat over the painting, the things in it, you away from its spot; Esc settles you onto the nearest stop and its painting',
+      walked.active && walked.mode === 'walk' && walked.moved > 0.3 && walked.shown && walked.things >= 14 && walked.floors > 0 && walked.draws > 0 && walked.draws < 400 && !walked.err
+      && walked.back.mode === 'stop' && ['deck', 'door', 'study', 'helm'].includes(walked.back.stop) && walked.back.hidden === true && !walked.back.err,
+      JSON.stringify(walked));
+  } else console.log('SKIP  walking the boat: no WebGL here');
   await pp.click('.b2-brand', { timeout: 15000 }).catch(() => {});
   await pp.waitForFunction(() => !window.radioTower.world?.version && getComputedStyle(document.querySelector('.w-root')).display !== 'none' && document.querySelector('.w-root .w-box .page'), null, { timeout: 30000 }).catch(() => {});
   const paint3 = await pp.evaluate(() => ({ same: window.__samePage, audio: window.__audioEl === document.getElementById('audio'), search: location.search, path: location.pathname,

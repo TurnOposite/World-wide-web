@@ -28,6 +28,7 @@ import {
 } from './world.js';
 import { quadMatrix, skyAt, skyMinutes, leverIndex } from '../boat/scene.js';
 import { onDial } from '../ui/channels.js';
+import { WALK_KEYS, nearestStop } from './walk.js';
 import * as paint from './paint.js';
 
 const D2R = Math.PI / 180;
@@ -311,6 +312,7 @@ export function mountBoat2({ router, player = null }) {
       <div class="b2-stops" role="group" aria-label="Places on the boat"></div>
       <div class="b2-things" role="group" aria-label="Things here"></div>
     </nav>
+    <p class="b2-walkhint" aria-hidden="true"><span class="b2-wh-stop"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span><span class="b2-wh-walk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · drag to look · stand still at a place, or <kbd>Esc</kbd></span></p>
     <p class="b2-say" aria-live="polite"></p>`;
   document.getElementById('minibar').before(root);
   const $ = (s) => root.querySelector(s);
@@ -996,6 +998,7 @@ export function mountBoat2({ router, player = null }) {
     afterArrive();
   }
   async function goOutside() {
+    if (mode === 'walk') exitWalk(nearestStop(STOPS, walk.position).id, walk.view);
     if (walking) await walking;
     closePanel(); putBack();
     await flatTex(look).p;
@@ -1233,6 +1236,7 @@ export function mountBoat2({ router, player = null }) {
   }
   async function goToThing(id, { panel: wantPanel = true } = {}) {
     const t = thing(id), seq = ++goSeq;
+    if (mode === 'walk') exitWalk(t.stop, viewOf(t.stop));
     currentId = id;
     if (openId && openId !== id) closePanel();
     putBack();
@@ -1310,10 +1314,60 @@ export function mountBoat2({ router, player = null }) {
   }
 
   async function goStop(s) {
+    if (mode === 'walk') exitWalk(s === 'lake' ? nearestStop(STOPS, walk.position).id : s, s === 'lake' ? walk.view : viewOf(s));
     if (s === 'lake') { goOutside(); return; }
     ++goSeq;
     closePanel(); putBack();
     await walkTo(s, viewOf(s));
+  }
+
+  /* ===================================================================================== walking (walk.js) */
+  // W A S D at a stop: the painting gives way to the 3D boat, drawn in the look's style, and you walk (Ortis,
+  // 2026-12-07). Standing still near a stop's spot settles back onto it, and its painting returns. Loaded at the first
+  // step only: three.js and the model are not fetched by anyone who never walks.
+  let walk = null, walkLoad = null, walkStarting = false;
+  async function startWalk(code) {
+    if (mode !== 'stop' || B || walking || walkStarting || !gl) return;
+    walkStarting = true;
+    // the key that started it counts as held only if it still is once the walk has loaded (its keyup may come first)
+    let stillDown = true;
+    const up = (e) => { if (e.code === code) stillDown = false; };
+    addEventListener('keyup', up);
+    closePanel(); putBack(); setHover(null); showTip(null);
+    root.classList.add('b2-walk-loading');
+    sayIt('Stepping off…');
+    try {
+      walk ||= await (walkLoad ||= import('./walk.js').then((m) => m.createWalk({
+        root, stops: STOPS,
+        host: () => ({ look, bass: clamp(bass + flash, 0, 1.5), dark: sky.dark, reduced }),
+        onSettle: (s, v) => exitWalk(s, v),
+        onUse: (id) => { const t = thing(id); if (!t) return; exitWalk(t.stop, viewOf(t.stop)); activate(id); },
+        onHover: (id, x, y) => showTip(id && thing(id) ? { id } : null, x, y),
+      })));
+    } catch (e) {
+      lastError = String(e?.stack || e); walkLoad = null;
+      sayIt('Walking is not possible on this device: the places are still here.');
+      return;
+    } finally { walkStarting = false; root.classList.remove('b2-walk-loading'); removeEventListener('keyup', up); }
+    if (mode !== 'stop' || B) return;
+    walk.begin(stop, cam);
+    if (stillDown) walk.press(code);
+    mode = 'walk';
+    paintDock();
+    requestAnimationFrame(() => walk.canvas.classList.add('on'));
+    sayIt('Walking: W A S D to move, drag to look, Esc for the nearest place.');
+  }
+  /** Back onto stop `s`, looking `v`: its painting is drawn again under the walk, which fades out. */
+  function exitWalk(s, v) {
+    if (mode !== 'walk') return;
+    panoTex(s, look); waterTex(s);
+    A = { kind: 'pano', stop: s, look }; B = null; mix = 0; stop = s; mode = 'stop';
+    Object.assign(cam, { yaw: v.yaw, pitch: clamp(v.pitch, -1.2, 1.1), fov: v.fov || VIEWS[s].fov });
+    rigsFor(s, look);
+    dirty = true;
+    walk.canvas.classList.remove('on');
+    setTimeout(() => { if (mode !== 'walk') walk.end(); }, reduced ? 0 : 480);
+    afterArrive();
   }
 
   /* ========================================================================================= the dock */
@@ -1321,9 +1375,9 @@ export function mountBoat2({ router, player = null }) {
   dockStops.addEventListener('click', (e) => { const b = e.target.closest('[data-stop]'); if (b) goStop(b.dataset.stop); });
   dockThings.addEventListener('click', (e) => { const b = e.target.closest('[data-thing]'); if (b) activate(b.dataset.thing); });
   function paintDock() {
-    const here = mode === 'outside' ? 'lake' : stop;
+    const here = mode === 'outside' ? 'lake' : mode === 'walk' ? null : stop;
     dockStops.querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.stop === here)));
-    const list = mode === 'outside' ? [] : thingsAt(stop);
+    const list = mode === 'outside' || mode === 'walk' ? [] : thingsAt(stop);
     const sig = list.map((t) => t.id).join(',');
     if (dockThings.dataset.sig !== sig) {
       dockThings.dataset.sig = sig;
@@ -1459,10 +1513,14 @@ export function mountBoat2({ router, player = null }) {
   addEventListener('keydown', (e) => {
     if (paused || e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
     if (e.key === 'Escape') { if (held) { e.preventDefault(); putBack(); } return; }
-    if (panel.contains(e.target) || card.contains(e.target)) return;
+    // keys typed into the open page or the held J-card are theirs — not once they are put away (focus can stay behind
+    // on a hidden button: the walk's W was lost after a cassette went back, 2026-12-07)
+    if ((!panel.hidden && panel.contains(e.target)) || (!card.hidden && card.contains(e.target))) return;
     const n = parseInt(e.key, 10);
     if (n >= 1 && n <= 5) { goStop([...STOP_ORDER, 'lake'][n - 1]); return; }
-    if (mode === 'stop' && !B && /^Arrow(Left|Right|Up|Down)$/.test(e.key) && !panel.contains(document.activeElement)) {
+    // W A S D (and the arrows up and down) step off the stop; walk.js has the keys from then on
+    if (mode === 'stop' && !B && WALK_KEYS.has(e.code) && (panel.hidden || !panel.contains(document.activeElement))) { e.preventDefault(); startWalk(e.code); return; }
+    if (mode === 'stop' && !B && /^Arrow(Left|Right)$/.test(e.key) && !panel.contains(document.activeElement)) {
       e.preventDefault();
       const k = e.key === 'ArrowLeft' ? [-1, 0] : e.key === 'ArrowRight' ? [1, 0] : e.key === 'ArrowUp' ? [0, -1] : [0, 1];
       aim({ yaw: cam.yaw - k[0] * 0.25, pitch: clamp(cam.pitch - k[1] * 0.15, -1.2, 1.1), fov: cam.fov }, 260);
@@ -1559,7 +1617,8 @@ export function mountBoat2({ router, player = null }) {
       if (held) held.t.step(dt, sp);
       if (stop === 'door' && gl) rigsFor('door', look).papers?.forEach((p) => p.lift.step(dt, sp));
       if (boardFlip < 1) boardFlip = Math.min(1, boardFlip + dt / 1.4);
-      if (visible && gl && P && R) {
+      // While walking, the 3D boat covers the painting: it is not drawn (its last frame stays under the walk's fade).
+      if (visible && gl && P && R && mode !== 'walk') {
         paintLive(now);
         draw();
         if (openId) placeSurface();
@@ -1632,6 +1691,8 @@ export function mountBoat2({ router, player = null }) {
     get gl() { return Boolean(gl); },
     get lever() { return lever.to; },
     get drawer() { return st.drawer.open.x; },
+    /** The walk (walk.js), once a first step has loaded it: where you are, how many draws a frame, its things. */
+    get walk() { return walk ? { active: walk.active, position: walk.position, view: walk.view, draws: walk.draws, things: walk.things, floors: walk.floors, solids: walk.solids, loading: walkStarting } : (walkStarting ? { loading: true } : null); },
     get held() { return held ? held.i : null; },
     get papers() { return rigsFor('door', look).papers?.map((p) => p.item?.route || null) || []; },
     get sky() { return sky; },

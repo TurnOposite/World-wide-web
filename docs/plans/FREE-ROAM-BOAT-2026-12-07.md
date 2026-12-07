@@ -64,3 +64,21 @@ choice to make is how the walkable boat gets its look.
 
 With 1, a first walkable version on the site behind `?boat=3` is about two sessions: most of it is in `boat-b.html`
 and `boat2.js` already.
+
+## His answers (2026-12-07, 08:25)
+
+« Shaders first, Blender afterwards. You can add the .js to the side. For now, it's you working on Blender, otherwise my
+friend. The 4 stops, yeah, we should still keep the 4 stops. But we should be able to move away from them with WASD. »
+
+So: way 1 now, way 3 after it (Claude does the Blender part, scripted, unless his friend takes it); three.js yes; the
+stops stay and are where the walk begins and ends. Built the same day in the painted boat itself rather than behind
+`?boat=3` (`site/js/boat2/walk.js`): see the WORKLOG of 2026-12-07 (morning).
+
+## Next, for the walk
+
+1. The live surfaces on the 3D boat: the laptop's screen (what is on air), the board, the cassettes — the canvases
+   `boat2.js` already draws, as textures on the blockout's meshes.
+2. The pages opening on their things while walking, without the jump back to the stop (today a thing clicked takes you
+   to its stop, then opens, as the dock does).
+3. Blender (way 3): materials per object family (wood, lacquer, brass, awning, paper), light baked in, the 17 things kept
+   as named nodes, exported as one `.glb` under ~8 MB with compressed textures — the same file walk.js loads.

@@ -18,6 +18,19 @@ html.boat2-on,html.boat2-on body{height:100%;overflow:hidden}
 .b2-root[data-look="retro"]{--ink:#ffe7c2;--glass:rgba(20,26,22,.82);--line:rgba(255,179,71,.6);--hi:#ffb347;--hi2:#7fe0b6;--chip:rgba(255,231,194,.1);--chipOn:#f3ead6;--chipInk:#1f1a14;background:#0d0f0c}
 .b2-gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .b2-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Walking (walk.js, 2026-12-07): the 3D boat over the painting, faded in at the first step and out at a stop. */
+.b2-walk{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;opacity:0;transition:opacity .45s ease}
+.b2-walk[hidden]{display:none}
+.b2-walk.on{opacity:1}
+.b2-walk-loading .b2-gl{cursor:progress}
+.b2-walkhint{position:absolute;z-index:9;right:14px;top:58px;margin:0;padding:5px 10px;border-radius:5px;background:var(--glass);box-shadow:0 0 0 1px var(--line);
+  font:600 12px/1 "Source Sans 3",sans-serif;letter-spacing:.04em;opacity:.85;pointer-events:none}
+.b2-walkhint kbd{font:inherit;padding:1px 4px;border-radius:3px;background:var(--chip)}
+.b2-root[data-mode="walk"] .b2-walkhint .b2-wh-stop{display:none}
+.b2-root:not([data-mode="walk"]) .b2-walkhint .b2-wh-walk{display:none}
+.b2-root[data-mode="outside"] .b2-walkhint{display:none}
+@media (hover:none){.b2-walkhint{display:none}}
+@media (prefers-reduced-motion:reduce){.b2-walk{transition:none}}
 .b2-say{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .b2-seal{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 5px;border-radius:4px;background:var(--hi2);color:#1b0b26;font:400 17px/1 var(--glyph)}
 [data-look="retro"] .b2-seal{background:linear-gradient(#f0d9a6,#c9a24a);color:#2a1d0c;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}

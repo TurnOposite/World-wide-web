@@ -4409,3 +4409,28 @@ and a study of a free-roam boat (WASD and the mouse). Built in a cloud session o
   the last run is in the entry below or in the commit's GitHub run. One red seen once and not again: the tower part's
   « no console errors anywhere » caught a 409 from `/api/queue/reorder` in the booth (the queue moving under a reorder,
   answered as a conflict, which the booth retries); not touched by this work.
+
+## 2026-12-07 (morning–afternoon) — walking the painted boat (Claude, for Ortis)
+
+Ortis, 08:25: « Shaders first, Blender afterwards. You can add the .js to the side. For now, it's you working on
+Blender, otherwise my friend. The 4 stops … we should still keep [them]. But we should be able to move away from them
+with WASD. Also fire the rest and get the Oracle to date. » The command checker of the session failed from 08:30 to
+about 13:15, so nothing ran between; built and tested after.
+
+- **`site/js/boat2/walk.js`** (new): W A S D (or ↑ ↓) at a stop → the 3D blockout fades in over the painting from the
+  same spot and view; Shift runs, ← → or a drag turns; walls and furniture stop you (rays at knee and chest height,
+  sliding along what stops you), floors carry you (a floor is under 0.7 m: the desk was one at first and lifted the
+  walker onto it); standing still near a stop, or Esc, settles onto it and its painting returns. Pointing at one of the
+  16 things lights it with its name (the boat's own tip); a click takes you to its stop and opens it, as the dock does.
+  The two looks as shaders (DECISIONS). Loaded at the first step only.
+- **`boat2.js`:** the walk wired in (`startWalk` / `exitWalk`, the painting not drawn while walking, the dock and the
+  number keys leave the walk); a hint at the top right (`W A S D walk`, desktop only). Found on the way: a key typed
+  after a J-card was put back was ignored, because the focus stayed on the hidden card's button — keys now go to the
+  card or the page only while they are shown.
+- **Tests:** `tests/site-walk.test.js` (the things map, the step, the nearest stop, three.js loaded only by a relative
+  path and only at a step); in the `world` part, S at the deck walks, the 3D boat is shown with its 16 things, Esc
+  settles back onto a stop and its painting. Seen in a browser in both looks (vaporwave: the neon grid lake and the
+  banded sun; retro: the cream sky and teal lake in flat steps), the drawer clicked while walking opening Playlists.
+- Self-test green (the full run, and the `world` part after the last fixes).
+- **Next for the walk:** the pages on their things without the jump back to the stop; the live screens on the 3D boat;
+  then Blender (scripted by Claude, or his friend) — `docs/plans/FREE-ROAM-BOAT-2026-12-07.md`.

@@ -1,0 +1,59 @@
+/**
+ * Walking the painted boat (site/js/boat2/walk.js, 2026-12-07): the pure part.
+ *
+ * What must hold: the blockout's 17 numbered things map onto the painted boat's things (none to a thing that does not
+ * exist; the ship's clock, taken off the site, to none); W walks where the camera looks, D to its right, at walking
+ * pace, and two keys together no faster than one; the nearest stop is the nearest on the deck's plane; the vendored
+ * three.js is the one file the walk loads, by a path relative to it, and nothing of it is loaded before a first step.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { THING_OF_NODE, thingOfName, stepOf, nearestStop, SPEED, RUN, WALK_KEYS } from '../site/js/boat2/walk.js';
+import { THINGS, STOPS } from '../site/js/boat2/world.js';
+
+test('the blockout\'s things are the painted boat\'s things', () => {
+  const ids = new Set(THINGS.map((t) => t.id));
+  for (const [n, id] of Object.entries(THING_OF_NODE)) assert.ok(ids.has(id), `${n} → ${id}`);
+  assert.equal(thingOfName('01 Radio - laptop on the bow desk'), 'laptop');
+  assert.equal(thingOfName('13 Archive: Crates - record crates under the window seat'), 'crates');
+  assert.equal(thingOfName("16 Stop time - the ship's clock"), null, 'the clock is only painted now');
+  assert.equal(thingOfName('Hull'), null);
+  assert.equal(thingOfName('02_Playlists_-_cassette_drawer'), 'drawer', 'as the loader names it');
+  assert.equal(thingOfName(undefined), null);
+});
+
+test('W walks where the camera looks, D to its right; two keys no faster than one', () => {
+  const dt = 0.1;
+  const close = (a, b) => assert.ok(Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9, `${a} vs ${b}`);
+  close(stepOf(new Set(['KeyW']), 0, dt), [0, -SPEED * dt]); // yaw 0 faces the bow, −z
+  close(stepOf(new Set(['KeyD']), 0, dt), [SPEED * dt, 0]);
+  close(stepOf(new Set(['KeyS']), Math.PI / 2, dt), [SPEED * dt, 0]); // facing −x, back is +x
+  close(stepOf(new Set(['ArrowUp']), 0, dt, true), [0, -RUN * dt]);
+  const diag = stepOf(new Set(['KeyW', 'KeyD']), 0, dt);
+  assert.ok(Math.abs(Math.hypot(...diag) - SPEED * dt) < 1e-9, 'diagonal at the same pace');
+  close(stepOf(new Set(['KeyW', 'KeyS']), 0, dt), [0, 0]);
+  close(stepOf(new Set(), 0, dt), [0, 0]);
+  assert.ok(!WALK_KEYS.has('ArrowLeft') && !WALK_KEYS.has('ArrowRight'), 'the arrows left and right turn, they do not walk');
+});
+
+test('the nearest stop is the nearest on the deck\'s plane', () => {
+  assert.equal(nearestStop(STOPS, [STOPS.study.x + 0.2, 0, STOPS.study.z - 0.1]).id, 'study');
+  const n = nearestStop(STOPS, [STOPS.helm.x, 9, STOPS.helm.z]);
+  assert.equal(n.id, 'helm');
+  assert.equal(n.d, 0, 'height does not count');
+});
+
+test('three.js is vendored whole, loaded by a relative path, and only when a first step is taken', () => {
+  const walk = fs.readFileSync(new URL('../site/js/boat2/walk.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(walk, /^import /m, 'no static import: nothing of the walk is fetched before a step');
+  assert.match(walk, /import\('\.\.\/\.\.\/vendor\/three\/three\.module\.min\.js'\)/);
+  for (const f of ['three.module.min.js', 'GLTFLoader.js', 'BufferGeometryUtils.js', 'LICENSE']) {
+    assert.ok(fs.existsSync(new URL(`../site/vendor/three/${f}`, import.meta.url)), f);
+  }
+  for (const f of ['GLTFLoader.js', 'BufferGeometryUtils.js']) {
+    const src = fs.readFileSync(new URL(`../site/vendor/three/${f}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(src, /from 'three'/, `${f}: no bare specifier (there is no import map and no bundler)`);
+  }
+  assert.ok(fs.statSync(new URL('../site/assets/boat3/boat.glb', import.meta.url)).size < 4_000_000, 'the model stays small');
+});

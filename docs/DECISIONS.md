@@ -4537,3 +4537,26 @@ parts a change cannot reach.
 again from the console, and `docs/EXIT-ORACLE.md` is the way off. The uni projects' 6.8 GB of video (W4), when they come,
 go on the Oracle server's disk beside the music (the Always Free boot volume is up to 200 GB), served by the tower like
 the audio, never by GitHub or Vercel.
+
+## 2026-12-07 — three.js, vendored, for walking the boat
+
+**Context.** Ortis, 2026-12-07 08:25, on `docs/plans/FREE-ROAM-BOAT-2026-12-07.md`: « Shaders first, Blender afterwards.
+You can add the .js to the side. … we should still keep the 4 stops. But we should be able to move away from them with
+WASD. » The painted boat's own renderer (`boat2.js`, raw WebGL) draws 360° paintings and flat cut-outs: it has no
+meshes, no loader, no picking in 3D.
+
+**Decision.** three.js r170 (MIT), its ES-module build and two of its example modules (`GLTFLoader.js`,
+`BufferGeometryUtils.js`, their bare `'three'` imports rewritten to relative paths — no import map, no bundler) in
+`site/vendor/three/`, 690 KB. Loaded only by `site/js/boat2/walk.js`, and only at a first step: a listener who never
+presses W fetches nothing of it, nor the model (`site/assets/boat3/boat.glb`, the boat-only blockout of 2026-12-01,
+1.8 MB). The model's meshes other than the 17 things are merged by material (about 20 draws a frame); its own colours
+are kept, and one shader per look draws them (vaporwave: dusk, neon grid with the bass, rim, pink fog; retro-futurist:
+three flat steps, cream / teal / rust, inked edges, grain). The four stops stay as they were and are where a walk starts
+and ends: standing still within 0.55 m of one, or Esc, settles you onto it, and its painting comes back.
+
+**Rejected.** Drawing the walk with boat2's own WebGL (a loader, picking and a scene graph to write). three.js from a
+CDN (the site's pages must not depend on a third host at run time). A separate `?boat=3` (he asked to move away from
+the stops, so the walk starts from them).
+
+**Revisit if** the Blender pass (his next step, way 3 of the study) brings baked textures: then the shader's job shrinks
+to the air (fog, glow) and the file grows; keep it under ~8 MB with compressed textures.
