@@ -1,21 +1,26 @@
 /**
- * The tempo slider (BACKLOG W2, 2026-12-07): the measure (library/tempo.mjs), the tower's bands
- * (server/lib/channels.js TEMPO_BANDS, `minBpm` / `maxBpm`), the tempo file on the tracks (library.js), and the
- * slider's own arithmetic (site/js/ui/tempo.js).
+ * Tempo (BACKLOG W2, 2026-12-07): the measure (library/tempo.mjs), the tower's bands (server/lib/channels.js
+ * TEMPO_BANDS, `minBpm` / `maxBpm`, off unless asked for since that evening), the tempo file on the tracks
+ * (library.js), and Ondes' repertoire, where the tempo went when the Antenna's slider was taken out
+ * (server/lib/payloads.js repertoirePayload, site/js/ui/repertoire.js).
  *
  * What must hold:
  *   - a steady beat is read at its tempo, across the range the library has (70 to 140), from samples alone;
  *     silence and noise have none;
  *   - a band holds only songs measured inside it — never a long mix, never a song with no tempo;
- *   - the bands join any spec, stay off it with `tempo: false`, and an empty band is not listed (no slider);
- *   - the slider's positions follow the bands, slowest first, « Any » at 0.
+ *   - the bands join a spec only with `tempo: true`, and an empty band is not listed;
+ *   - drum and bass and breakcore heard at half speed are stated at their speed, nothing else is touched;
+ *   - the repertoire lists every song with its next airings, from the same programme as the guide;
+ *   - its filters widen within a kind, narrow across kinds, and live in the address.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tempoOfSamples, RATE, trackId as tempoId } from '../library/tempo.mjs';
 import { TEMPO_BANDS, withTempo, matches, ChannelSet, DEFAULT_CHANNEL_SPEC } from '../server/lib/channels.js';
-import { applyTempo, trackId } from '../server/lib/library.js';
-import { tempoBands, positionOf, rangeText } from '../site/js/ui/tempo.js';
+import { applyTempo, statedBpm, trackId } from '../server/lib/library.js';
+import { repertoirePayload, REPERTOIRE_MAX_DAYS } from '../server/lib/payloads.js';
+import { Station } from '../server/lib/schedule.js';
+import { BANDS, bandOf, rangeText, readFilters, writeFilters, isFiltering, fits, search, counts } from '../site/js/ui/repertoire.js';
 
 /** A drum loop: a kick on every beat, a hat between, a little noise — `secs` seconds at `bpm`. */
 function loop(bpm, secs = 30) {
@@ -65,11 +70,12 @@ test('a band holds only songs measured inside it: never a long mix, never a song
   assert.ok(TEMPO_BANDS.every((b) => b.kind === 'tempo'), 'they say what they are, so the dial leaves them to the slider');
 });
 
-test('the bands join any spec, `tempo: false` keeps them off, and one the spec defines itself wins', () => {
-  const spec = withTempo(DEFAULT_CHANNEL_SPEC);
-  assert.deepEqual(spec.channels.slice(-3).map((c) => c.slug), ['tempo-slow', 'tempo-mid', 'tempo-fast']);
+test('the bands join a spec only when it says `tempo: true` (off since the slider left), and one it defines itself wins', () => {
+  assert.equal(withTempo(DEFAULT_CHANNEL_SPEC), DEFAULT_CHANNEL_SPEC, 'nothing tunes them any more: a tower does not build them');
   assert.equal(withTempo({ channels: [], tempo: false }).channels.length, 0);
-  const own = withTempo({ channels: [{ slug: 'tempo-fast', label: 'Very fast', minBpm: 150 }] });
+  const spec = withTempo({ ...DEFAULT_CHANNEL_SPEC, tempo: true });
+  assert.deepEqual(spec.channels.slice(-3).map((c) => c.slug), ['tempo-slow', 'tempo-mid', 'tempo-fast']);
+  const own = withTempo({ tempo: true, channels: [{ slug: 'tempo-fast', label: 'Very fast', minBpm: 150 }] });
   assert.deepEqual(own.channels.map((c) => c.label), ['Very fast', 'Slow', 'Mid']);
 });
 
@@ -82,24 +88,86 @@ test('on the tower: the tempo file puts `bpm` on the tracks, a band with songs i
   ];
   assert.equal(applyTempo(tracks, { a: 76, b: 81.5, c: 0 }), 2);
   assert.deepEqual(tracks.map((t) => t.bpm ?? null), [76, 81.5, null, null], 'a zero is no tempo, and a song the file does not name loses an old one');
-  const set = new ChannelSet({ spec: withTempo({ channels: [{ slug: 'all', label: 'Everything', order: 'shuffle' }] }), station: { epoch: 0 } }).setTracks(tracks, { now: 1_800_000_000_000 });
+  const set = new ChannelSet({ spec: withTempo({ tempo: true, channels: [{ slug: 'all', label: 'Everything', order: 'shuffle' }] }), station: { epoch: 0 } }).setTracks(tracks, { now: 1_800_000_000_000 });
   const list = set.list({ now: 1_800_000_000_000 });
   assert.deepEqual(list.map((c) => c.slug), ['all', 'tempo-slow'], 'Mid and Fast hold nothing here: not listed');
   const slow = list.find((c) => c.slug === 'tempo-slow');
   assert.deepEqual([slow.kind, slow.minBpm, slow.maxBpm, slow.trackCount], ['tempo', null, TEMPO_BANDS[0].maxBpm, 2]);
 });
 
-test('the slider: positions follow the bands, slowest first, « Any » at 0; each range said in words', () => {
-  const list = [
-    { slug: 'all', kind: 'all' },
-    { slug: 'tempo-fast', kind: 'tempo', minBpm: 120, maxBpm: null },
-    { slug: 'tempo-slow', kind: 'tempo', minBpm: null, maxBpm: 90 },
-    { slug: 'tempo-mid', kind: 'tempo', minBpm: 90, maxBpm: 120, empty: true },
+test('drum and bass and breakcore heard at half speed are stated at their speed; nothing else is touched', () => {
+  assert.equal(statedBpm(85, 'dnb-jungle'), 170);
+  assert.equal(statedBpm(87.3, 'breakcore'), 174.6);
+  assert.equal(statedBpm(172, 'dnb-jungle'), 172, 'already heard at its speed: kept');
+  assert.equal(statedBpm(85, 'lofi'), 85, 'a slow label is never doubled');
+  assert.equal(statedBpm(85, undefined), 85);
+  const tracks = [{ id: 'x', genreSlug: 'dnb-jungle' }, { id: 'y', genreSlug: 'jazz' }];
+  applyTempo(tracks, { x: 86, y: 86 });
+  assert.deepEqual(tracks.map((t) => t.bpm), [172, 86]);
+});
+
+test('the repertoire: every song, its tempo and label, and its next airings over the days asked — the guide\'s own programme', () => {
+  const EPOCH = Date.parse('2026-12-01T00:00:00Z');
+  const tracks = [
+    { id: 'a', title: 'Alpha', artist: 'One', album: 'First', duration: 600, bpm: 128.4, genreSlug: 'electronic', genreLabel: 'Electronic' },
+    { id: 'b', title: 'Beta', artist: 'Two', duration: 900, bpm: 80, genreSlug: 'lofi', genreLabel: 'Lo-fi' },
+    { id: 'c', title: 'Gamma', artist: 'Three', duration: 1200 },
   ];
-  const bands = tempoBands(list);
-  assert.deepEqual(bands.map((b) => b.slug), ['tempo-slow', 'tempo-fast'], 'an empty band is no position');
-  assert.equal(positionOf(bands, 'all'), 0);
-  assert.equal(positionOf(bands, 'tempo-fast'), 2);
-  assert.deepEqual(bands.map(rangeText), ['under 90 bpm', '120 bpm and up']);
-  assert.equal(rangeText({ minBpm: 90, maxBpm: 120 }), '90–120 bpm');
+  const st = new Station(tracks, { epoch: EPOCH });
+  const now = EPOCH + 3 * 86_400_000 + 1234;
+  const body = repertoirePayload(st, { now, days: '2' });
+  assert.equal(body.days, 2);
+  assert.equal(body.to - body.from, 2 * 86_400_000);
+  assert.deepEqual(body.genres, { electronic: 'Electronic', lofi: 'Lo-fi' });
+  assert.deepEqual(body.tracks.map((t) => [t.id, t.bpm, t.genre]), [['a', 128, 'electronic'], ['b', 80, 'lofi'], ['c', null, null]]);
+  const guide = st.schedule(now, body.to, { maxItems: 50_000 });
+  for (const t of body.tracks) {
+    const mine = guide.filter((x) => x.id === t.id).map((x) => x.startsAt);
+    assert.equal(t.plays, mine.length, `${t.id}: as many airings as the guide has`);
+    assert.deepEqual(t.airs, mine.slice(0, 3), `${t.id}: the first three, in order`);
+  }
+  const onAir = body.tracks.find((t) => t.id === guide[0].id);
+  assert.ok(onAir.airs[0] <= now, 'the song on air at `now` counts as its first airing');
+  assert.equal(repertoirePayload(st, { now, days: '400' }).days, REPERTOIRE_MAX_DAYS);
+  assert.equal(repertoirePayload(st, { now, days: 'soon' }).days, 7);
+  assert.equal(repertoirePayload(st, { now, tracks: [tracks[1]] }).tracks.length, 1, 'the songs listed can be the library\'s, the airings the channel\'s');
+});
+
+test('the repertoire\'s bands: at least five, slowest first, no gap and no overlap, an edge belonging to the band above', () => {
+  assert.ok(BANDS.length >= 5);
+  for (let i = 1; i < BANDS.length; i++) assert.equal(BANDS[i].min, BANDS[i - 1].max, `${BANDS[i].slug} starts where ${BANDS[i - 1].slug} ends`);
+  assert.equal(BANDS[0].min, undefined);
+  assert.equal(BANDS.at(-1).max, undefined);
+  assert.equal(bandOf(60).slug, 'very-slow');
+  assert.equal(bandOf(75).slug, 'slow');
+  assert.equal(bandOf(119.9).slug, 'upbeat');
+  assert.equal(bandOf(174).slug, 'very-fast');
+  assert.equal(bandOf(null), null);
+  assert.equal(bandOf(0), null);
+  assert.deepEqual([BANDS[0], BANDS[2], BANDS.at(-1)].map(rangeText), ['under 75 bpm', '90–105 bpm', '140 bpm and up']);
+});
+
+test('the repertoire\'s filters: wider within a kind, narrower across kinds, every word searched, and all of it in the address', () => {
+  const songs = [
+    { id: '1', title: 'Night Drive', artist: 'Kavinsky', album: 'Outrun', bpm: 124, genre: 'electronic', airs: [5] },
+    { id: '2', title: 'Rain', artist: 'Élodie', album: null, bpm: 172, genre: 'dnb-jungle', airs: [] },
+    { id: '3', title: 'Slow Rain', artist: 'Mabisyo', album: 'Grove', bpm: 70, genre: 'barber-beats', airs: [9, 20] },
+    { id: '4', title: 'Mix', artist: 'Someone', album: null, bpm: null, genre: 'electronic', airs: [1] },
+  ];
+  const f = readFilters('?tower=x&tempo=fast,very-fast,nope&label=electronic,dnb-jungle&q=');
+  assert.deepEqual([...f.tempo], ['fast', 'very-fast'], 'an unknown band is dropped');
+  assert.equal(isFiltering(readFilters('?tower=x')), false);
+  assert.deepEqual(search(songs, f).map((t) => t.id), ['1', '2'], 'fast or very fast, electronic or DnB; soonest on air first; a song with no tempo is in no band');
+  assert.deepEqual(search(songs, { ...f, label: new Set(['electronic']) }).map((t) => t.id), ['1'], 'across kinds: both must hold');
+  assert.deepEqual(search(songs, readFilters('?q=rain')).map((t) => t.id), ['3', '2'], 'on air soonest first, the one not on air last');
+  assert.deepEqual(search(songs, readFilters('?q=elodie')).map((t) => t.id), ['2'], 'accents do not matter');
+  assert.deepEqual(search(songs, readFilters('?q=rain+grove')).map((t) => t.id), ['3'], 'every word, anywhere in title, artist or album');
+  assert.deepEqual(search(songs, readFilters('?soon=1&label=dnb-jungle')).map((t) => t.id), [], 'on air this week only');
+  assert.equal(fits(songs[0], readFilters('')), true);
+  const c = counts(songs, readFilters('?label=electronic'));
+  assert.deepEqual(c.tempo, { fast: 1 }, 'the tempo buttons count what the label leaves');
+  assert.deepEqual(c.label, { electronic: 2, 'dnb-jungle': 1, 'barber-beats': 1 }, 'the label buttons count every label, the others\' choice set aside');
+  assert.equal(writeFilters(f, '?tower=x&q=old'), '?tower=x&tempo=fast%2Cvery-fast&label=electronic%2Cdnb-jungle');
+  assert.equal(writeFilters(readFilters(''), '?tower=x'), '?tower=x');
+  assert.equal(writeFilters(readFilters('?q=a b&soon=1'), ''), '?q=a+b&soon=1');
 });

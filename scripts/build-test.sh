@@ -129,8 +129,8 @@ if command -v ffmpeg >/dev/null 2>&1; then
       -b:a 128k "$FIXTURE_DIR/${name}.mp3" 2>/dev/null
   done
   ok "generated $(ls "$FIXTURE_DIR" | wc -l) fixture tracks"
-  # Their tempo, as library/tempo.mjs would write it (BACKLOG W2): two slow, one mid, one fast, so each band of the
-  # Antenna's slider has a song. Sine tones have no beat; the numbers are given, by the tower's own ids.
+  # Their tempo, as library/tempo.mjs would write it (BACKLOG W2): two slow, one easy, one fast, for Ondes' repertoire
+  # to filter (the smoke's tower stage). Sine tones have no beat; the numbers are given, by the tower's own ids.
   node -e '
 const crypto = require("crypto");
 const id = (p) => crypto.createHash("sha1").update(p).digest("hex").slice(0, 12);

@@ -193,9 +193,12 @@ export const STREAMS = Object.freeze([
  * The tempo slider's bands (Ortis, 2026-11-10: « a BPM up/down slider »; BACKLOG W2, built 2026-12-07). Each is a
  * channel like any other — its own clock, the same second for everyone on it — over the songs whose measured tempo
  * (library/tempo.mjs → server/data/tempo.json → `bpm`) falls in its range; songs only, the long mixes have no one
- * tempo. Not on the dial (kind `tempo`): the Antenna shows them as a slider beside it. A band with nothing in it is
- * left out, so a tower without the tempo file shows no slider. `"tempo": false` in channels.json switches them off;
- * a channels.json that defines one of these slugs itself wins.
+ * tempo. Not on the dial (kind `tempo`). A band with nothing in it is left out. A channels.json that defines one of
+ * these slugs itself wins.
+ *
+ * Off since the evening of 2026-12-07: Ortis found the Antenna's slider out of place and moved the tempo to Ondes,
+ * as a search over the repertoire that plays nothing (site/js/ui/repertoire.js). Nothing tunes these channels any
+ * more, so a tower no longer builds them; `"tempo": true` in channels.json brings them back.
  *
  * The edges are set from the library as measured on 2026-12-07 (docs/DECISIONS.md): wide, because the measure is a
  * factor of two off now and then, and roughly a third of the songs in each.
@@ -206,9 +209,9 @@ export const TEMPO_BANDS = Object.freeze([
   Object.freeze({ slug: 'tempo-fast', label: 'Fast', blurb: '120 beats a minute and up.', order: 'shuffle', kind: 'tempo', minBpm: 120, maxMinutes: 35 }),
 ]);
 
-/** A spec with the tempo bands it does not define itself added at its end — unless it says `tempo: false`. */
+/** A spec with the tempo bands it does not define itself added at its end — only when it says `tempo: true`. */
 export function withTempo(spec) {
-  if (!spec || spec.tempo === false) return spec;
+  if (!spec || spec.tempo !== true) return spec;
   const have = new Set((spec.channels || []).map((c) => c?.slug));
   const add = TEMPO_BANDS.filter((b) => !have.has(b.slug));
   return add.length ? { ...spec, channels: [...(spec.channels || []), ...add] } : spec;

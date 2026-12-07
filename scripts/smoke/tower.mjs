@@ -211,33 +211,41 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
     check('…another listener, who has not joined, reads it too', heard);
     await t2.context().close();
 
-    // The tempo slider (BACKLOG W2, 2026-12-07): the tower's tempo bands (build-test.sh gives the fixtures their tempo:
-    // two slow, one mid, one fast) under the Antenna's dial, not on it; « Fast » tunes the Fast band — its own clock,
-    // its one song — and « Any » goes back to the stream the listener was on.
+    // The tempo moved to Ondes (Ortis, 2026-12-07 evening: the Antenna's slider was « really out of place »): the
+    // Antenna has no slider and the tower no tempo channels; Ondes' repertoire filters the songs by tempo band (the
+    // fixtures, build-test.sh: two slow, one easy, one fast) and label, says when each is on air, lights the ones that
+    // fit in its guide, and keeps the filters in the address. Nothing is tuned.
     const tp = await (await browser.newContext()).newPage();
-    watch(tp, 'tower, tempo');
+    watch(tp, 'tower, repertoire');
     await tp.goto(`${dev}antenna?tower=${encodeURIComponent(towerUrl)}`, { waitUntil: 'domcontentloaded' });
-    await tp.waitForSelector('#anTempo:not([hidden]) .tempo-stops button', { timeout: 12000 }).catch(() => {});
-    const tempo0 = await tp.evaluate(() => ({
-      stops: [...document.querySelectorAll('#anTempo .tempo-stops button')].map((b) => b.textContent),
-      pressed: document.querySelector('#anTempo .tempo-stops [aria-pressed="true"]')?.textContent || null,
-      onDial: [...document.querySelectorAll('#anDial [data-ch]')].map((b) => b.dataset.ch).filter((s) => s.startsWith('tempo-')),
+    await tp.waitForSelector('#anDial:not([hidden])', { timeout: 12000 }).catch(() => {});
+    const antenna = await tp.evaluate(() => ({ slider: Boolean(document.getElementById('anTempo') || document.querySelector('.tempo-range')), channel: window.radioTower.client.channel }));
+    const towerChannels = (await (await fetch(`${towerUrl}/api/channels`)).json()).channels.map((c) => c.slug);
+    await tp.goto(`${dev}ondes?tower=${encodeURIComponent(towerUrl)}&tempo=fast`, { waitUntil: 'domcontentloaded' });
+    await tp.waitForSelector('#repList li', { timeout: 12000 }).catch(() => {});
+    await tp.waitForSelector('#eGuide li[data-id]', { timeout: 12000 }).catch(() => {});
+    const rep0 = await tp.evaluate(() => ({
+      chips: [...document.querySelectorAll('#repTempo .rep-chip')].map((b) => b.firstChild.textContent.trim()),
+      pressed: [...document.querySelectorAll('#repTempo [aria-pressed="true"]')].map((b) => b.dataset.v),
+      songs: [...document.querySelectorAll('#repList li .t')].map((n) => n.textContent),
+      when: document.querySelector('#repList .rep-when')?.textContent || '',
+      bpm: document.querySelector('#repList .rep-bpm')?.textContent || '',
+      lit: [...document.querySelectorAll('#eGuide li.hit .t, #eNext li.hit .t')].map((n) => n.textContent),
+      dark: [...document.querySelectorAll('#eGuide li[data-id]:not(.hit) .t')].map((n) => n.textContent),
       channel: window.radioTower.client.channel,
     }));
-    await tp.click('#anTempo .tempo-stops [data-pos="3"]').catch(() => {});
-    // The slider redraws once the tower has answered (it asks /api/channels after the tune): wait for that too.
-    await tp.waitForFunction(() => window.radioTower.client.channel === 'tempo-fast' && window.radioTower.player.onAir
-      && document.querySelector('#anTempo input[type=range]')?.value === '3', null, { timeout: 8000 }).catch(() => {});
-    const tempo1 = await tp.evaluate(() => ({ channel: window.radioTower.client.channel, onAir: window.radioTower.player.onAir?.title || null,
-      say: document.querySelector('#anTempo .tempo-say')?.textContent || null, value: document.querySelector('#anTempo input[type=range]')?.value }));
-    await tp.click('#anTempo .tempo-stops [data-pos="0"]').catch(() => {});
-    await tp.waitForFunction((was) => window.radioTower.client.channel === was && document.querySelector('#anTempo input[type=range]')?.value === '0', tempo0.channel, { timeout: 8000 }).catch(() => {});
-    const tempo2 = await tp.evaluate(() => window.radioTower.client.channel);
+    await tp.click('#repTempo [data-v="slow"]').catch(() => {});
+    await tp.waitForFunction(() => document.querySelectorAll('#repList li').length === 3, null, { timeout: 5000 }).catch(() => {});
+    const rep1 = await tp.evaluate(() => ({ n: document.querySelectorAll('#repList li').length, search: location.search }));
     await tp.context().close();
-    check('the Antenna\'s tempo slider: Any, Slow, Mid, Fast under the dial (not on it); « Fast » tunes the Fast band and plays its song, « Any » goes back to the stream before',
-      tempo0.stops.join() === 'Any,Slow,Mid,Fast' && tempo0.pressed === 'Any' && tempo0.onDial.length === 0
-      && tempo1.channel === 'tempo-fast' && tempo1.onAir === 'Low Band' && /Fast · 120 bpm and up/.test(tempo1.say || '') && tempo1.value === '3'
-      && tempo2 === tempo0.channel, JSON.stringify({ tempo0, tempo1, tempo2 }));
+    check('the tempo is on Ondes, not the Antenna: no slider there, no tempo channel on the tower',
+      !antenna.slider && !towerChannels.some((s) => s.startsWith('tempo-')), JSON.stringify({ antenna, towerChannels }));
+    check('…Ondes\' repertoire: six tempo bands as buttons, « Fast » from the address lists the fast song with its tempo and when it is on air, and lights it in the guide — and nothing is tuned',
+      rep0.chips.length >= 5 && rep0.pressed.join() === 'fast' && rep0.songs.join() === 'Low Band' && /132 bpm/.test(rep0.bpm)
+      && /on air now|today|tomorrow|days/.test(rep0.when) && rep0.lit.length > 0 && rep0.lit.every((t) => t === 'Low Band')
+      && !rep0.dark.includes('Low Band') && rep0.channel === antenna.channel, JSON.stringify(rep0));
+    check('…a second band widens the search, and the address keeps both (and the tower)',
+      rep1.n === 3 && /tempo=fast%2Cslow/.test(rep1.search) && /tower=/.test(rep1.search), JSON.stringify(rep1));
 
     // « Notify this device » (Ortis, 2026-11-16: « phone notification for messages in antenna »; 2026-11-17: « only
     // accessible to me, so it doesn't have to appear on the antenna »): the bell in the Booth's Line side, behind the

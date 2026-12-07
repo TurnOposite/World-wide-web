@@ -56,12 +56,26 @@ export async function readTempo(file = config.tempoFile || new URL('../data/temp
   try { return JSON.parse(await fs.readFile(file, 'utf8')).tracks || {}; } catch { return {}; }
 }
 
+/**
+ * The labels whose music is never slow, and the tempo under which the measure has heard it at half speed. The
+ * measure (library/tempo.mjs) finds the kick every other beat in drum and bass and breakcore: on 2026-12-07 their
+ * median came out at 85 and 100, where the music runs at 160–180 and up. Doubled under 110, they read 160–220 —
+ * what they are. Every other label keeps the measure as it is (docs/DECISIONS.md, 2026-12-07, the repertoire).
+ */
+export const DOUBLE_UNDER = Object.freeze({ 'dnb-jungle': 110, breakcore: 110 });
+
+/** A measured tempo as the station states it: doubled for a fast label heard at half speed. Pure. */
+export function statedBpm(bpm, genreSlug) {
+  const under = DOUBLE_UNDER[genreSlug];
+  return under && bpm < under ? Math.round(bpm * 20) / 10 : bpm;
+}
+
 /** A track the file measured carries `bpm`; one it did not (a long mix, a drone, a file added since) carries none. */
 export function applyTempo(tracks, tempo = {}) {
   let n = 0;
   for (const t of tracks) {
     const bpm = tempo[t.id];
-    if (Number.isFinite(bpm) && bpm > 0) { t.bpm = bpm; n++; } else delete t.bpm;
+    if (Number.isFinite(bpm) && bpm > 0) { t.bpm = statedBpm(bpm, t.genreSlug); n++; } else delete t.bpm;
   }
   return n;
 }

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { publicTrack } from '../lib/schedule.js';
-import { stationPayload, schedulePayload, queuePayload, checkReorder } from '../lib/payloads.js';
+import { stationPayload, schedulePayload, repertoirePayload, queuePayload, checkReorder } from '../lib/payloads.js';
 import { resolveTrackPath } from '../lib/library.js';
 import { sendAudio } from '../lib/stream.js';
 import { RateLimiter } from '../lib/ratelimit.js';
@@ -169,6 +169,24 @@ export function apiRouter(ctx) {
     // Span limits (48h max, 2h default) live with the body in lib/payloads.js.
     const body = schedulePayload(pick(req.query.channel).st, { now: Date.now(), from: req.query.from, to: req.query.to });
     if (body.error) return res.status(body.status).json({ error: body.error });
+    res.json(body);
+  });
+
+  // Ondes' repertoire (2026-12-07): every song, its tempo, and when it airs over the next days on this channel. A
+  // week is ≈ 2,800 slots and the days are memoised by the programme, so it is cheap — but it is the same for every
+  // listener on a channel for a minute, so it is kept that long (and dropped when the library changes).
+  const repertoire = new Map();
+  router.get('/repertoire', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const { st, extra } = pick(req.query.channel);
+    const now = Date.now();
+    const key = `${extra.channel ?? ''}|${req.query.days ?? ''}|${st.revision}|${Math.floor(now / 60_000)}`;
+    let body = repertoire.get(key);
+    if (!body) {
+      body = repertoirePayload(st, { now, days: req.query.days, tracks: station.tracks });
+      if (repertoire.size > 16) repertoire.clear();
+      repertoire.set(key, body);
+    }
     res.json(body);
   });
 

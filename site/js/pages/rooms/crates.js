@@ -38,7 +38,7 @@ const TEMPLATE = `<div class="room-head">
       <p class="meta" id="crateMeta"></p>
       <p class="blurb" id="crateNote"></p>
       <ol class="tracklist" id="crateTracks"></ol>
-      <div class="actions"><a class="btn" href="radio" data-link data-close>Listen live</a></div>
+      <div class="actions"><a class="btn" href="radio" data-link data-close>Listen live</a> <a class="btn" id="crateOndes" href="ondes" data-link data-close title="Each song of this crate, and when it is on air over the next week">Its week on Ondes →</a></div>
     </div>
   </div>
 </dialog>
@@ -224,6 +224,11 @@ export async function mount(root, ctx) {
         return `<li class="${n?.now ? 'now' : ''}"><span class="idx">${when}</span><span class="t">${esc(t.title)}</span><span class="d">${fmtDuration(t.duration)}</span></li>`;
       })
       .join('');
+    // Ondes' repertoire looks a week ahead where this desk looks two days (2026-12-07): the crate, searched there.
+    // A crate of loose tracks has no one name to search by: no link.
+    const toOndes = el.desk.querySelector('#crateOndes');
+    toOndes.hidden = c.album === LOOSE;
+    toOndes.href = `ondes?q=${encodeURIComponent(c.title)}`;
     if (!el.desk.open) el.desk.showModal();
   }
 

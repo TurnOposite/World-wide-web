@@ -59,9 +59,10 @@ the deploy key** ([`docs/FIRE-FROM-CLOUD.md`](./docs/FIRE-FROM-CLOUD.md)). The w
 
 **New since 2026-12-07.** The telegraph line keeps every message, in public, for good (« publicly keep
 messages forever »): the room never empties, holds them all, a page reads back with « Earlier on the line »
-(`?before=`), and taking one off leaves it only in the private log. The tempo slider on the Antenna
-(`site/js/ui/tempo.js`): bands that are channels (`TEMPO_BANDS`, kind `tempo`, kept off the dial by `onDial`),
-fed by `server/data/tempo.json`, measured on the laptop by `node library/tempo.mjs`. The phone's mini-player
+(`?before=`), and taking one off leaves it only in the private log. Tempo, fed by `server/data/tempo.json`
+(measured on the laptop by `node library/tempo.mjs`), is a search on Ondes since that evening: « The repertoire »
+(`site/js/ui/repertoire.js`, `GET /api/repertoire`) — six bands, the labels, each song's airings over the next week.
+The Antenna's slider is archived and the tempo channels (`TEMPO_BANDS`) are off unless `"tempo": true`. The phone's mini-player
 shows the line's latest telegram. The first boat (`?boat=1`) is in `archive/first-boat-2026-12-07/`;
 `?boat=1` boards the painted boat.
 Walking the painted boat: W A S D at a stop (`site/js/boat2/walk.js`, three.js vendored in `site/vendor/three/`,

@@ -37,7 +37,8 @@ export function emblem(label, i) {
 /** The next lane on air from `slug`, `step` places on (± 1), skipping the ones still waiting for music. */
 /**
  * What the dial shows: every channel but the tempo slider's bands (kind `tempo`, server/lib/channels.js TEMPO_BANDS,
- * 2026-12-07), which have the slider of their own (ui/tempo.js). The radio's band and the boat's lever read it too.
+ * 2026-12-07; off since that evening — the tempo is a search in Ondes now). The radio's band and the boat's lever
+ * read it too.
  */
 export const onDial = (c) => c?.kind !== 'tempo';
 

@@ -10,9 +10,14 @@
  * in the browser (cloud) or fetched from the tower, on the channel this
  * listener is tuned to. The player is never touched here: the music keeps
  * playing across the navigation because the router only swaps <main>.
+ *
+ * Since 2026-12-07 (evening) it also holds the repertoire (ui/repertoire.js): the whole library searched and filtered
+ * by tempo and by label, each song with when it is next on air over the coming week. The songs that fit are lit up
+ * in Up next and in the guide. It plays nothing — it is the programme, read further ahead.
  */
 import { esc, fmt, clock, artistOf } from '../ui/util.js';
 import { ONDES_LABEL } from '../labels.js';
+import { Repertoire } from '../ui/repertoire.js';
 
 export const title = ONDES_LABEL;
 
@@ -46,13 +51,15 @@ export function mount(root, ctx) {
     <section class="panel ondes-guide">
       <div class="panel-head"><h2>The next hours</h2><span class="pill" id="eTz" title="Times are shown in your own time zone"></span></div>
       <ol class="tracklist guide" id="eGuide"><li class="empty">reading the programme…</li></ol>
-    </section>`;
+    </section>
+
+    <section class="panel ondes-rep" id="eRep" aria-labelledby="repT"></section>`;
 
   const $ = (id) => root.querySelector(`#${id}`);
   $('eTz').textContent = tzName.replace(/_/g, ' ');
 
   const row = (lead, x) =>
-    `<li>${lead}<span class="ta"><span class="t">${esc(x.title)}</span><span class="a">${esc(artistOf(x))}</span></span><span class="d">${fmt(x.duration)}</span></li>`;
+    `<li data-id="${esc(x.id || '')}">${lead}<span class="ta"><span class="t">${esc(x.title)}</span><span class="a">${esc(artistOf(x))}</span></span><span class="d">${fmt(x.duration)}</span></li>`;
   const list = (node, items, lead) => {
     node.innerHTML = items.length ? items.map((x) => row(lead(x), x)).join('') : '<li class="empty">nothing here yet</li>';
   };
@@ -71,6 +78,7 @@ export function mount(root, ctx) {
     }
     list($('eNext'), d?.upcoming || [], (x) => `<span class="idx">${clock(x.startsAt)}</span>`);
     list($('eRecent'), (d?.recent || []).slice(0, 4), () => '<span class="idx">·</span>');
+    light();
   };
   const onTick = (e) => {
     const { pos, dur } = e.detail;
@@ -93,10 +101,17 @@ export function mount(root, ctx) {
         return head + row(`<span class="at">${clock(x.startsAt)}</span>`, x);
       });
       $('eGuide').innerHTML = rows.join('') || '<li class="empty">nothing scheduled yet</li>';
+      light();
     } catch {
       $('eGuide').innerHTML = '<li class="empty">the guide is not reachable right now</li>';
     }
   };
+
+  // The repertoire's filters light up the songs that fit, wherever they are listed on this page.
+  const light = () => {
+    for (const li of root.querySelectorAll('#eNext li[data-id], #eGuide li[data-id]')) li.classList.toggle('hit', rep.lights(li.dataset.id));
+  };
+  const rep = new Repertoire({ root: $('eRep'), client, onChange: light });
 
   player.addEventListener('station', paintStation);
   player.addEventListener('tick', onTick);
@@ -107,11 +122,14 @@ export function mount(root, ctx) {
   // The channel is chosen on /radio; if it changes while this page is open
   // (another tab, the booth), the guide follows.
   const offCh = client.on?.('channel', paintGuide);
+  const offRep = client.on?.('channel', () => rep.load());
 
   return () => {
     clearInterval(guideTimer);
     offCtl?.();
     offCh?.();
+    offRep?.();
+    rep.destroy();
     player.removeEventListener('station', paintStation);
     player.removeEventListener('tick', onTick);
   };

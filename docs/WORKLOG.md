@@ -4434,3 +4434,40 @@ about 13:15, so nothing ran between; built and tested after.
 - Self-test green (the full run, and the `world` part after the last fixes).
 - **Next for the walk:** the pages on their things without the jump back to the stop; the live screens on the 3D boat;
   then Blender (scripted by Claude, or his friend) — `docs/plans/FREE-ROAM-BOAT-2026-12-07.md`.
+
+## 2026-12-07 (evening) — the tempo leaves the Antenna for Ondes: the repertoire (Claude, for Ortis)
+
+Ortis: « the tempo slider is really out of place on the antenna – the window is already crowded … I thought you could
+build a slider that would speed up or slow down the song that's playing … Let's not get your work go to waste … bpm
+categorization … (at least 5 categories) … highlight in ondes which songs correspond: not necessarily playing them but
+just as info … a search bar with filter systems … if the fast bpm electronic lyricless song I want doesn't play often
+I want to be able to see it's live in 4 days ».
+
+- **The Antenna:** the slider is gone (`#anTempo`, its CSS); `site/js/ui/tempo.js` moved to
+  `archive/tempo-slider-2026-12-07/`. It was the only version of the Antenna with one (the boat mounts the same page).
+- **The tower's tempo channels are off** unless `"tempo": true` in channels.json: nothing tunes them any more.
+  A listener who was on one goes back to the default stream (the client already does that for a channel that is gone).
+- **`GET /api/repertoire?days=7`** (`repertoirePayload` in `server/lib/payloads.js`, the route in `api.js`, the same
+  case in the in-browser engine): every song of the library with its tempo and label, and its first three airings and
+  how many over the next 7 days (1–14) on the listener's channel. The programme is a pure function of time, so a week
+  ahead is the guide's own computation, longer: ≈ 60 ms for a week of 3,400 songs, then memoised; the route keeps the
+  answer a minute per channel. Open, like `/schedule` (`tests/routes.test.js`).
+- **Ondes: « The repertoire »** (`site/js/ui/repertoire.js`), under the guide: a search box (title, artist, album,
+  accents ignored), six tempo bands as buttons (Very slow < 75 · Slow · Easy · Upbeat · Fast · Very fast ≥ 140), the
+  labels as buttons, « on air this week only ». Within a kind the buttons widen, across kinds they narrow. Each song
+  that fits says when it is next on air in the reader's time zone (« today 19:11 ×4 », « Thursday 04:13 · in 3 days »,
+  « not this week »), its tempo and label. The songs that fit are lit in Up next and in the guide. The filters are in
+  the address (`ondes?tempo=fast,very-fast&label=electronic`), so a search can be kept or sent. It plays nothing.
+- **Crates:** each album's desk has « Its week on Ondes → » (the repertoire searched for that album; the desk itself
+  still looks two days ahead).
+- **Drum and bass and breakcore are stated at their speed** (`statedBpm` in `library.js`): under 110 the measure has
+  heard every other beat, so they are doubled (85 → 170). Nothing else is touched; `tempo.json` is unchanged.
+- **Not done — lyrics.** No song carries « has a voice » or not; the label sheet could get the column, then it is one
+  more row of buttons. **Not done — a live tempo control** (DECISIONS).
+- Seen in a browser against the live library (a stand-in tower forwarding to Oracle, the new route computed from the
+  live programme): 3,349 songs, « Very fast » + Electronic + Atmospheric DnB → 39 songs, 7 on air this week, one
+  « Thursday 04:13 · in 3 days »; the guide's matching rows lit; at 375 px nothing overflows.
+- **Tests:** `tests/tempo.test.js` — the slider's checks replaced by the repertoire's (the payload agrees with the
+  guide airing for airing; the bands have no gap; the filters and the address; the doubling); the tower smoke checks
+  that the Antenna has no slider and the tower no tempo channel, and that `ondes?tempo=fast` lists the fast fixture
+  with its tempo and time, lights it in the guide, tunes nothing, and that a second band widens it. Unit 582/582.

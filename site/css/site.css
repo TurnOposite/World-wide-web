@@ -198,6 +198,41 @@ input[type=range]{accent-color:var(--signal)}
 .guide-day{font:600 11px var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);margin:16px 0 4px}
 .tracklist li.guide-day{display:block;border-bottom:0;padding:12px 0 2px}
 .guide li .at{font:12px var(--mono);color:var(--text-dim);min-width:3.4em}
+/* The repertoire (2026-12-07, ui/repertoire.js): a search, the tempo bands and the labels as buttons, the songs that fit
+   with their next airing. A song that fits is lit in Up next and the guide too (.hit). */
+.ondes-rep{margin-top:18px}
+.rep-search{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.rep-q{flex:1 1 240px;min-width:0;background:var(--bg-raise-2);border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--text);
+  font:14px var(--font);padding:8px 12px}
+.rep-q:focus{outline:2px solid var(--signal);outline-offset:1px;border-color:transparent}
+.rep-soon{font-size:13px;color:var(--text-dim);display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.rep-soon input{accent-color:var(--signal)}
+.rep-row-filters{display:grid;grid-template-columns:4.2em 1fr;gap:10px;align-items:start;margin:6px 0}
+.rep-kind{font:600 10.5px/26px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint)}
+.rep-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rep-chip{border:1px solid var(--line);background:transparent;color:var(--text-dim);border-radius:999px;padding:4px 11px;font:12.5px var(--font);cursor:pointer}
+.rep-chip .n{font:11px var(--mono);color:var(--text-faint);margin-left:2px}
+.rep-chip:hover{border-color:#3a4654;color:var(--text)}
+.rep-chip[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--signal-ink);font-weight:600}
+.rep-chip[aria-pressed="true"] .n{color:var(--signal-ink);opacity:.75}
+.rep-chip[data-none]{opacity:.45}
+.rep-say{font-size:13px;color:var(--text-dim);margin:14px 0 4px}
+.rep-list li{grid-template-columns:minmax(9.5em,auto) 1fr auto}
+.rep-when{font:12px var(--mono);color:var(--signal);white-space:nowrap}
+.rep-later .rep-when{color:var(--text-faint)}
+.rep-x{color:var(--text-faint)}
+.rep-tags{display:flex;gap:8px;align-items:baseline;white-space:nowrap}
+.rep-bpm{font:11.5px var(--mono);color:var(--text-dim);font-variant-numeric:tabular-nums}
+.rep-label{font-size:11.5px;color:var(--text-faint)}
+.rep-more{margin:10px 0 0}
+.rep-more:has(> [hidden]){display:none}
+.tracklist li.hit{box-shadow:inset 3px 0 0 var(--signal);padding-left:10px;background:rgba(52,211,153,.06)}
+.tracklist li.hit .t{color:var(--signal)}
+@media (max-width:560px){
+  .rep-list li{grid-template-columns:1fr auto;row-gap:2px}
+  .rep-list .rep-when{grid-column:1 / -1}
+  .rep-row-filters{grid-template-columns:1fr;gap:4px}
+}
 
 /* ---------------------------------------------------------------- queue */
 .queue li{grid-template-columns:auto auto 1fr auto;cursor:default}
@@ -1245,17 +1280,6 @@ h1.echo-name{font-size:clamp(64px,12.5cqw,140px)}
 
 /* The face plate: the display (the streams on one scale, the needle on yours, what it plays) and the knob. */
 .antenna-dial.rx{display:grid;gap:9px;margin:0}
-/* The tempo slider under the dial (BACKLOG W2, 2026-12-07): a fader across the bands, its stops named under it. */
-.antenna-tempo{margin:10px 0 0;padding:9px 12px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(5,7,13,.35)}
-.antenna-tempo[hidden]{display:none}
-.tempo-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
-.tempo-title{font:700 10px/1 var(--w-mono,var(--mono));letter-spacing:.18em;text-transform:uppercase;color:var(--text-dim)}
-.tempo-say{font:12px/1.3 var(--w-mono,var(--mono));color:var(--signal);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tempo-range{width:100%;margin:4px 0 2px;accent-color:var(--signal);cursor:pointer}
-.tempo-stops{display:flex;justify-content:space-between;gap:4px}
-.tempo-stops button{flex:0 0 auto;background:none;border:0;padding:4px 2px;font:11px/1 var(--w-mono,var(--mono));color:var(--text-faint);cursor:pointer}
-.tempo-stops button[aria-pressed="true"]{color:var(--text);text-decoration:underline;text-underline-offset:3px}
-.tempo-stops button:hover{color:var(--signal)}
 .rx-plate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px 14px 8px 8px;
   background:linear-gradient(#1b2238,#121828);border:1px solid var(--w-edge,#2e3858);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .rx-disp{position:relative;overflow:hidden;min-width:0;padding:9px 16px 8px;background:radial-gradient(120% 160% at 50% 0,#0f2438,#05080f 72%);

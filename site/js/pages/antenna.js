@@ -23,7 +23,6 @@
  * with the listeners' join slots at its foot.
  */
 import { ChannelDial } from '../ui/channels.js';
-import { TempoSlider } from '../ui/tempo.js';
 import { TelegraphLine } from '../ui/telegraph.js';
 import { mastSvg, mastHeight } from '../ui/mast.js';
 import { PHONE_MEDIA } from '../world/layout.js';
@@ -46,7 +45,6 @@ export function mount(root, ctx) {
       <section class="antenna-streams" aria-label="Streams">
         <div class="channels antenna-dial" id="anDial" hidden></div>
         <p class="hint antenna-one" id="anOne" hidden>One stream is on air for now: Everything.</p>
-        <div class="antenna-tempo" id="anTempo" hidden></div>
       </section>
       <section class="panel antenna-line" id="anLine"></section>
     </div></div>`;
@@ -92,8 +90,8 @@ export function mount(root, ctx) {
     const ring = e.target.closest('[data-tune]');
     if (ring) dial.tune(ring.dataset.tune);
   });
-  // The tempo slider (BACKLOG W2): under the dial, its positions the tower's tempo bands; hidden on a tower without them.
-  const tempo = new TempoSlider({ root: root.querySelector('#anTempo'), client });
+  // The tempo slider stood under the dial from the morning to the evening of 2026-12-07; Ortis moved the tempo to
+  // Ondes (« the window is already crowded »): it is a search over the repertoire there now (ui/repertoire.js).
   const lineEl = root.querySelector('#anLine');
   const line = new TelegraphLine({ root: lineEl, client, toast });
 
@@ -129,5 +127,5 @@ export function mount(root, ctx) {
   phone.addEventListener?.('change', resize);
   resize();
 
-  return () => { ctx.player?.removeEventListener?.('station', onStation); dial.destroy(); tempo.destroy(); line.destroy(); watch?.disconnect(); watchMast?.disconnect(); phone.removeEventListener?.('change', resize); cancelAnimationFrame(queued); };
+  return () => { ctx.player?.removeEventListener?.('station', onStation); dial.destroy(); line.destroy(); watch?.disconnect(); watchMast?.disconnect(); phone.removeEventListener?.('change', resize); cancelAnimationFrame(queued); };
 }

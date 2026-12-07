@@ -44,7 +44,7 @@ test.after(() => tower.close());
  * router no longer has, fails the first test: place it, on purpose.
  */
 const OPEN = [
-  'GET /collections', 'GET /time', 'GET /health', 'GET /channels', 'GET /station', 'GET /schedule', 'GET /library',
+  'GET /collections', 'GET /time', 'GET /health', 'GET /channels', 'GET /station', 'GET /schedule', 'GET /repertoire', 'GET /library',
   'GET /track/:id/stream', 'GET /track/:id/art', 'GET /queue', 'GET /telegraph',
   // Anyone may write on the line; a key sent along is checked (the host's messages), tested below.
   'POST /telegraph',

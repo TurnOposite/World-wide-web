@@ -309,7 +309,7 @@ class TowerClient extends Emitter {
 
   async get(path) {
     // The programme endpoints answer for one channel; ask for ours.
-    if (this.channel && /^\/api\/(station|queue|schedule)\b/.test(path) && !/[?&]channel=/.test(path)) {
+    if (this.channel && /^\/api\/(station|queue|schedule|repertoire)\b/.test(path) && !/[?&]channel=/.test(path)) {
       path += `${path.includes('?') ? '&' : '?'}channel=${encodeURIComponent(this.channel)}`;
     }
     const sep = path.includes('?') ? '&' : '?';

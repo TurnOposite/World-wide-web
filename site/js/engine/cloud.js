@@ -15,7 +15,7 @@
  * window can move.
  */
 import { Station, publicTrack } from '../lib/schedule.js';
-import { stationPayload, schedulePayload, queuePayload, checkReorder } from '../lib/payloads.js';
+import { stationPayload, schedulePayload, repertoirePayload, queuePayload, checkReorder } from '../lib/payloads.js';
 import { ChannelSet, DEFAULT_CHANNEL_SPEC } from '../lib/channels.js';
 
 /** The channel a control document's legacy `override` (no `channel` field) belongs to. */
@@ -263,6 +263,9 @@ export class CloudEngine {
         if (body.error) return { status: body.status, body: { error: body.error } };
         return { status: 200, body };
       }
+
+      case '/api/repertoire':
+        return { status: 200, body: repertoirePayload(station, { now, days: q.get('days'), tracks: this.main.tracks }) };
 
       case '/api/queue':
         return {

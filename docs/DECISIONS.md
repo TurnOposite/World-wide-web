@@ -4560,3 +4560,32 @@ the stops, so the walk starts from them).
 
 **Revisit if** the Blender pass (his next step, way 3 of the study) brings baked textures: then the shader's job shrinks
 to the air (fog, glow) and the file grows; keep it under ~8 MB with compressed textures.
+
+## 2026-12-07 (evening) — the tempo is a search in Ondes, not a slider on the Antenna
+
+**Context.** The morning's slider (above) tuned three tempo channels from the Antenna. Ortis, the same evening: it is
+out of place on a window already crowded, and he had expected a control that speeds the playing song up or down. He
+asked for at least five tempo categories, a search with filters, the songs that fit highlighted in Ondes « not
+necessarily playing them but just as info », and to see when a song he wants is next on air, days ahead.
+
+**Decision.** The slider and the tempo channels go (channels: `"tempo": true` brings them back). The tempo becomes a
+filter over the repertoire on Ondes: `/api/repertoire` lists the whole library with tempo, label and the next airings
+over 7 days (up to 14) — the programme being a pure function of time, it is the guide's computation over a longer
+window, the same on the tower and in the browser. Six bands, edges from the measured library (75, 90, 105, 120, 140),
+each holding a few hundred songs. The filters live in the address. Drum and bass and breakcore under 110 bpm are
+doubled: the measure hears their kick at half speed, and without it the « fast electronic » he named would be filed
+« slow ».
+
+**A live tempo control — not built, and why.** Speeding up or slowing down the song on air is possible only per
+listener: the browser can play faster or slower (`playbackRate`, pitch kept), but a listener at +10 % is 20 s ahead of
+everyone else after a 3-minute song, which is the one thing this station promises not to do (BRIEF §3, « the same
+second »). Done honestly it would be « your ears only, and you re-join the station at the next song » — a toy beside
+the player, not the station's tempo. A station-wide tempo would change every song's length and so the whole
+programme: every future airing time, the queue, the guide. Asked of Ortis rather than assumed.
+
+**Rejected.** Keeping the channels for a « tune to Fast » button in Ondes (he asked for information, not playing);
+reading the week from `/api/schedule` in four 48-hour calls (≈ 1 MB of slots for a list of ids and times); guessing
+« lyricless » from the label (barber beats and lo-fi are mostly instrumental, not always).
+
+**Revisit if** a voice/no-voice column reaches the label sheet (then a third row of buttons), or a better measure of
+tempo replaces `tempo.json` (then the doubling may go: test it against `statedBpm`'s cases).
