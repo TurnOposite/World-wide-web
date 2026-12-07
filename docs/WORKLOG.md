@@ -4493,3 +4493,42 @@ Ortis, 15:01: « go on » — the next two of the walk's « Next » list (`docs/
   painted boat's own check expects to be), steps (the page goes), and reads the live faces' frame counts.
   Self-test green, full run.
 - **Left for the walk:** the Blender pass (Claude scripting it, or his friend).
+
+## 2026-12-07 (night) — the walk's boat textured in Blender, its objects fixed, the cursor that turns you (Claude, for Ortis)
+
+Ortis, 16:34 (again 23:13): « go for the blender texture with the two looks we have live on the boat, make sure all
+objects make sense in 3D and that the cursor can pan the camera in any direction rather dynamically ».
+
+- **Blender, scripted** (`scripts/boat3d/`: `tiles.py`, `build.py`, `README.md`; the blockout moved there from
+  `site/assets/boat3/boat.glb`, which the site no longer serves). Blender runs as a Python module (`pip install bpy`,
+  Blender 5.3 here); about ten minutes to build both looks, nearly all of it Cycles baking.
+- **The objects, looked at from every side first** (renders round the deck, the cabin, the helm and the mast), and
+  fixed where they did not hold up: the hammock was a curved sheet in the air — it has a thickness, a spreader bar at
+  each end and two ropes up to a brass collar on each of its posts; the awning a thickness; the lamp's cord now reaches
+  the ceiling; the deck and cabin floor were the hull's top face — a surface of their own now (the walk's floor too);
+  the chrome railing both paintings show runs round the gunwale (37 stanchions, a rail and a mid-rail); the hull's
+  underside and a rug doubled under the other are gone. Everything else held: nothing else floats, nothing hangs on
+  nothing.
+- **Two looks from the paintings' palettes**: vaporwave — marble floors and walls, chrome posts, arches and frames, a
+  peach hammock, a white desk, a mahogany hull, pink-white canvas; retro — walnut planks, cream walls, dark-wood frames
+  and beams, a white hammock, a cream desk, a mahogany hull under a cream band, chrome posts. In both: the red lacquer
+  cabinet, brass, the teal cushion, a rug, the books in their colours with gilt bands. Seamless tiles (numpy) for the
+  detail, box-projected in metres, the grain along each piece; each look's light baked (vaporwave's low pink sun and
+  violet sky, retro's high warm sun and pale sky, the lanterns, the lamp) into a lightmap atlas.
+- **The atlas, twice wrong first**: packed by area, the railing's tubes, the books and the wires (thousands of islands
+  with their margins) left the walls 15 % of the atlas, and the light came out blotchy. Weighted per object and packed
+  by bounding box: 44 % used, floors and walls at ~1.8 cm a texel, the walls clean.
+- **The walk** (`walk.js`): loads `boat-<look>.glb` and swaps it when the look changes (each built once); the shader
+  takes the tile, its colour and the baked light; chrome and glass reflect the look's sky (softened, a silver under
+  it); the vaporwave deck keeps its bass grid, retro its inked edges and grain; night still darkens both. The live
+  screens are found by their materials' names (`LIVE_screen`, `LIVE_board`).
+- **Looking, three ways**, the view following each a little behind: the cursor in the outer 14 % of the view turns it
+  that way, corners included, harder nearer the edge (not while it rests on a thing); a drag grabs the view and, thrown, coasts and slows; a click on
+  nothing gives the mouse to the view (a cross in the middle, a click uses what it is on, Esc gives the cursor back,
+  a second Esc settles as before). Up and down to ±1.45 rad (was −1.2…+1.1). The hint says so.
+- **Seen** in headless Chrome from nine places, both looks, by day (`?sky=13:30`) and at night: close to the paintings.
+- **Tests:** `tests/site-walk.test.js` — each look's model under 6 MB with every thing named, the live faces, the light
+  on the second UV set; the edge's push. The `world` smoke walks, then turns at the right edge, throws a drag (a hand's
+  12 ms moves: headless Chrome's own arrive a frame apart, a drag held still), switches to retro and back.
+- **Left:** the friend's hand-made model, if she makes one (the README says what to keep); the cassettes, clock and
+  newspapers are still flat colours on the 3D boat.

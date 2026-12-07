@@ -66,7 +66,9 @@ The Antenna's slider is archived and the tempo channels (`TEMPO_BANDS`) are off 
 shows the line's latest telegram. The first boat (`?boat=1`) is in `archive/first-boat-2026-12-07/`;
 `?boat=1` boards the painted boat.
 Walking the painted boat: W A S D at a stop (`site/js/boat2/walk.js`, three.js vendored in `site/vendor/three/`,
-the blockout in `site/assets/boat3/boat.glb`), both looks as shaders; still near a stop or Esc settles back onto it.
+a model per look textured in Blender, `site/assets/boat3/boat-<look>.glb`, made by `scripts/boat3d/` — its README),
+still near a stop or Esc settles back onto it; the cursor at an edge, a drag (thrown, it coasts) or a click on nothing
+(mouse-look) turns the view.
 
 **New since 2026-11-13.** The telegraph line emptied every morning at 05:00
 Paris until 2026-12-07 (`TELEGRAPH_RESET=05:00` still does; `dailyReset` in `server/lib/telegraph.js`; the

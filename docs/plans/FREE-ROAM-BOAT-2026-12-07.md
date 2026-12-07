@@ -79,5 +79,7 @@ stops stay and are where the walk begins and ends. Built the same day in the pai
 1. ~~The live surfaces on the 3D boat~~ — the laptop and the board, done 2026-12-07 afternoon. The cassettes, the
    clock and the newspapers are still the blockout's flat colours.
 2. ~~The pages opening while walking without the jump back~~ — done 2026-12-07 afternoon: held in front of you.
-3. Blender (way 3): materials per object family (wood, lacquer, brass, awning, paper), light baked in, the 17 things kept
-   as named nodes, exported as one `.glb` under ~8 MB with compressed textures — the same file walk.js loads.
+3. ~~Blender (way 3)~~ — done 2026-12-07 night, scripted (`scripts/boat3d/`): a material per role per look from the
+   paintings, seamless tiles, each look's light baked, the 17 things kept as named nodes; one `.glb` per look (~4.3 MB),
+   swapped by the walk with the look. The objects that did not hold up in 3D fixed in the same script.
+4. The cassettes, the clock and the newspapers on the 3D boat: still flat colours (their own textures, or live).

@@ -465,6 +465,8 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
     }, from, { timeout: 8000 }).catch(() => {});
     await pp.keyboard.up('KeyS');
     await pp.waitForTimeout(600);
+    // its fade in done (a loaded machine draws the first frames of the textured model slowly)
+    await pp.waitForFunction(() => { const c = document.querySelector('.b2-walk'); return c && getComputedStyle(c).opacity === '1'; }, null, { timeout: 5000 }).catch(() => {});
     walked = { tried: true, from, before, ...(await pp.evaluate((s) => {
       const w = window.radioTower.world, k = w.walk || {}, st = { deck: [-0.45, -2.9], door: [0, -0.25], study: [0.35, 4.05], helm: [0, 6.6] }[s] || [0, 0];
       const c = document.querySelector('.b2-walk');
@@ -480,13 +482,47 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
       await pp.mouse.click(lap.x, lap.y);
       await pp.waitForFunction(() => window.radioTower.world.open === 'drawer' && !document.querySelector('.b2-panel').hidden, null, { timeout: 15000 }).catch(() => {});
       walked.opened = await pp.evaluate(() => ({ mode: window.radioTower.world.mode, open: window.radioTower.world.open, path: location.pathname }));
-      await pp.mouse.click(60, 420); // the 3D boat beside the page
+      // back to the boat beside the page: focus out of it (a click there would use whatever the view has turned onto)
+      await pp.mouse.move(640, 430);
+      await pp.evaluate(() => document.activeElement?.blur?.());
       await pp.keyboard.down('KeyD'); await pp.waitForTimeout(500); await pp.keyboard.up('KeyD');
       // the page leaves with its fade (a quarter of a second, longer on a slow machine)
       await pp.waitForFunction(() => document.querySelector('.b2-panel').hidden, null, { timeout: 4000 }).catch(() => {});
       walked.stepped = await pp.evaluate(() => ({ mode: window.radioTower.world.mode, open: window.radioTower.world.open, panel: !document.querySelector('.b2-panel').hidden }));
     }
     walked.live = await pp.evaluate(() => window.radioTower.world.walk?.live);
+    // Looking (Ortis, 2026-12-07: « the cursor can pan the camera in any direction rather dynamically »): the cursor at
+    // the right edge turns you right; a drag thrown keeps turning once let go; the other look brings its own model in.
+    const yawNow = () => pp.evaluate(() => window.radioTower.world.walk?.view?.yaw ?? null);
+    const looking = { model: await pp.evaluate(() => window.radioTower.world.walk?.look) };
+    const y0 = await yawNow();
+    await pp.mouse.move(1272, 430, { steps: 4 });
+    await pp.waitForFunction((y) => (window.radioTower.world.walk?.view?.yaw ?? y) < y - 0.3, y0, { timeout: 8000 }).catch(() => {});
+    looking.edge = +(y0 - await yawNow()).toFixed(2);
+    await pp.mouse.move(640, 430, { steps: 4 });
+    await pp.waitForTimeout(500);
+    // (a throw as a hand makes it, a move every 12 ms: headless Chrome's own mouse arrives a frame apart — ~0.6 s
+    // under software GL — which is a drag held still, and that rightly does not coast)
+    const throwN = await pp.evaluate(() => {
+      const c = document.querySelector('.b2-walk'), r = c.getBoundingClientRect(), y = r.top + r.height * 0.55, x0 = r.left + r.width * 0.4;
+      const ev = (type, x) => c.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, button: 0, buttons: type === 'pointerup' ? 0 : 1, pointerId: 1, pointerType: 'mouse', isPrimary: true }));
+      const spin = (ms) => { const t = performance.now(); while (performance.now() - t < ms); };
+      const v = window.radioTower.world.walk.view;
+      ev('pointerdown', x0);
+      for (let i = 1; i <= 8; i++) { spin(12); ev('pointermove', x0 + i * 20); }
+      ev('pointerup', x0 + 160);
+      return { before: v.yaw, dragged: 160 / r.width * 2 * Math.atan(Math.tan(v.fov * Math.PI / 360) * r.width / r.height) };
+    });
+    await pp.waitForTimeout(1500);
+    looking.thrown = +((await yawNow()) - throwN.before - throwN.dragged).toFixed(2);
+    await pp.mouse.move(640, 430);
+    await pp.click('.b2-looks [data-look="retro"]').catch(() => {});
+    await pp.waitForFunction(() => window.radioTower.world.walk?.look === 'retro', null, { timeout: 30000 }).catch(() => {});
+    looking.swapped = await pp.evaluate(() => window.radioTower.world.walk?.look);
+    await pp.click('.b2-looks [data-look="vaporwave"]').catch(() => {});
+    await pp.waitForFunction(() => window.radioTower.world.walk?.look === 'vaporwave', null, { timeout: 30000 }).catch(() => {});
+    looking.back = await pp.evaluate(() => window.radioTower.world.walk?.look);
+    walked.looking = looking;
     await pp.keyboard.press('Escape');
     await pp.waitForFunction(() => window.radioTower.world.mode === 'stop' && document.querySelector('.b2-walk')?.hidden, null, { timeout: 10000 }).catch(() => {});
     walked.back = await pp.evaluate(() => ({ mode: window.radioTower.world.mode, stop: window.radioTower.world.stop, hidden: document.querySelector('.b2-walk')?.hidden ?? null, err: window.radioTower.world.lastError }));
@@ -498,6 +534,9 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
       walked.live?.screen > 0 && walked.live?.board > 0 && walked.opened?.mode === 'walk' && walked.opened?.open === 'drawer' && walked.opened?.path.endsWith('/playlists')
       && walked.stepped?.mode === 'walk' && walked.stepped?.open === null && walked.stepped?.panel === false,
       JSON.stringify({ lap: walked.lap, live: walked.live, opened: walked.opened, stepped: walked.stepped }));
+    check('…walking, the cursor at the right edge turns you right, a drag thrown keeps turning once let go, and each look brings its own textured model',
+      walked.looking?.model === 'vaporwave' && walked.looking.edge > 0.3 && walked.looking.thrown > 0.15 && walked.looking.swapped === 'retro' && walked.looking.back === 'vaporwave',
+      JSON.stringify(walked.looking));
   } else console.log('SKIP  walking the boat: no WebGL here');
   await pp.click('.b2-brand', { timeout: 15000 }).catch(() => {});
   await pp.waitForFunction(() => !window.radioTower.world?.version && getComputedStyle(document.querySelector('.w-root')).display !== 'none' && document.querySelector('.w-root .w-box .page'), null, { timeout: 30000 }).catch(() => {});

@@ -312,7 +312,7 @@ export function mountBoat2({ router, player = null }) {
       <div class="b2-stops" role="group" aria-label="Places on the boat"></div>
       <div class="b2-things" role="group" aria-label="Things here"></div>
     </nav>
-    <p class="b2-walkhint" aria-hidden="true"><span class="b2-wh-stop"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span><span class="b2-wh-walk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · drag to look · stand still at a place, or <kbd>Esc</kbd></span></p>
+    <p class="b2-walkhint" aria-hidden="true"><span class="b2-wh-stop"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span><span class="b2-wh-walk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · the cursor at an edge, or a drag, turns you · click on nothing and the mouse looks · stand still at a place, or <kbd>Esc</kbd></span><span class="b2-wh-lock"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · the mouse looks · click what the cross is on · <kbd>Esc</kbd> gives the cursor back</span></p>
     <p class="b2-say" aria-live="polite"></p>`;
   document.getElementById('minibar').before(root);
   const $ = (s) => root.querySelector(s);
@@ -1381,7 +1381,7 @@ export function mountBoat2({ router, player = null }) {
     mode = 'walk';
     paintDock();
     requestAnimationFrame(() => walk.canvas.classList.add('on'));
-    sayIt('Walking: W A S D to move, drag to look, Esc for the nearest place.');
+    sayIt('Walking: W A S D to move, the cursor at an edge or a drag to look, a click on nothing for mouse-look, Esc for the nearest place.');
   }
   /** Back onto stop `s`, looking `v`: its painting is drawn again under the walk, which fades out. */
   function exitWalk(s, v) {
@@ -1720,7 +1720,9 @@ export function mountBoat2({ router, player = null }) {
     /** The walk (walk.js), once a first step has loaded it: where you are, how many draws a frame, its things. */
     /** Where a thing can be clicked while walking (walk.js spotOf), for the smoke's real click. */
     walkSpot(id) { return walk?.active ? walk.spotOf(id) : null; },
-    get walk() { return walk ? { active: walk.active, position: walk.position, view: walk.view, draws: walk.draws, things: walk.things, live: walk.live, floors: walk.floors, solids: walk.solids, loading: walkStarting } : (walkStarting ? { loading: true } : null); },
+    get walk() { return walk ? { active: walk.active, position: walk.position, view: walk.view, draws: walk.draws, things: walk.things, live: walk.live, floors: walk.floors, solids: walk.solids, look: walk.look, locked: walk.locked, loading: walkStarting } : (walkStarting ? { loading: true } : null); },
+    /** While walking: stand at `p` looking `v` at once (the self-test's and the screenshots' way round the boat). */
+    walkPut(p, v) { if (mode === 'walk') walk?.put(p, v); },
     get held() { return held ? held.i : null; },
     get papers() { return rigsFor('door', look).papers?.map((p) => p.item?.route || null) || []; },
     get sky() { return sky; },

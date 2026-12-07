@@ -4589,3 +4589,48 @@ reading the week from `/api/schedule` in four 48-hour calls (≈ 1 MB of slots f
 
 **Revisit if** a voice/no-voice column reaches the label sheet (then a third row of buttons), or a better measure of
 tempo replaces `tempo.json` (then the doubling may go: test it against `statedBpm`'s cases).
+
+## 2026-12-07 (night) — the walk's boat is textured in Blender, one model per look, its light baked
+
+**Context.** Ortis: « go for the blender texture with the two looks we have live on the boat, make sure all objects make
+sense in 3D and that the cursor can pan the camera in any direction rather dynamically ». Until now the walk drew the
+untextured blockout in flat colours, styled by its shader.
+
+**Decision.** Blender, run as a Python module (`pip install bpy`), builds two models from the blockout:
+`site/assets/boat3/boat-vaporwave.glb` and `boat-retro.glb` (`scripts/boat3d/`, its README). Each surface has a role
+(floor, wall, chrome, walnut …) and each role a material per look taken from the live paintings; seamless tiles carry
+the materials' detail; each look's light (its sun, its sky, the lanterns) is baked by Cycles into a lightmap on a second
+UV set. The walk loads the model of the look on air and swaps it when the look changes. The objects that did not hold
+up in 3D were fixed in the same script (the hammock hung on ropes, the awning given a thickness, the lamp's cord
+reaching the ceiling, the floor separated from the hull, the paintings' chrome railing added).
+
+**Why two files and not one with two sets of textures.** A file per look keeps each one a plain glTF that Blender, or
+Ortis's friend, opens and edits as it is; switching looks while walking is a second download once (cached after). Each
+is ~5 MB: geometry with two UV sets ~2.5 MB, tiles ~1 MB, lightmap ~1 MB. The test's budget moves from 4 MB for the one
+blockout to 6 MB a look: the walk is a desktop thing (no keyboard, no walk) and nothing of it loads before a step.
+
+**Blender is a build tool, not a dependency.** Nothing of it runs on the tower or in the browser — like ffmpeg for the
+audio fixtures. The committed `.glb` files are what is served; the script is how to make them again.
+
+**The tiles are drawn in numpy, not in Blender's nodes**, because they must repeat without a seam and Blender's noise
+does not tile; Blender lays them, lays the lightmap, bakes and exports.
+
+**The lightmap atlas is weighted.** Packed by area alone, the railing's tubes, the 200 books and the wires — thousands
+of small islands, each with its margin — left the decks and walls a corner of the atlas. Each object's share is
+weighted (walls, decks, ceilings 1; furniture 0.7; small things 0.3; tubes and ropes 0.12), then packed by bounding
+box with 2-pixel margins: ~44 % of the atlas used, the floors at about 1.5 cm a texel.
+
+**Looking.** Three ways, the view following each a little behind (critically damped, ~16 /s) so it has weight: the
+cursor in the outer 14 % of the view turns it that way, any way and the corners, harder the nearer the edge (eased in
+and out), except while it rests on a thing — brought onto one near an edge, it is there to be clicked; a drag grabs the view and, thrown, coasts and slows; a click on nothing gives the mouse to the view (pointer
+lock, a cross in the middle, a click uses what the cross is on, Esc gives the cursor back — and only that: a second Esc
+settles as before). Up and down to ±1.45 rad. Not beside an open page: that click is the page's.
+
+**Rejected.** One texture atlas with everything baked into it (colour and light): at 4096 px a texel is ~8 mm of wall —
+soft up close, where the tiles stay sharp at any distance. Draco or meshopt compression: each needs a decoder shipped
+with the site, more than the bytes it saves at this size. Edge-turning alone (no pointer lock): picking a thing near an
+edge would turn you away from it; with mouse-look as well, either suits.
+
+**Revisit if** the friend's hand-made model arrives (the walk takes any glTF with the things' names and the two
+`LIVE_` materials; without a second UV set it falls back to its own light), or the files must shrink (quantize the
+normals and the lightmap UVs: KHR_mesh_quantization, which the loader reads without a decoder).

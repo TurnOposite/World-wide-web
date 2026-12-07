@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { THING_OF_NODE, thingOfName, stepOf, nearestStop, SPEED, RUN, WALK_KEYS } from '../site/js/boat2/walk.js';
+import { THING_OF_NODE, thingOfName, stepOf, nearestStop, edgePush, SPEED, RUN, WALK_KEYS, MODEL, LIVE_FACES, EDGE } from '../site/js/boat2/walk.js';
 import { THINGS, STOPS } from '../site/js/boat2/world.js';
 
 test('the blockout\'s things are the painted boat\'s things', () => {
@@ -55,5 +55,43 @@ test('three.js is vendored whole, loaded by a relative path, and only when a fir
     const src = fs.readFileSync(new URL(`../site/vendor/three/${f}`, import.meta.url), 'utf8');
     assert.doesNotMatch(src, /from 'three'/, `${f}: no bare specifier (there is no import map and no bundler)`);
   }
-  assert.ok(fs.statSync(new URL('../site/assets/boat3/boat.glb', import.meta.url)).size < 4_000_000, 'the model stays small');
+});
+
+/** The JSON of a .glb (its first chunk). */
+function glbJson(url) {
+  const b = fs.readFileSync(url);
+  assert.equal(b.readUInt32LE(0), 0x46546c67, 'a glb');
+  const len = b.readUInt32LE(12);
+  return JSON.parse(b.subarray(20, 20 + len).toString('utf8'));
+}
+
+test('each look has its model: small, its things named, its live faces, its light baked', () => {
+  assert.deepEqual(Object.keys(MODEL).sort(), ['retro', 'vaporwave']);
+  for (const [look, file] of Object.entries(MODEL)) {
+    const url = new URL(`../site/assets/boat3/${file}`, import.meta.url);
+    assert.ok(fs.statSync(url).size < 6_000_000, `${look}: the model stays under 6 MB`);
+    const js = glbJson(url);
+    const things = new Set(js.nodes.map((n) => thingOfName(n.name)).filter(Boolean));
+    for (const id of Object.values(THING_OF_NODE)) assert.ok(things.has(id), `${look}: ${id} is still named`);
+    const names = js.materials.map((m) => m.name);
+    for (const face of Object.values(LIVE_FACES)) assert.ok(names.includes(face), `${look}: ${face}`);
+    for (const m of js.materials) {
+      assert.equal(m.occlusionTexture?.texCoord, 1, `${look}: ${m.name} has the baked light on the second UV set`);
+    }
+    const prims = js.meshes.flatMap((m) => m.primitives);
+    assert.ok(prims.every((p) => p.attributes.TEXCOORD_0 !== undefined && p.attributes.TEXCOORD_1 !== undefined), `${look}: two UV sets everywhere`);
+  }
+  assert.ok(!fs.existsSync(new URL('../site/assets/boat3/boat.glb', import.meta.url)), 'the untextured blockout is not served any more');
+});
+
+test('the cursor turns the view only near an edge, harder the nearer, each way', () => {
+  assert.equal(edgePush(0.5), 0);
+  assert.equal(edgePush(EDGE + 0.01), 0);
+  assert.equal(edgePush(1 - EDGE - 0.01), 0);
+  assert.equal(edgePush(0), -1);
+  assert.equal(edgePush(1), 1);
+  assert.ok(edgePush(0.02) < edgePush(0.08) && edgePush(0.08) < 0, 'left: harder nearer the edge');
+  assert.ok(edgePush(0.98) > edgePush(0.92) && edgePush(0.92) > 0, 'right: harder nearer the edge');
+  assert.equal(edgePush(-0.3), -1, 'past the edge is the edge');
+  assert.equal(edgePush(1.4), 1);
 });
