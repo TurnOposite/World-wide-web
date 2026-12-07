@@ -1172,8 +1172,9 @@ export function mountBoat2({ router, player = null }) {
     void box.offsetHeight;
   }
   async function openPanel(id) {
-    // without WebGL there is no surface to lay a page on: every page is held
-    const t = thing(id), pg = gl ? pageOf(id) : { on: 'held', skin: 'card' };
+    // without WebGL there is no surface to lay a page on: every page is held; walking, neither (the painting's
+    // surfaces are where the stops see them)
+    const t = thing(id), pg = gl && mode !== 'walk' ? pageOf(id) : { on: 'held', skin: 'card' };
     openId = id;
     lastFace = id;
     st[id].open.to = 1;
@@ -1195,8 +1196,7 @@ export function mountBoat2({ router, player = null }) {
       placeSurface();
       panel.classList.add('in');
     } else {
-      const to = heldAim(id);
-      aim(to);
+      if (mode !== 'walk') aim(heldAim(id));
       await new Promise((r) => setTimeout(r, reduced ? 0 : 160));
       if (seq !== goSeq || openId !== id) return;
       panel.removeAttribute('style');
@@ -1236,6 +1236,15 @@ export function mountBoat2({ router, player = null }) {
   }
   async function goToThing(id, { panel: wantPanel = true } = {}) {
     const t = thing(id), seq = ++goSeq;
+    // Walking, a page opens where you stand, held in front of you (2026-12-07): no jump back to its stop. What has no
+    // page to hold (the lever, the helm, the bare deck) still takes you to its stop.
+    if (mode === 'walk' && wantPanel && t.route && !t.act) {
+      currentId = id;
+      if (openId && openId !== id) closePanel();
+      putBack();
+      await openPanel(id);
+      return;
+    }
     if (mode === 'walk') exitWalk(t.stop, viewOf(t.stop));
     currentId = id;
     if (openId && openId !== id) closePanel();
@@ -1339,10 +1348,27 @@ export function mountBoat2({ router, player = null }) {
     try {
       walk ||= await (walkLoad ||= import('./walk.js').then((m) => m.createWalk({
         root, stops: STOPS,
-        host: () => ({ look, bass: clamp(bass + flash, 0, 1.5), dark: sky.dark, reduced }),
+        host: () => ({
+          look, bass: clamp(bass + flash, 0, 1.5), dark: sky.dark, reduced,
+          panelOpen: Boolean(openId),
+          // keys typed into the open page are the page's
+          owns: (el) => Boolean(openId) && el instanceof Node && panel.contains(el),
+        }),
         onSettle: (s, v) => exitWalk(s, v),
-        onUse: (id) => { const t = thing(id); if (!t) return; exitWalk(t.stop, viewOf(t.stop)); activate(id); },
+        // a thing used while walking opens where you stand (goToThing); the lever pulls; the helm takes you out
+        onUse: (id) => activate(id),
         onHover: (id, x, y) => showTip(id && thing(id) ? { id } : null, x, y),
+        onStep: () => { if (openId) { closePanel(); sayIt('Put down. Walking on.'); } },
+        onEscape: () => { closePanel(); sayIt('Put down.'); },
+        // the laptop and the departures board, live on the 3D boat: the painters the stops use
+        live: {
+          screen: (c) => {
+            const t = player?.onAir;
+            const pos = player?.livePosition?.() ?? 0, dur = t ? (t.endsAt - t.startsAt) / 1000 : 0;
+            paint.screen(c, look, { title: t?.title || '', artist: t?.artist || '', stream: streams.length > 1 ? nameOf(client?.channel ?? onAirSlug) : '', progress: dur ? pos / dur : 0, bass, t: worldT });
+          },
+          board: (c) => paint.board(c, look, boardRows, Math.min(1, boardFlip)),
+        },
       })));
     } catch (e) {
       lastError = String(e?.stack || e); walkLoad = null;
@@ -1692,7 +1718,9 @@ export function mountBoat2({ router, player = null }) {
     get lever() { return lever.to; },
     get drawer() { return st.drawer.open.x; },
     /** The walk (walk.js), once a first step has loaded it: where you are, how many draws a frame, its things. */
-    get walk() { return walk ? { active: walk.active, position: walk.position, view: walk.view, draws: walk.draws, things: walk.things, floors: walk.floors, solids: walk.solids, loading: walkStarting } : (walkStarting ? { loading: true } : null); },
+    /** Where a thing can be clicked while walking (walk.js spotOf), for the smoke's real click. */
+    walkSpot(id) { return walk?.active ? walk.spotOf(id) : null; },
+    get walk() { return walk ? { active: walk.active, position: walk.position, view: walk.view, draws: walk.draws, things: walk.things, live: walk.live, floors: walk.floors, solids: walk.solids, loading: walkStarting } : (walkStarting ? { loading: true } : null); },
     get held() { return held ? held.i : null; },
     get papers() { return rigsFor('door', look).papers?.map((p) => p.item?.route || null) || []; },
     get sky() { return sky; },

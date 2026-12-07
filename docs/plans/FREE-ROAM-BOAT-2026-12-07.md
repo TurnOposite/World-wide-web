@@ -76,9 +76,8 @@ stops stay and are where the walk begins and ends. Built the same day in the pai
 
 ## Next, for the walk
 
-1. The live surfaces on the 3D boat: the laptop's screen (what is on air), the board, the cassettes — the canvases
-   `boat2.js` already draws, as textures on the blockout's meshes.
-2. The pages opening on their things while walking, without the jump back to the stop (today a thing clicked takes you
-   to its stop, then opens, as the dock does).
+1. ~~The live surfaces on the 3D boat~~ — the laptop and the board, done 2026-12-07 afternoon. The cassettes, the
+   clock and the newspapers are still the blockout's flat colours.
+2. ~~The pages opening while walking without the jump back~~ — done 2026-12-07 afternoon: held in front of you.
 3. Blender (way 3): materials per object family (wood, lacquer, brass, awning, paper), light baked in, the 17 things kept
    as named nodes, exported as one `.glb` under ~8 MB with compressed textures — the same file walk.js loads.

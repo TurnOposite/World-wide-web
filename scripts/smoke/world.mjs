@@ -442,8 +442,8 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
   } else console.log('SKIP  a cassette out of the drawer: no WebGL here, so no painting to click in');
   // Walking (walk.js, Ortis 2026-12-07: « move away from [the stops] with WASD »): W at a stop loads the 3D boat over
   // the painting and walks you forward; the things are there to point at; Esc settles you back onto the nearest stop
-  // and its painting. Real keys, as a listener presses them. (Headless Chrome draws few frames a second and walk.js caps
-  // each frame's step, so a second and a half of S is a third of a metre or more here, two on a laptop.)
+  // and its painting. Real keys, as a listener presses them. (Headless Chrome draws few frames a second, fewer under
+  // the full self-test's load, and walk.js caps each frame's step: S is held until it has walked you, not for a time.)
   let walked = { tried: false };
   if (paint2.by === 'painting') {
     await pp.keyboard.press('Escape'); // the cassette goes back
@@ -458,7 +458,11 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
     // S, back toward the cabin: from the deck there is a desk in front and two metres of deck behind
     await pp.keyboard.down('KeyS');
     await pp.waitForFunction(() => window.radioTower.world.walk?.active, null, { timeout: 45000 }).catch(() => {});
-    await pp.waitForTimeout(1500);
+    // held until it has carried you half a metre (up to 8 s): a loaded headless machine draws few frames
+    await pp.waitForFunction((s) => {
+      const k = window.radioTower.world.walk, st = { deck: [-0.45, -2.9], door: [0, -0.25], study: [0.35, 4.05], helm: [0, 6.6] }[s] || [0, 0];
+      return k?.position && Math.hypot(k.position[0] - st[0], k.position[2] - st[1]) > 0.5;
+    }, from, { timeout: 8000 }).catch(() => {});
     await pp.keyboard.up('KeyS');
     await pp.waitForTimeout(600);
     walked = { tried: true, from, before, ...(await pp.evaluate((s) => {
@@ -467,6 +471,22 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
       return { mode: w.mode, active: k.active, moved: k.position ? +Math.hypot(k.position[0] - st[0], k.position[2] - st[1]).toFixed(2) : 0, draws: k.draws, things: k.things?.length || 0,
         floors: k.floors, solids: k.solids, shown: Boolean(c) && !c.hidden && getComputedStyle(c).opacity === '1', err: w.lastError };
     }, from)) };
+    // a thing clicked while walking opens where you stand (no jump back to its stop); a step puts the page down.
+    // The drawer: its page is Playlists, where the painted boat's own check below expects to be when it leaves.
+    const lap = await pp.evaluate(() => window.radioTower.world.walkSpot('drawer'));
+    walked.lap = lap ? 'seen' : 'out of sight';
+    if (lap) {
+      await pp.mouse.move(lap.x, lap.y, { steps: 3 });
+      await pp.mouse.click(lap.x, lap.y);
+      await pp.waitForFunction(() => window.radioTower.world.open === 'drawer' && !document.querySelector('.b2-panel').hidden, null, { timeout: 15000 }).catch(() => {});
+      walked.opened = await pp.evaluate(() => ({ mode: window.radioTower.world.mode, open: window.radioTower.world.open, path: location.pathname }));
+      await pp.mouse.click(60, 420); // the 3D boat beside the page
+      await pp.keyboard.down('KeyD'); await pp.waitForTimeout(500); await pp.keyboard.up('KeyD');
+      // the page leaves with its fade (a quarter of a second, longer on a slow machine)
+      await pp.waitForFunction(() => document.querySelector('.b2-panel').hidden, null, { timeout: 4000 }).catch(() => {});
+      walked.stepped = await pp.evaluate(() => ({ mode: window.radioTower.world.mode, open: window.radioTower.world.open, panel: !document.querySelector('.b2-panel').hidden }));
+    }
+    walked.live = await pp.evaluate(() => window.radioTower.world.walk?.live);
     await pp.keyboard.press('Escape');
     await pp.waitForFunction(() => window.radioTower.world.mode === 'stop' && document.querySelector('.b2-walk')?.hidden, null, { timeout: 10000 }).catch(() => {});
     walked.back = await pp.evaluate(() => ({ mode: window.radioTower.world.mode, stop: window.radioTower.world.stop, hidden: document.querySelector('.b2-walk')?.hidden ?? null, err: window.radioTower.world.lastError }));
@@ -474,6 +494,10 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
       walked.active && walked.mode === 'walk' && walked.moved > 0.3 && walked.shown && walked.things >= 14 && walked.floors > 0 && walked.draws > 0 && walked.draws < 400 && !walked.err
       && walked.back.mode === 'stop' && ['deck', 'door', 'study', 'helm'].includes(walked.back.stop) && walked.back.hidden === true && !walked.back.err,
       JSON.stringify(walked));
+    check('…walking, the laptop and the departures board are live on the 3D boat, a thing clicked opens its page where you stand, and a step puts it down',
+      walked.live?.screen > 0 && walked.live?.board > 0 && walked.opened?.mode === 'walk' && walked.opened?.open === 'drawer' && walked.opened?.path.endsWith('/playlists')
+      && walked.stepped?.mode === 'walk' && walked.stepped?.open === null && walked.stepped?.panel === false,
+      JSON.stringify({ lap: walked.lap, live: walked.live, opened: walked.opened, stepped: walked.stepped }));
   } else console.log('SKIP  walking the boat: no WebGL here');
   await pp.click('.b2-brand', { timeout: 15000 }).catch(() => {});
   await pp.waitForFunction(() => !window.radioTower.world?.version && getComputedStyle(document.querySelector('.w-root')).display !== 'none' && document.querySelector('.w-root .w-box .page'), null, { timeout: 30000 }).catch(() => {});

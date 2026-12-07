@@ -4471,3 +4471,25 @@ I want to be able to see it's live in 4 days ».
   guide airing for airing; the bands have no gap; the filters and the address; the doubling); the tower smoke checks
   that the Antenna has no slider and the tower no tempo channel, and that `ondes?tempo=fast` lists the fast fixture
   with its tempo and time, lights it in the guide, tunes nothing, and that a second band widens it. Unit 582/582.
+
+## 2026-12-07 (afternoon) — the walk: live screens, pages where you stand (Claude, for Ortis)
+
+Ortis, 15:01: « go on » — the next two of the walk's « Next » list (`docs/plans/FREE-ROAM-BOAT-2026-12-07.md`).
+
+- **Live screens on the 3D boat** (`walk.js` `live`, `boat2.js`): the blockout's laptop and departures board carry a
+  picture of a screen (with the deck's planks and the chart, its only textures); walking, the boat's own painters
+  (`paint.screen`, `paint.board`) draw on canvases in their place — what is on air with its progress and level, and the
+  next five tracks with their times. The laptop every 80 ms, the board every 400 ms. First drawn upside down (the
+  loader's glTF setting, `flipY: false`, is wrong for a canvas on these faces): set right, seen in both looks.
+- **A page opens where you stand:** a thing clicked while walking opens its page held in front of you (the « held »
+  layout, as without WebGL), with no jump back to its stop; the 3D boat stays behind it. A W A S D step from the boat
+  (not from inside the page, whose keys are its own) puts the page down and walks on; Esc puts it down first, then
+  settles. Reading a page near a stop does not settle you. The lever still pulls, the helm still takes you out.
+- **Settling** is gentler: within 0.4 m (was 0.55) and still for 0.8 s (was 0.42), and turning on the spot (← →) is
+  looking around, not standing still — a short step no longer pulls you straight back.
+- The key hint hides while a page is open (it sat under « Put it down »).
+- **Tests:** the `world` part's walk now holds S until it has carried you half a metre (a fixed time walked 0.1 m under
+  the full run's load), then clicks the drawer while walking (its page opens, still walking, at /playlists — where the
+  painted boat's own check expects to be), steps (the page goes), and reads the live faces' frame counts.
+  Self-test green, full run.
+- **Left for the walk:** the Blender pass (Claude scripting it, or his friend).

@@ -29,9 +29,9 @@ export const thingOfName = (name) => THING_OF_NODE[/^(\d\d)[ _]/.exec(String(nam
 export const SPEED = 1.5;
 export const RUN = 2.6;
 /** How close (metres, on the deck's plane) to a stop's spot the walk settles onto it, once you stand still. */
-export const SETTLE_RADIUS = 0.55;
+export const SETTLE_RADIUS = 0.4;
 /** How long you stand still before it settles. */
-export const SETTLE_MS = 420;
+export const SETTLE_MS = 800;
 /** The body: its radius against walls, and the eye above the floor. */
 export const RADIUS = 0.26;
 
@@ -81,7 +81,7 @@ void main(){
 const FS = `
 precision highp float;
 varying vec3 vW; varying vec3 vN; varying vec2 vUv;
-uniform vec3 uColor; uniform float uOpacity; uniform float uUnlit; uniform float uHasMap; uniform sampler2D uMap;
+uniform vec3 uColor; uniform float uOpacity; uniform float uUnlit; uniform float uHasMap; uniform sampler2D uMap; uniform float uScreen;
 uniform float uLook; uniform float uTime; uniform float uBass; uniform float uDark; uniform float uHi;
 uniform vec3 uEye; uniform vec3 uFog; uniform float uFogNear; uniform float uFogFar;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -122,6 +122,8 @@ void main(){
     col *= mix(1.0, 0.6, uDark);
   }
   if (uUnlit > 0.5) col = mix(col, base * 1.25 + vec3(0.15), 0.75);
+  // a live screen (the laptop, the board) gives its own light: drawn as painted, dimmed a little at night
+  if (uScreen > 0.5) col = base / 1.07 * mix(1.0, 0.8, uDark);
   col += vec3(1.0, 0.85, 0.4) * uHi * (0.22 + 0.08 * sin(uTime * 5.0));
   float fz = smoothstep(uFogNear, uFogFar, length(uEye - vW));
   col = mix(col, uFog, fz);
@@ -182,8 +184,13 @@ const FOG = { vaporwave: [0.62, 0.3, 0.62], retro: [0.86, 0.82, 0.7] };
  * @param {(stop: string, view: object) => void} o.onSettle   settled onto a stop: the painting takes over
  * @param {(thing: string) => void} o.onUse                    a thing clicked while walking
  * @param {(thing: string|null, x: number, y: number) => void} o.onHover
+ * @param {() => void} [o.onStep]   a step taken: the boat puts down an open page
+ * @param {() => void} [o.onEscape] Esc with a page open: the boat puts it down (without a page, Esc settles)
+ * @param {{ screen?: (c: HTMLCanvasElement) => void, board?: (c: HTMLCanvasElement) => void }} [o.live]
+ *   the boat's own painters (paint.js) for the laptop's screen and the departures board, drawn onto the blockout's
+ *   two textured faces while walking
  */
-export async function createWalk({ root, stops, host, onSettle, onUse, onHover }) {
+export async function createWalk({ root, stops, host, onSettle, onUse, onHover, onStep, onEscape, live = {} }) {
   const THREE = await import('../../vendor/three/three.module.min.js');
   const { GLTFLoader } = await import('../../vendor/three/GLTFLoader.js');
   const { mergeGeometries } = await import('../../vendor/three/BufferGeometryUtils.js');
@@ -217,7 +224,7 @@ export async function createWalk({ root, stops, host, onSettle, onUse, onHover }
     const m = new THREE.ShaderMaterial({
       vertexShader: VS, fragmentShader: FS,
       uniforms: { ...shared, uColor: { value: c.clone() }, uOpacity: { value: src?.opacity ?? 1 }, uUnlit: { value: unlit ? 1 : 0 },
-        uHasMap: { value: src?.map ? 1 : 0 }, uMap: { value: src?.map || null }, uHi: { value: 0 } },
+        uHasMap: { value: src?.map ? 1 : 0 }, uMap: { value: src?.map || null }, uHi: { value: 0 }, uScreen: { value: 0 } },
       transparent: (src?.opacity ?? 1) < 0.99, side: THREE.DoubleSide, depthWrite: (src?.opacity ?? 1) >= 0.99,
     });
     m.userData.hi = hi;
@@ -269,6 +276,26 @@ export async function createWalk({ root, stops, host, onSettle, onUse, onHover }
   }
   scene.add(world);
 
+  // The live faces: the blockout's laptop and board carry a picture of a screen (their only textures besides the deck
+  // and the chart); the boat's painters draw on a canvas of the same proportions in its place, so the UVs fit.
+  const lives = [];
+  for (const [kind, thingId, w, h] of [['screen', 'laptop', 512, 302], ['board', 'board', 640, 415]]) {
+    if (typeof live[kind] !== 'function') continue;
+    const m = (hiMats.get(thingId) || []).find((x) => x.uniforms.uHasMap.value > 0);
+    if (!m) continue;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const tex = new THREE.CanvasTexture(c);
+    // (the blockout's screen faces take a canvas the right way up flipped as WebGL flips by default — seen upside
+    // down with the loader's own setting, 2026-12-07)
+    tex.flipY = true;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    m.uniforms.uMap.value = tex;
+    m.uniforms.uScreen.value = 1;
+    lives.push({ kind, c, tex, every: kind === 'screen' ? 80 : 400, last: 0, frames: 0 });
+  }
+
   // the sky, and the lake where the blockout has none
   const skyMat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: SKY_FS, uniforms: shared, side: THREE.BackSide, depthWrite: false });
   const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), skyMat);
@@ -310,11 +337,17 @@ export async function createWalk({ root, stops, host, onSettle, onUse, onHover }
   let still = 0, settling = null, active = false, drag = null, hovered = null;
   const typing = (t) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   const onKey = (e) => {
-    if (!active || typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!active || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.type === 'keydown') {
-      if (WALK_KEYS.has(e.code) || e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); keys.add(e.code); settling = null; }
+      // keys typed into an open page are the page's (its scroll, its links); a key from anywhere else walks
+      if (typing(e.target) || host().owns?.(e.target)) return;
+      if (WALK_KEYS.has(e.code) || e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+        e.preventDefault();
+        if (WALK_KEYS.has(e.code) && host().panelOpen) onStep?.();
+        keys.add(e.code); settling = null;
+      }
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.add('Shift');
-      if (e.key === 'Escape') { e.preventDefault(); settleNearest(); }
+      if (e.key === 'Escape') { e.preventDefault(); if (host().panelOpen) onEscape?.(); else settleNearest(); }
     } else {
       keys.delete(e.code);
       if (e.key === 'Shift') keys.delete('Shift');
@@ -416,10 +449,18 @@ export async function createWalk({ root, stops, host, onSettle, onUse, onHover }
       // up a step or down one, never onto furniture: a floor more than 0.3 m above where you stand is ignored
       const f = floorAt(pos.x, pos.z, pos.y - eyeH);
       if (f !== null && f - (pos.y - eyeH) < 0.3) pos.y += (f + eyeH - pos.y) * Math.min(1, dt * 10);
-    } else if (!drag) {
+    } else if (keys.has('ArrowLeft') || keys.has('ArrowRight')) {
+      still = 0; // turning on the spot is looking around, not standing still to settle
+    } else if (!drag && !h.panelOpen) {
+      // (reading a page near a stop is not standing still to settle)
       still += dt * 1000;
       const n = nearestStop(stops, [pos.x, pos.y, pos.z]);
       if (still > SETTLE_MS && n && n.d < SETTLE_RADIUS && n.d > 0.001) settleOnto(n.id);
+    }
+    for (const l of lives) {
+      if (now - l.last < l.every) continue;
+      l.last = now;
+      try { live[l.kind](l.c); l.tex.needsUpdate = true; l.frames++; } catch { /* a painter's slip costs one frame */ }
     }
     camera.position.copy(pos);
     camera.rotation.set(view.pitch, view.yaw, 0);
@@ -456,6 +497,29 @@ export async function createWalk({ root, stops, host, onSettle, onUse, onHover }
     get draws() { return renderer.info.render.calls; },
     get things() { return [...hiMats.keys()]; },
     get bounds() { return [hull.min.toArray(), hull.max.toArray()]; },
+    /** How many times each live face has been drawn. */
+    get live() { return Object.fromEntries(lives.map((l) => [l.kind, l.frames])); },
+    /**
+     * Where thing `id` can be clicked now, in the page's pixels: its middle projected, then the nearest point around
+     * it that a click there would pick (picking as the pointer does). null when it is out of sight.
+     */
+    spotOf(id) {
+      const meshes = world.children.filter((o) => o.userData.thing === id);
+      if (!meshes.length) return null;
+      const b = new THREE.Box3();
+      meshes.forEach((o) => b.expandByObject(o));
+      const c = b.getCenter(new THREE.Vector3()).project(camera);
+      const r = cv.getBoundingClientRect();
+      const cx = (c.x + 1) / 2 * r.width, cy = (1 - c.y) / 2 * r.height;
+      for (let ring = 0; ring <= 60; ring += 6) {
+        for (let a = 0; a < (ring ? 12 : 1); a++) {
+          const x = cx + ring * Math.cos(a * Math.PI / 6), y = cy + ring * Math.sin(a * Math.PI / 6);
+          if (x < 0 || y < 0 || x > r.width || y > r.height) continue;
+          if (pick({ clientX: r.left + x, clientY: r.top + y }) === id) return { x: r.left + x, y: r.top + y };
+        }
+      }
+      return null;
+    },
     get floors() { return floors.length; },
     get solids() { return solids.length; },
   };
