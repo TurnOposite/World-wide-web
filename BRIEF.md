@@ -73,9 +73,17 @@ Corollaries that fall out of this and must be preserved:
 ## 4. Standing rules for anyone working here
 
 1. **Read this file, then `docs/DECISIONS.md`, before writing code.**
-2. **Run `bash scripts/build-test.sh` before and after every change.** It boots a
-   real server against generated audio and drives a real browser. If it was green
-   before your change and red after, your change is wrong — not the test.
+2. **Run the self-test before and after every change.** It boots a real server
+   against generated audio and drives a real browser. If it was green before your
+   change and red after, your change is wrong — not the test. **On Ortis's laptop,
+   run the part the change touches; GitHub runs all of it** (Ortis, 2026-12-07:
+   « run only part of the self-test on the laptop, the relevant part, and leave
+   the full to GitHub »): `SITE_SMOKE_ONLY=<parts> bash scripts/build-test.sh`
+   (parts: `pages`, `world`, `phone`, `dist`, `tower` — `scripts/site-smoke.mjs`),
+   or `npm test` alone for a change no browser loads. The full
+   `bash scripts/build-test.sh` runs on the branch on GitHub (`.github/workflows/ci.yml`),
+   and nothing reaches `main` that is not green there. A machine with time and a
+   browser to spare (a cloud session) may still run all of it.
 3. **Never commit audio files.** The library lives outside the repo (`MUSIC_DIR`).
 4. **The Pi is the constraint.** Assume a Pi Zero 2 W: 512MB RAM, slow USB I/O.
    No transcoding on request. No loading the library into memory twice. If a

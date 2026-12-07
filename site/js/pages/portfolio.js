@@ -31,8 +31,8 @@ export async function mount(root, ctx) {
     return;
   }
   const room = ROOMS[ctx.params.room] ? ctx.params.room : 'library';
-  // The rooms bring their own sheet (65 KB the other pages never use; Lighter step 4), as the boat brings
-  // boat.css. Waited for, so a room is never seen undressed; a sheet that fails does not hold it back.
+  // The rooms bring their own sheet (65 KB the other pages never use; Lighter step 4), as the painted boat brings
+  // boat2.css. Waited for, so a room is never seen undressed; a sheet that fails does not hold it back.
   await stylesheet('css/rooms.css');
   // In the world the Archive stands on Echo (E-04): rooms.css dresses it in the Gazette's paper there.
   root.classList.add('pf');

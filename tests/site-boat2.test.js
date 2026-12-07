@@ -25,6 +25,13 @@ test('the painted boat by the address: ?boat=2, remembered for the tab, ?boat=0 
   assert.equal(boatVersion({ search: '?boat=0', storage: s }), 0);
   assert.equal(boatVersion({ search: '', storage: s }), 0);
   assert.equal(boatVersion({ search: '?boat=2', storage: store(), phone: true }), 0);
+  // The first boat was archived on 2026-12-07: its address, and a tab that remembered it, board the painted boat.
+  const t = store();
+  assert.equal(boatVersion({ search: '?boat=1', storage: t }), 2, 'a ?boat=1 link boards the painted boat');
+  assert.equal(t.getItem('gt.boat'), '2', 'and the tab remembers the painted one');
+  const old = store();
+  old.setItem('gt.boat', '1');
+  assert.equal(boatVersion({ search: '', storage: old }), 2, 'a tab that chose the first boat before is on the painted one');
 });
 
 test('every route finds its thing on the painted boat', () => {

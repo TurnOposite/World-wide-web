@@ -1,5 +1,7 @@
 /**
- * The boat (site/js/boat/, docs/BACKLOG.md F1): a parallel front behind ?boat=1.
+ * The boat (site/js/boat/, docs/BACKLOG.md F1): a parallel front behind ?boat=1. The first boat's renderer (boat.js,
+ * boat.css) was archived on 2026-12-07 (archive/first-boat-2026-12-07/) and ?boat=1 boards the painted boat; the scene
+ * (scene.js) and the flag stay, because the painted boat reads its sky, its lever and its geometry from them.
  *
  * What must hold: never on by default, on and off by the address and remembered for the tab; every route the site has
  * finds a place on the boat (an unknown one the laptop); every place but the lake opens a page; the camera pose for a
@@ -108,6 +110,4 @@ test('the near clipping\'s geometry: a plane\'s corners from its CSS, the depth 
   const close = poseFor('playlists', { W, H, P }), kept = poseFor('playlists', { W, H, P, minD: 0.16 * P });
   const dist = (p) => Math.hypot(p.x - PLACES.playlists.c[0], p.y - PLACES.playlists.c[1], p.z - PLACES.playlists.c[2]);
   assert.ok(dist(close) < 0.1 * P && Math.abs(dist(kept) - 0.16 * P) < 1e-6, `the phone framed from ${dist(close).toFixed(0)} units became ${dist(kept).toFixed(0)}`);
-  const { MIN_D, NEAR } = await import('../site/js/boat/boat.js');
-  assert.ok(MIN_D > NEAR && NEAR > 0, 'a place\'s screen always stands beyond the clipping distance');
 });

@@ -12,7 +12,7 @@ import { createServer } from 'node:http';
 import config, { ROOT } from './config.js';
 import { scanLibrary } from './lib/library.js';
 import { Station } from './lib/schedule.js';
-import { ChannelSet, DEFAULT_CHANNEL_SPEC, streamSelection, withStreams } from './lib/channels.js';
+import { ChannelSet, DEFAULT_CHANNEL_SPEC, streamSelection, withStreams, withTempo } from './lib/channels.js';
 import { DailyStation, DEFAULT_PROGRAMME, withPace } from './lib/programme.js';
 import fs from 'node:fs';
 import { Listeners } from './lib/listeners.js';
@@ -48,11 +48,14 @@ function readChannelSpec() {
   try {
     // A tower with a channels.json of its own also carries the two streams, Chill and Energy, unless that
     // file defines them itself or says `"streams": false` (channels.js STREAMS). The default dial stays as it is.
-    if (file && fs.existsSync(file)) return withStreams(JSON.parse(fs.readFileSync(file, 'utf8')), STREAM_SELECTION);
+    // …and the tempo slider's bands (channels.js TEMPO_BANDS, 2026-12-07), which stay off the dial and empty — so
+    // unlisted — until server/data/tempo.json has measured songs for them.
+    if (file && fs.existsSync(file)) return withTempo(withStreams(JSON.parse(fs.readFileSync(file, 'utf8')), STREAM_SELECTION));
   } catch (err) {
     console.warn(`[channels] ${file}: ${err.message} — using the default channels`);
   }
-  return DEFAULT_CHANNEL_SPEC;
+  // The tempo bands come with the default dial too: off the dial, and listed only once songs carry a tempo.
+  return withTempo(DEFAULT_CHANNEL_SPEC);
 }
 
 /**
@@ -87,7 +90,7 @@ const collections = new Collections({ dir: config.collectionsDir });
 // The telegraph line: the chat room. Off (null) with TELEGRAPH=0.
 // It empties every morning at config.telegraphReset (05:00 Paris), unless TELEGRAPH_RESET=off.
 const telegraph = config.telegraph
-  ? new Telegraph({ logFile: config.telegraphLog, logKeepDays: config.telegraphLogKeepDays, dayStart: dailyReset(config.telegraphReset, config.telegraphResetZone) })
+  ? new Telegraph({ logFile: config.telegraphLog, keep: config.telegraphKeep || Infinity, logMaxBytes: config.telegraphLogMaxBytes, logKeepDays: config.telegraphLogKeepDays, dayStart: dailyReset(config.telegraphReset, config.telegraphResetZone) })
   : null;
 
 // Notifications for the line (server/lib/notify.js): the station's phone through ntfy, listeners who asked

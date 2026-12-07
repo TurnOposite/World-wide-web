@@ -21,11 +21,32 @@ Size: **S** = under an hour of work, **M** = a session, **L** = several sessions
 
 ---
 
+## Answered and built on 2026-12-07
+
+Ortis, 2026-12-07 00:44 (WORKLOG and DECISIONS of that night): « fire off B8, B4, B5, P5, W2 », and his answers.
+
+| # | What | State |
+|---|---|---|
+| U1 | Oracle | **His answer: stay on the Free Tier « until it crashes ».** No Pay As You Go; B1 is dropped. If the server is stopped as idle: start it from the console; `EXIT-ORACLE.md` is the way off |
+| B4 | The Livre miroir's last race | **Built** (`mirror-book.js`: the address goes when the reader closes the book) |
+| B8 | The line's latest telegram in the phone's mini-player | **Built** |
+| B5 | Flaky checks that hide their cause | **Reported**: « the music did not stop » now says what it saw. **Left:** fix the cause the first time it fails |
+| P5 | A cassette out of the drawer | **Built**: two bugs found (the drawer was always empty, its slide NaN); a real click checked |
+| P4 | The first boat | **Archived** (`archive/first-boat-2026-12-07/`); `?boat=1` boards the painted boat |
+| A6 | The laptop's self-test | **His answer: the relevant part on the laptop, the full on GitHub** — BRIEF rule 2 |
+| W2 | The tempo slider | **Built** (Slow · Mid · Fast on the Antenna, 3,233 songs measured). **Left:** the measure reads fast music at half its tempo (drum and bass median 85); a better measure (multi-band, or Essentia on the laptop) rewrites only `server/data/tempo.json`. New songs: `node library/tempo.mjs --lib "..\Radio Tower\music"`, then push |
+| N2 | How long the line's log goes back | **His answer: for good, in public** — the room never empties; a message he deletes stays only in the private log (DECISIONS) |
+| W4 | Where the uni projects' video lives | **His answer: on the Oracle server.** The rest of W4 (A or B, titles, files) waits |
+| F4 | **The boat walked freely** — « make the person use WASD and the mouse to look around on the boat freely … let me know what do we need » | **Studied**: `docs/plans/FREE-ROAM-BOAT-2026-12-07.md`. **Needs Ortis:** which look (1 a shader on the blockout with the paintings at the stops, 3 textured in Blender, or 1 then 3), three.js as the boat's library, who does any Blender work, walking instead of the stops or both |
+
+**Another time, at his word (2026-12-07):** the Atlas media (A2c, A3, A4, A5 — « keep it in mind, look at it some
+other time ») and his phone notes on the visuals (W3, R1, R2 — « ask me … some other time »).
+
 ## Urgent
 
 | # | What | State | Needs |
 |---|---|---|---|
-| U1 | **The Oracle account is on the Free Tier** (screenshots, 2026-11-13: plan type Free Tier, the trial's Universal Credits suspended since 5 Nov). Oracle can stop an Always Free server that looks idle for 7 days — CPU, network and memory all under 20 % — and the tower looks idle (0 listeners, 128 MB of 12 GB). Stopped is not deleted: it can be started again from the console. | Explained to him 2026-11-13; his worry: a budget alert does not stop spending | **needs Ortis**: go Pay As You Go or not. If yes, B1 first or right after |
+| ~~U1~~ | **Answered 2026-12-07: stay on the Free Tier.** **The Oracle account is on the Free Tier** (screenshots, 2026-11-13: plan type Free Tier, the trial's Universal Credits suspended since 5 Nov). Oracle can stop an Always Free server that looks idle for 7 days — CPU, network and memory all under 20 % — and the tower looks idle (0 listeners, 128 MB of 12 GB). Stopped is not deleted: it can be started again from the console. | Explained to him 2026-11-13; his worry: a budget alert does not stop spending | **needs Ortis**: go Pay As You Go or not. If yes, B1 first or right after |
 | U2 | **The same song twice across 05:00.** `scripts/repeats.mjs` on 2026-11-13, 14 days ahead: 13 tracks play in the last hours of a broadcast day and again in the first hour of the next, as close as 12 min (« zanzibar » 17/11 04:40 → 05:00, « Heavy Smoke » 21/11 04:52 → 05:13). Each day is dealt on its own (`buildDay`), and nothing looks at the day before. | Found, not fixed | **needs Ortis**: changing `buildDay` changes what plays from the moment the tower takes it (see the note under B2) |
 
 ## New on 2026-12-06 — the Antenna as a radio set
@@ -52,7 +73,7 @@ Ortis, 2026-12-04 (WORKLOG, and `docs/plans/ATLAS-2026-12-04.md`, which has ever
 | A3 | Photos that are only in iCloud: 79 of his own, in 19 places (Malaysia, Siem Reap, Florianópolis…; not Budapest nor Stockholm, which are other people's) | Listed, best first | **Ortis downloads** the originals |
 | A4 | A line or two per trip; Rio, Geneva, New York | Empty cards | **Ortis's words** |
 | A5 | Videos on the cards | Not started | After A2 |
-| A6 | The laptop runs only the unit tests and the smoke part touched; GitHub runs the full self-test on the branch | Proposed | **Ortis**: it changes BRIEF rule 2 |
+| ~~A6~~ | The laptop runs only the unit tests and the smoke part touched; GitHub runs the full self-test on the branch | **Done 2026-12-07** at his word: BRIEF rule 2 | Nothing |
 
 ## New on 2026-12-01 — the painted boat, getting aboard, the start of songs
 
@@ -64,8 +85,8 @@ song is not played », and first « the vaporwave and retrofuturist versions …
 | P1 | **The painted boat on the site** (vaporwave + retro-futurist, option B's deck, door, study and helm), where « Board the boat » leads; the first boat stays at `?boat=1` | **Built 2026-12-01** on `claude/boat-styles-2026-11-30` (WORKLOG 1/12): boarded in the same page, music uninterrupted, 0.85 s; every thing clicked in both looks | **« fire »** (he asked on 30/11 to push both; asked again because P2 changes the player for everyone) |
 | P2 | **Songs from their first note** | **Built 2026-12-01**, same branch: next file fetched ahead, switch on a timer at the boundary; two live boundaries started at 0.000 s | « fire », with P1 |
 | P3 | **The map's tab changes, smoother**: the camera moves a 5200 × 2600 plane and the browser repaints it at each flight (20–30 fps in headless, few long tasks); the motion blur is an SVG filter over the whole plane | **Built 2026-12-01** on `claude/smooth-flights-2026-12-01` (WORKLOG 1/12, « the map's tab changes, smooth »): not the blur — the grid's drift was written on the map's root every frame and re-styled the whole map; now on `.w-dark` alone. Warm flights ~47 → 56–58 fps, p95 frame gap 43 → 24 ms (headless, this laptop) | **« fire »**; his eye on a visible window. Left: a few 50–80 ms frames in the first flights after a load |
-| P4 | **The first boat (`?boat=1`)**: on his laptop it freezes 8.8 s on start and then draws almost nothing; it froze a Chrome tab on 1/12 | Reachable only by its address | **needs Ortis**: keep it, or retire it to `archive/` now the painted boat is the boat |
-| P5 | **A cassette picked out of the drawer**, by a click, not yet seen working in a browser (the drawer slides out; the check never found a cassette's spot) | Open | S — a smoke check once the spot is found |
+| ~~P4~~ | **Archived 2026-12-07.** **The first boat (`?boat=1`)**: on his laptop it freezes 8.8 s on start and then draws almost nothing; it froze a Chrome tab on 1/12 | Reachable only by its address | **needs Ortis**: keep it, or retire it to `archive/` now the painted boat is the boat |
+| ~~P5~~ | **Done 2026-12-07.** **A cassette picked out of the drawer**, by a click, not yet seen working in a browser (the drawer slides out; the check never found a cassette's spot) | Open | S — a smoke check once the spot is found |
 | P6 | **The Crates drawer check is flaky** (« in a drawer of folders … the one under the pointer is picked up, its card shown »): it reads the card while it fades in (`card` 0.10, `lift` 7). Once in three on `71bfab4` and on the next commit, 2026-12-01; red on GitHub on `0e4e5fb` too | **Fixed 2026-12-04** on `claude/atlas-2026-12-04`: it waits for the sleeve's own transitions and measures the lift inside the rack | was S — wait for the card's transition to end before reading it, as the cast reel's slide now does (`scripts/smoke/pages.mjs`) |
 
 ## New on 2026-11-22 — a batch of updates, two guides, the music and the label sheet
@@ -129,21 +150,21 @@ B6 → N7 → C1's mock → the W items as his answers come.
 
 | # | What | Size | Where it starts |
 |---|---|---|---|
-| B1 | **A hard cap on what the tower can cost**, for Pay As You Go: with the server inside the Always Free shapes (2 OCPU, 12 GB, a boot disk under 200 GB), the one charge the tower can run up by itself is outbound traffic past 10 TB a month (≈ $0.0085/GB after it). A watchdog on the server reads the month's bytes sent (`/proc/net/dev` or `vnstat`) and, past ~9 TB, stops serving audio (Caddy answers 503 on `/api/track/*/stream`) until the 1st. Plus an Oracle compartment quota so no paid shape or volume can be created by mistake. | M | `deploy/cloud/` (install.sh writes the timer); Oracle console → Governance → Quotas |
+| ~~B1~~ | **Dropped 2026-12-07** (no Pay As You Go). **A hard cap on what the tower can cost**, for Pay As You Go: with the server inside the Always Free shapes (2 OCPU, 12 GB, a boot disk under 200 GB), the one charge the tower can run up by itself is outbound traffic past 10 TB a month (≈ $0.0085/GB after it). A watchdog on the server reads the month's bytes sent (`/proc/net/dev` or `vnstat`) and, past ~9 TB, stops serving audio (Caddy answers 503 on `/api/track/*/stream`) until the 1st. Plus an Oracle compartment quota so no paid shape or volume can be created by mistake. | M | `deploy/cloud/` (install.sh writes the timer); Oracle console → Governance → Quotas |
 | B2 | **No song twice across 05:00** (U2, once he says yes): when dealing day d, keep out of its first 3 hours anything played in the last 3 hours of day d − 1. Day d − 1's tail only depends on its own deal, so this needs no recursion. Ship it so it starts at a day boundary (a `from` date in the rules), or the day already on air re-deals mid-song. `npm run repeats -- --days 14` must then show no « same track » line. | M | `server/lib/programme.js` `buildDay`; `tests/programme.test.js` |
 | B3 | **The Snowpoint doubles.** Ortis, 2026-11-13: keep them on air (« I love Snowpoint Lounge »), warn him if one plays close to its twin. Built: `scripts/repeats.mjs` and the weekly GitHub run `.github/workflows/repeats.yml` (fails, so GitHub emails him). Left: if the warnings bother him, the programme could keep twins 3 h apart the same way as B2. | S | after B2 |
-| B4 | **The Livre miroir's last race**: leaving the Archive *with the book open* straight for `/echo/lectures` can end with the book shut (WORKLOG 2026-11-10 night). Fix: drop `#miroir` when the reader closes the book, not when the `close` event arrives. | S | `site/js/ui/mirror-book.js` |
-| B5 | **Flaky checks that hide their cause**: « …and the music did not stop to show it » prints only the drift when it is `paused` or a swapped `<audio>` that failed (1 red in 4 runs, 2026-11-13); the cloud Booth's « it is a permutation » (1 in 5). Make each report what it saw, then fix at the cause as the 2026-11-11 three were. | S | `scripts/site-smoke.mjs` |
+| ~~B4~~ | **Done 2026-12-07.** **The Livre miroir's last race**: leaving the Archive *with the book open* straight for `/echo/lectures` can end with the book shut (WORKLOG 2026-11-10 night). Fix: drop `#miroir` when the reader closes the book, not when the `close` event arrives. | S | `site/js/ui/mirror-book.js` |
+| B5 | **Reported 2026-12-07; the cause waits for a red run.** **Flaky checks that hide their cause**: « …and the music did not stop to show it » prints only the drift when it is `paused` or a swapped `<audio>` that failed (1 red in 4 runs, 2026-11-13); the cloud Booth's « it is a permutation » (1 in 5). Make each report what it saw, then fix at the cause as the 2026-11-11 three were. | S | `scripts/site-smoke.mjs` |
 | ~~B6~~ | **Done 2026-11-25** (`5dcd335`, LIGHTER step 3) — ~~Re-aim self-test stage 6 at the site, then remove the Pi-era player~~ in `public/` (~3,300 lines): its tower checks are the site smoke's `tower` part, the player is in `archive/pi-player-2026-11-25/`. | M | `plans/PLAN-chat-and-moods.md` step 0 |
 | ~~B7~~ | **Done 2026-11-16 with N2** (`7fadded`) — ~~The telegraph line, harder to flood~~: a room-wide ceiling (say 30 messages a minute, whoever sends them) on top of the per-address budget, and a mute that survives a restart (today a deploy forgives a silenced sender). Only matters once people use the line: 2 messages in total on 2026-11-13. | S | `server/lib/telegraph.js` |
-| B8 | **The line in the mini-player on a phone** (the last message, one line) — plan step 1d. | S | `site/js/ui/minibar.js` |
+| ~~B8~~ | **Done 2026-12-07.** **The line in the mini-player on a phone** (the last message, one line) — plan step 1d. | S | `site/js/ui/minibar.js` |
 
 ## Waiting on Ortis
 
 | # | What he asked (date) | Waiting on |
 |---|---|---|
 | ~~W1~~ | **Done 2026-11-17** (`dfc1497`, `docs/STREAMS.md`): filled from his sheet by his rule of that day. ~~The two streams' music~~ (2026-11-10) | His word on 8 labels he used that the tower does not have: Slushwave, Funk, Hyperpop, Bossa nova, Hip-hop, Breakcore, Beat tape, Pop — their own, or folded in? Then plan steps 2a → 2b (`plans/LABELS-ortis-2026-11-11.md`) |
-| W2 | **A tempo (BPM) slider** (2026-11-10) | W1 first; then BPM measured offline on the laptop (plan 2e, 2f). No track carries a tempo today |
+| ~~W2~~ | **Built 2026-12-07** (see above; the measure to improve). **A tempo (BPM) slider** (2026-11-10) | W1 first; then BPM measured offline on the laptop (plan 2e, 2f). No track carries a tempo today |
 | W3 | **His phone notes** on /radio and /antenna (2026-11-10). On a 375×667 screen Tune in is still 50 px under the fold (plan 1e) | Him, on his own phone. The real-phone checklist in `WORLD.md` has never been run |
 | W4 | **His uni projects in the Archive, linked from the Atlas** (2026-11-03): « Who's in My Food? » (5 episodes), the night-skating report, the podcast « Echo Chamber » (poster), « Emily in Panam », « Sounds of Time » | Atlas option A or B (the mock: `Radio Tower\Claude outputs\atlas-projection-mock-2026-11-03.html`), the new room's name (« Projection » proposed), titles, the 3 missing files (classmates), and where 6.8 GB of video lives (not GitHub or Vercel: the Oracle server or Cloudflare R2) |
 | W5 | **The Atlas rethought**: bigger, clearer, smoother, with a gallery of his photos from those places (2026-11-03) | Same A/B choice as W4 |

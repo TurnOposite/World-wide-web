@@ -129,6 +129,15 @@ if command -v ffmpeg >/dev/null 2>&1; then
       -b:a 128k "$FIXTURE_DIR/${name}.mp3" 2>/dev/null
   done
   ok "generated $(ls "$FIXTURE_DIR" | wc -l) fixture tracks"
+  # Their tempo, as library/tempo.mjs would write it (BACKLOG W2): two slow, one mid, one fast, so each band of the
+  # Antenna's slider has a song. Sine tones have no beat; the numbers are given, by the tower's own ids.
+  node -e '
+const crypto = require("crypto");
+const id = (p) => crypto.createHash("sha1").update(p).digest("hex").slice(0, 12);
+const bpm = { "01 Carrier Wave.mp3": 80, "02 Night Shift.mp3": 84, "03 Tower Light.mp3": 100, "04 Low Band.mp3": 132 };
+const tracks = Object.fromEntries(Object.entries(bpm).map(([p, b]) => [id(p), b]));
+require("fs").writeFileSync(process.argv[1], JSON.stringify({ tracks }));
+' "$FIXTURE_DIR/.tempo.json"
 else
   info "ffmpeg missing — running against an empty library"
 fi
@@ -172,6 +181,7 @@ PORT="$PORT" \
 AUTO_RESCAN_MINUTES=0 \
 STATION_NAME="Self Test Tower" \
 STATION_KEY="selftest-key" \
+TEMPO_FILE="$FIXTURE_DIR/.tempo.json" \
 QUEUE_LOCK_SECONDS=20 \
 TELEGRAPH_PUSH_ALLOW="http://127.0.0.1:$PUSH_STUB_PORT" TELEGRAPH_NOTIFY_GAP_SECONDS=0 \
 STATION_LAT=10.5 STATION_LON=-20.25 STATION_PLACE="Self Test Point" STATION_TZ=Etc/GMT+1 \

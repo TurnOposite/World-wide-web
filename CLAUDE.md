@@ -57,8 +57,16 @@ and the Booth's « Status » side say whether GitHub, Vercel and the tower are o
 the deploy key** ([`docs/FIRE-FROM-CLOUD.md`](./docs/FIRE-FROM-CLOUD.md)). The way off Oracle:
 [`docs/EXIT-ORACLE.md`](./docs/EXIT-ORACLE.md) (a plan).
 
-**New since 2026-11-13.** The telegraph line empties every morning at 05:00
-Paris (`TELEGRAPH_RESET`, `dailyReset` in `server/lib/telegraph.js`; the
+**New since 2026-12-07.** The telegraph line keeps every message, in public, for good (« publicly keep
+messages forever »): the room never empties, holds them all, a page reads back with « Earlier on the line »
+(`?before=`), and taking one off leaves it only in the private log. The tempo slider on the Antenna
+(`site/js/ui/tempo.js`): bands that are channels (`TEMPO_BANDS`, kind `tempo`, kept off the dial by `onDial`),
+fed by `server/data/tempo.json`, measured on the laptop by `node library/tempo.mjs`. The phone's mini-player
+shows the line's latest telegram. The first boat (`?boat=1`) is in `archive/first-boat-2026-12-07/`;
+`?boat=1` boards the painted boat.
+
+**New since 2026-11-13.** The telegraph line emptied every morning at 05:00
+Paris until 2026-12-07 (`TELEGRAPH_RESET=05:00` still does; `dailyReset` in `server/lib/telegraph.js`; the
 tower's log is kept). The Livre miroir turns back from the pond to its
 introduction. `npm run repeats` (and a weekly GitHub run) warns when the same
 song — or two files of one recording — comes round within 3 hours.
@@ -139,6 +147,10 @@ It boots a real server against generated audio, exercises the HTTP surface,
 checks the schedule is deterministic, and drives the player in a real browser.
 Green before your change and red after means **your change is wrong**. Do not
 weaken a test to make it pass.
+
+**On Ortis's laptop, only the part the change touches** (since 2026-12-07, BRIEF rule 2):
+`SITE_SMOKE_ONLY=tower bash scripts/build-test.sh` (parts: `pages`, `world`, `phone`, `dist`, `tower`), or
+`npm test` for a change no browser loads. GitHub runs the whole self-test on the branch before `main`.
 
 ## Commands
 

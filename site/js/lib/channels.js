@@ -135,6 +135,12 @@ export function matches(t, ch) {
   const mins = (t.duration || 0) / 60;
   if (Number.isFinite(ch.minMinutes) && mins < ch.minMinutes) return false;
   if (Number.isFinite(ch.maxMinutes) && mins >= ch.maxMinutes) return false;
+  // A tempo range (the slider's bands, 2026-12-07) holds only songs whose tempo was measured, and in range.
+  if (Number.isFinite(ch.minBpm) || Number.isFinite(ch.maxBpm)) {
+    if (!Number.isFinite(t.bpm)) return false;
+    if (Number.isFinite(ch.minBpm) && t.bpm < ch.minBpm) return false;
+    if (Number.isFinite(ch.maxBpm) && t.bpm >= ch.maxBpm) return false;
+  }
   const crates = cratesOf(t).map(slugify);
   if (Array.isArray(ch.excludeCrates) && ch.excludeCrates.some((c) => crates.includes(slugify(c)))) return false;
   if (Array.isArray(ch.excludeFolders) && ch.excludeFolders.length && inFolders(t, ch.excludeFolders)) return false;
@@ -183,6 +189,31 @@ export const STREAMS = Object.freeze([
     keepEmpty: true,
   }),
 ]);
+
+/**
+ * The tempo slider's bands (Ortis, 2026-11-10: « a BPM up/down slider »; BACKLOG W2, built 2026-12-07). Each is a
+ * channel like any other — its own clock, the same second for everyone on it — over the songs whose measured tempo
+ * (library/tempo.mjs → server/data/tempo.json → `bpm`) falls in its range; songs only, the long mixes have no one
+ * tempo. Not on the dial (kind `tempo`): the Antenna shows them as a slider beside it. A band with nothing in it is
+ * left out, so a tower without the tempo file shows no slider. `"tempo": false` in channels.json switches them off;
+ * a channels.json that defines one of these slugs itself wins.
+ *
+ * The edges are set from the library as measured on 2026-12-07 (docs/DECISIONS.md): wide, because the measure is a
+ * factor of two off now and then, and roughly a third of the songs in each.
+ */
+export const TEMPO_BANDS = Object.freeze([
+  Object.freeze({ slug: 'tempo-slow', label: 'Slow', blurb: 'Under 90 beats a minute.', order: 'shuffle', kind: 'tempo', maxBpm: 90, maxMinutes: 35 }),
+  Object.freeze({ slug: 'tempo-mid', label: 'Mid', blurb: 'From 90 to 120 beats a minute.', order: 'shuffle', kind: 'tempo', minBpm: 90, maxBpm: 120, maxMinutes: 35 }),
+  Object.freeze({ slug: 'tempo-fast', label: 'Fast', blurb: '120 beats a minute and up.', order: 'shuffle', kind: 'tempo', minBpm: 120, maxMinutes: 35 }),
+]);
+
+/** A spec with the tempo bands it does not define itself added at its end — unless it says `tempo: false`. */
+export function withTempo(spec) {
+  if (!spec || spec.tempo === false) return spec;
+  const have = new Set((spec.channels || []).map((c) => c?.slug));
+  const add = TEMPO_BANDS.filter((b) => !have.has(b.slug));
+  return add.length ? { ...spec, channels: [...(spec.channels || []), ...add] } : spec;
+}
 
 /** A list of track ids as a Set, made once per list: a stream can list hundreds, and every track of every scan asks. */
 const ID_SETS = new WeakMap();
@@ -375,6 +406,7 @@ export class ChannelSet {
     return this._all.map((c) => {
       const st = c.station;
       if (!st) return { slug: c.slug, label: c.label || c.slug, blurb: c.blurb || null, kind: c.kind || 'custom', order: c.order, trackCount: 0, seconds: 0, onAir: null, empty: true };
+      const tempo = c.kind === 'tempo' ? { minBpm: Number.isFinite(c.minBpm) ? c.minBpm : null, maxBpm: Number.isFinite(c.maxBpm) ? c.maxBpm : null } : null;
       const cur = st.at(now);
       return {
         slug: c.slug,
@@ -385,6 +417,7 @@ export class ChannelSet {
         trackCount: st.tracks.length,
         seconds: Math.round(st.cycleSeconds),
         onAir: cur?.track ? { id: cur.track.id, title: cur.track.title, artist: cur.track.artist } : null,
+        ...(tempo || {}),
       };
     });
   }

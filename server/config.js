@@ -98,12 +98,21 @@ export const config = {
   // beside the scan cache (so a code update never touches it) unless
   // TELEGRAPH_LOG says where, or `none` for memory only.
   telegraph: process.env.TELEGRAPH !== '0',
-  // When the line empties every day (Ortis, 2026-11-13): 05:00 in Paris, the
-  // programme's own day boundary. TELEGRAPH_RESET=off keeps everything said.
-  telegraphReset: process.env.TELEGRAPH_RESET || '05:00',
+  // The tempo of each song (library/tempo.mjs, BACKLOG W2): server/data/tempo.json unless TEMPO_FILE says where
+  // (the self-test points it at its own fixtures).
+  tempoFile: process.env.TEMPO_FILE ? path.resolve(process.env.TEMPO_FILE) : null,
+  // The line keeps what was said, in public, for good (Ortis, 2026-12-07: « the chat log should publicly keep
+  // messages forever, with the possibility that I decide to delete them … in that case they stay only in the
+  // private log »). Until then it emptied every morning (2026-11-13); TELEGRAPH_RESET=05:00 brings that back.
+  telegraphReset: process.env.TELEGRAPH_RESET || 'off',
+  // How many messages the room holds; 0 = all of them (2026-12-07). A page is sent the newest and asks for older.
+  telegraphKeep: Math.max(0, envInt('TELEGRAPH_KEEP', 0)),
+  // The log is never set aside past a size any more (it was two files of 5 MB, so the oldest went for good);
+  // TELEGRAPH_LOG_MAX_MB brings a cap back.
+  telegraphLogMaxBytes: Math.max(0, envInt('TELEGRAPH_LOG_MAX_MB', 0)) * 1048576,
   telegraphResetZone: process.env.TELEGRAPH_RESET_TZ || 'Europe/Paris',
   // How many days the log goes back (Ortis, 2026-11-16: the station reads the whole history behind the key).
-  // 0 = no limit in days: only the size cap (two files of 5 MB), as before.
+  // 0 = no limit in days (and, since 2026-12-07, no size cap either: telegraphLogMaxBytes).
   telegraphLogKeepDays: Math.max(0, envInt('TELEGRAPH_LOG_KEEP_DAYS', 0)),
   telegraphLog: process.env.TELEGRAPH_LOG === 'none'
     ? null

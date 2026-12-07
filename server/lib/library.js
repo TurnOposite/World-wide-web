@@ -48,6 +48,24 @@ export function applyLabels(tracks, labels = {}) {
   return n;
 }
 
+/**
+ * The tempo of each song (BACKLOG W2), measured on the laptop by library/tempo.mjs into server/data/tempo.json:
+ * { tracks: { id: bpm } }. In the code like labels.json, so a push carries it; a missing or broken file is no tempo.
+ */
+export async function readTempo(file = config.tempoFile || new URL('../data/tempo.json', import.meta.url)) {
+  try { return JSON.parse(await fs.readFile(file, 'utf8')).tracks || {}; } catch { return {}; }
+}
+
+/** A track the file measured carries `bpm`; one it did not (a long mix, a drone, a file added since) carries none. */
+export function applyTempo(tracks, tempo = {}) {
+  let n = 0;
+  for (const t of tracks) {
+    const bpm = tempo[t.id];
+    if (Number.isFinite(bpm) && bpm > 0) { t.bpm = bpm; n++; } else delete t.bpm;
+  }
+  return n;
+}
+
 /** Stable, filesystem-independent id for a track. */
 export function trackId(relPath) {
   return crypto.createHash('sha1').update(relPath).digest('hex').slice(0, 12);
@@ -198,6 +216,8 @@ export async function scanLibrary({
   }
   // His own labels win over the rules (BACKLOG W1, 2026-11-22): his sheet, track by track.
   applyLabels(tracks, await readLabels());
+  // And the tempo, for the slider's bands (channels.js TEMPO_BANDS). After the cache: a re-measure needs no re-read.
+  applyTempo(tracks, await readTempo());
 
   tracks.sort((a, b) => a.relPath.localeCompare(b.relPath));
   // Cache the full scan, duplicates included: the cache exists to avoid

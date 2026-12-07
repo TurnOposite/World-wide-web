@@ -239,6 +239,9 @@ body.on-echo .mb-me{border-color:#3a3a3d}
 .mb-live{display:inline-flex;align-items:center;gap:6px;font:700 9.5px var(--font);letter-spacing:.16em;color:var(--live)}
 .mb-live .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
 .minibar:not(.playing) .mb-live{color:var(--text-faint)}
+/* The line's latest telegram beside ON AIR — on a phone only (BACKLOG B8). Its own colour: it is not the live signal. */
+.mb-line{display:none}
+.mb-line::before{content:"✉ ";color:var(--signal)}
 .mb-progress{height:4px;background:#1c232c;border-radius:999px;overflow:hidden}
 .mb-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--signal),var(--ink));transition:width 1s linear}
 .mb-time{font:12px var(--mono);color:var(--text-faint);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -515,6 +518,11 @@ body.theatre .minibar:hover,body.theatre .minibar:focus-within{opacity:1}
   .mb-spec,.mb-progress{display:none}
   /* On a phone the on-air card already names the song right above; on a desktop the bar does too (Ortis, 2026-10-12). */
   body.on-radio .minibar .mb-meta{visibility:hidden}
+  .mb-live{max-width:100%}
+  .mb-line:not([hidden]){display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font:500 11px/1.2 var(--font);letter-spacing:0;text-transform:none;color:var(--text-dim)}
+  /* On /radio the song is named on the card above; the telegram still shows. */
+  body.on-radio .minibar .mb-line{visibility:visible}
   .seuil .onair{grid-template-columns:84px 1fr}
   .seuil .onair .cover{max-width:84px}
 }
@@ -975,6 +983,7 @@ h1.echo-name{font-size:clamp(64px,12.5cqw,140px)}
   scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .tg-log:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .tg-joining .tg-log{display:none}
+.tg-more{list-style:none;display:flex;justify-content:center;padding:4px 0 8px}
 .tg-empty{margin:auto;max-width:44ch;text-align:center;color:var(--text-faint);font-size:13.5px;padding:18px 0}
 .tg-msg{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start}
 .tg-face{width:28px;height:28px;border-radius:8px;object-fit:cover;background:var(--bg-raise-2);flex:none}
@@ -1236,6 +1245,17 @@ h1.echo-name{font-size:clamp(64px,12.5cqw,140px)}
 
 /* The face plate: the display (the streams on one scale, the needle on yours, what it plays) and the knob. */
 .antenna-dial.rx{display:grid;gap:9px;margin:0}
+/* The tempo slider under the dial (BACKLOG W2, 2026-12-07): a fader across the bands, its stops named under it. */
+.antenna-tempo{margin:10px 0 0;padding:9px 12px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(5,7,13,.35)}
+.antenna-tempo[hidden]{display:none}
+.tempo-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+.tempo-title{font:700 10px/1 var(--w-mono,var(--mono));letter-spacing:.18em;text-transform:uppercase;color:var(--text-dim)}
+.tempo-say{font:12px/1.3 var(--w-mono,var(--mono));color:var(--signal);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tempo-range{width:100%;margin:4px 0 2px;accent-color:var(--signal);cursor:pointer}
+.tempo-stops{display:flex;justify-content:space-between;gap:4px}
+.tempo-stops button{flex:0 0 auto;background:none;border:0;padding:4px 2px;font:11px/1 var(--w-mono,var(--mono));color:var(--text-faint);cursor:pointer}
+.tempo-stops button[aria-pressed="true"]{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.tempo-stops button:hover{color:var(--signal)}
 .rx-plate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px 14px 8px 8px;
   background:linear-gradient(#1b2238,#121828);border:1px solid var(--w-edge,#2e3858);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .rx-disp{position:relative;overflow:hidden;min-width:0;padding:9px 16px 8px;background:radial-gradient(120% 160% at 50% 0,#0f2438,#05080f 72%);

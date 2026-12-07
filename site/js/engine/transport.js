@@ -401,6 +401,13 @@ class TowerClient extends Emitter {
   }
 
   /** Say something on the line. With the booth unlocked, the key goes along and the message is marked as the station's. */
+  /** What was said before message `before` (an id), oldest first: the room keeps everything since 2026-12-07. */
+  async telegraphOlder(before) {
+    const res = await fetch(`${this.origin}/api/telegraph?before=${encodeURIComponent(before)}`, { cache: 'no-store' });
+    if (!res.ok) { const err = new Error(`the line answered ${res.status}`); err.status = res.status; throw err; }
+    return res.json();
+  }
+
   async telegraphSend({ name, icon, text, stream, push }) {
     const headers = { 'Content-Type': 'application/json' };
     if (this.key) headers['x-station-key'] = this.key;

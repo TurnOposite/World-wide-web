@@ -85,7 +85,9 @@ export function statusRows({ github = {}, site = {}, tower = null, towerError = 
   if (tower.line) {
     const l = tower.line;
     const turn = Number.isFinite(l.nextReset) ? ` · empties in ${duration((l.nextReset - now) / 1000)}` : '';
-    rows.push(['The line', `${l.today} message${l.today === 1 ? '' : 's'} today${l.silenced ? ` · ${l.silenced} silenced` : ''}${turn}${l.keepDays != null ? ` · log kept ${l.keepDays ? `${l.keepDays} days` : 'until full'}` : ''}`, '']);
+    // A room that never empties (since 2026-12-07) counts everything it holds, not « today ».
+    const span = Number.isFinite(l.nextReset) ? 'today' : 'on the line';
+    rows.push(['The line', `${l.today} message${l.today === 1 ? '' : 's'} ${span}${l.silenced ? ` · ${l.silenced} silenced` : ''}${turn}${l.keepDays != null ? ` · log kept ${l.keepDays ? `${l.keepDays} days` : 'for good'}` : ''}`, '']);
   }
   if (tower.notifications) {
     const n = tower.notifications;

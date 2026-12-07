@@ -56,7 +56,7 @@ the copies). Whoever does a removal runs the whole self-test.
 
 - [x] 1c. /radio trimmed on a phone; checks at 390×844 in `scripts/site-smoke.mjs`
 - [ ] 1a. Ortis's notes from his own phone (https://globe-trotter-ochre.vercel.app/radio and /antenna) — **needs Ortis**
-- [ ] 1d. The line in the mini-player on a phone (the latest message, one line) — after 1a
+- [x] 1d. The line in the mini-player on a phone (the latest message, one line) — 2026-12-07, beside ON AIR
 - [ ] 1e. On a 667-high screen Tune in is still 50 px under the fold: decide after 1a whether the cover goes beside the title there
 
 ## Step 2: the streams
@@ -76,8 +76,8 @@ Copying a file into `Chill\` duplicates it on the tower; listing its folder in c
 - [ ] 2a. Ortis's corrected label sheet: **read 2026-11-11** — 59 of 529 rows, written out in [`LABELS-ortis-2026-11-11.md`](./LABELS-ortis-2026-11-11.md). He uses eight labels the tower does not have (Slushwave, Funk, Hyperpop, Bossa nova, Hip-hop, Breakcore, Beat tape, Pop): **needs Ortis** — new labels, or folded into the old ones? Then one rule per row in `server/lib/genre.js`, each with a test, and `npm run scan` on his laptop
 - [ ] 2b. From the corrected labels, write the two folder lists into a copy of `channels.json`; print tracks, hours and the 20 most surprising members of each; he approves; he publishes — after 2a
 - [ ] 2g. Does a stream need the programme's lanes (long mixes apart, favourites)? Today it is a plain shuffle — decide once one has content
-- [ ] 2e. BPM: an offline measure in the library bot (no runtime dependency), a `_bpm.json` beside the music, `bpm` on each track, `minBpm` / `maxBpm` on a channel — after 2b
-- [ ] 2f. The slider across tempo bands — after 2e
+- [x] 2e. BPM: an offline measure (`library/tempo.mjs`, no runtime dependency), `bpm` on each track, `minBpm` / `maxBpm` on a channel — 2026-12-07. The file is `server/data/tempo.json` in the code (like labels.json), not `_bpm.json` beside the music, so a push carries it
+- [x] 2f. The slider across tempo bands — 2026-12-07 (Slow · Mid · Fast, on the Antenna). The measure is weak on fast music: DECISIONS 2026-12-07
 - [ ] 2h. A crossfade when the stream changes (a second audio element in `site/js/player.js`)
 
 Figures of 2026-11-07, by the labels as they were: Barber Beats, Vaporwave, Ambient and Lo-fi about
@@ -91,7 +91,7 @@ folders `Greetings`, `Breaking cores` and `Electronic Dance Martin` held no audi
 - [x] 3g. The cast (2026-11-11): a character select — slide for who, slide again for their clothes — eight characters of the station's own, four looks each (`site/js/ui/cast.js`); the character in the mini-player. A published game's characters are not used (`docs/DECISIONS.md`, 2026-11-11)
 - [ ] 3h. More of the cast's customisation, if he wants it: more looks, a hat or a prop to swap, his own sprites in place of these — **needs Ortis**
 - [ ] 3d. His own pictures in `site/assets/telegraph/` (square, under 60 KB each; `README.md` there): they follow the cast on the reel — **needs Ortis**
-- [x] 3e. How long the line lasts (2026-11-13, Ortis: « make it that chat disappears every 24 hours … the 5 a.m. limit is a good reset time »): the room empties at 05:00 Paris, the programme's day boundary. The tower's log is kept as he said on 11-10 (two files of 5 MB); `TELEGRAPH_RESET=off` keeps the room too
+- [x] 3e. How long the line lasts — **changed 2026-12-07**: kept for good, in public (« publicly keep messages forever »); before that (2026-11-13, Ortis: « make it that chat disappears every 24 hours … the 5 a.m. limit is a good reset time »): the room empties at 05:00 Paris, the programme's day boundary. The tower's log is kept as he said on 11-10 (two files of 5 MB); `TELEGRAPH_RESET=off` keeps the room too
 - [ ] 3f. Who is on the line (names of those tuned in), reactions to the track on air — open
 - [ ] 3c. A game layer (time tuned in beside the name) — only if the line is used
 
@@ -105,3 +105,4 @@ folders `Greetings`, `Breaking cores` and `Electronic Dance Martin` held no audi
 | 2026-11-10 | Claude, with Ortis | The Pi kit moved to `archive/pi-kit/` (46 files, as its own commit) |
 | 2026-11-11 | Claude, with Ortis | Fired `c19227b` to the tower. The cast and the mini-player's character. The three flaky checks fixed at their cause. His label sheet read: 59 rows, eight new labels to decide |
 | 2026-11-13 | Claude, with Ortis | Review of every request since 29 Oct into `docs/BACKLOG.md`. The line empties at 05:00 (3e). The Livre miroir turns back. `scripts/repeats.mjs`: the same song twice within 3 h — Snowpoint twins, and 13 day-boundary repeats in the next 14 days (BACKLOG U2) |
+| 2026-12-07 | Claude, with Ortis | 1d, 2e, 2f built; 3e reversed at his word: the line keeps everything, in public |

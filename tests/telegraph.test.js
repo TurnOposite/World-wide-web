@@ -184,6 +184,39 @@ test('the log is capped: past its size it is set aside once, and a new one start
   assert.deepEqual(fs.readdirSync(path.dirname(logFile)).sort(), ['line.jsonl', 'line.jsonl.1', 'line.jsonl.salt'], 'two log files at most, and the day\'s salt');
 });
 
+test('kept for good (2026-12-07): every message stays in the room, the log is never set aside, a page reads back in pages', async () => {
+  const d = await fsp.mkdtemp(path.join(os.tmpdir(), 'rt-telegraph-forever-'));
+  const logFile = path.join(d, 'telegraph.jsonl');
+  const now = clock();
+  // The tower's defaults since 2026-12-07: no day (TELEGRAPH_RESET off), no room limit, no size cap — and a tiny
+  // logMaxBytes elsewhere would have set the file aside long before 250 messages; 0 never does.
+  const t = new Telegraph({ now, logFile, keep: Infinity, logMaxBytes: 0, dayStart: dailyReset('off') });
+  for (let i = 0; i < 250; i++) {
+    assert.equal(t.post({ name: 'Ada', text: `telegram ${i}`, who: `addr-${i}`, host: true }).ok, true);
+    now.advance(90_000_000); // more than a day apart: nothing leaves at any day's turn
+  }
+  await t.flushed();
+  assert.equal(fs.existsSync(`${logFile}.1`), false, 'the log is never set aside');
+  const first = t.since(0);
+  assert.equal(first.messages.length, 100, 'a page is sent the newest hundred');
+  assert.equal(first.messages.at(-1).text, 'telegram 249');
+  assert.equal(first.day, undefined, 'and no day to let messages go by');
+  assert.ok(first.first < first.messages[0].id, 'and told that older ones are kept');
+  const back = t.older(first.messages[0].id);
+  assert.deepEqual([back.messages[0].text, back.messages.at(-1).text], ['telegram 50', 'telegram 149'], 'the hundred before');
+  const oldest = t.older(back.messages[0].id);
+  assert.deepEqual([oldest.messages.length, oldest.messages[0].text, oldest.messages[0].id], [50, 'telegram 0', first.first], 'down to the very first');
+
+  // Deleting is taking off the room: it stays in the private log, and a restart does not bring it back.
+  const gone = first.messages.at(-1).id;
+  assert.equal(t.remove(gone).ok, true);
+  await t.flushed();
+  const again = new Telegraph({ now, logFile, keep: Infinity, logMaxBytes: 0, dayStart: null });
+  assert.equal(again.messages.length, 249, 'a new process reads every message back, the deleted one apart');
+  assert.ok(!again.messages.some((m) => m.id === gone));
+  assert.ok(fs.readFileSync(logFile, 'utf8').includes('telegram 249'), 'its words are still in the private log');
+});
+
 test('a log that cannot be written does not take the line down', async () => {
   const t = line({ logFile: path.join(dir, 'l.json-is-a-file', 'x', 'line.jsonl') });
   fs.writeFileSync(path.join(dir, 'l.json-is-a-file'), 'x');
@@ -208,8 +241,10 @@ test('the tower: reading is open, writing needs no key, and the station\'s own m
   assert.equal(empty.enabled, true);
   assert.deepEqual(empty.messages, []);
   assert.deepEqual(empty.limits, { text: LIMITS.text, name: LIMITS.name });
-  assert.ok(Number.isFinite(empty.day) && empty.day <= Date.now() && Date.now() - empty.day < 25 * 3600_000,
-    'the tower\'s room empties daily (05:00 Paris by default) and says when today began');
+  // Until 2026-12-07 the room emptied at 05:00 Paris by default and said when today began; now it keeps
+  // everything (« publicly keep messages forever »): no day, and TELEGRAPH_RESET=05:00 brings the morning back.
+  assert.equal(empty.day, undefined, 'the tower\'s room keeps everything said, so it names no day');
+  assert.equal(empty.first, null, 'and has no oldest message yet');
 
   const sent = await post('/api/telegraph', { name: 'Ada', icon: 'moon.svg', text: 'hello <img src=x> https://x.example', stream: 'Chill' });
   assert.equal(sent.status, 201);
@@ -223,6 +258,10 @@ test('the tower: reading is open, writing needs no key, and the station\'s own m
 
   const after = await (await fetch(`${base}/api/telegraph?since=${message.id}`)).json();
   assert.deepEqual(after.messages.map((m) => m.text), ['good evening']);
+  // ?before: what was said before a message, for a page reading back (2026-12-07).
+  const earlier = await (await fetch(`${base}/api/telegraph?before=${host.message.id}`)).json();
+  assert.deepEqual(earlier.messages.map((m) => m.text), ['hello <img src=x> [link]']);
+  assert.equal(earlier.first, message.id);
   assert.equal((await post('/api/telegraph', { name: '', text: 'x' })).status, 400);
   assert.equal((await post('/api/telegraph', { name: 'A', text: 'x'.repeat(5000) })).status, 413, 'a body far past a message is not read');
 });

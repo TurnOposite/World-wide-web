@@ -24,7 +24,7 @@ export default async function phone({ check, AXE, axeRun, dev, browser, watch })
   watch(wb, 'world, phone, ?boat=1');
   await wb.goto(dev + 'radio?boat=1', { waitUntil: 'domcontentloaded' });
   await wb.waitForFunction(() => window.radioTower?.world?.current === 'radio', null, { timeout: 10000 }).catch(() => {});
-  const noBoat2 = await wb.evaluate(() => ({ boat: Boolean(document.querySelector('.b-root')), map: Boolean(document.querySelector('.w-root')), kept: (() => { try { return sessionStorage.getItem('gt.boat'); } catch { return 'blocked'; } })() }));
+  const noBoat2 = await wb.evaluate(() => ({ boat: Boolean(document.querySelector('.b-root, .b2-root')), map: Boolean(document.querySelector('.w-root')), kept: (() => { try { return sessionStorage.getItem('gt.boat'); } catch { return 'blocked'; } })() }));
   await wb.close();
   await wm.bringToFront();
   check('…and no boat there: the way aboard is not shown, and a ?boat=1 link opens the map, not remembered',

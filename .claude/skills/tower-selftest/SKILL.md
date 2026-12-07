@@ -11,6 +11,10 @@ The project proves itself with one command:
 bash scripts/build-test.sh
 ```
 
+On Ortis's laptop, run only the part a change touches (BRIEF rule 2, 2026-12-07):
+`SITE_SMOKE_ONLY=<pages|world|phone|dist|tower> bash scripts/build-test.sh`, or `npm test` alone when no browser
+loads the change; GitHub runs the whole of it on the branch before anything reaches `main`.
+
 Exit code 0 means the tower is sound. Anything else means something is broken and
 the output says what. **Run it before you change anything and after** — a baseline
 you did not take is a baseline you cannot compare against.

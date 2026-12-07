@@ -18,7 +18,7 @@
  */
 import { esc, fmt, fmtSpan, coverSvg, artistOf, blankCover } from '../ui/util.js';
 import { PHONE_MEDIA } from '../world/layout.js';
-import { LANE_ACCENTS, bandAt } from '../ui/channels.js';
+import { LANE_ACCENTS, bandAt, onDial } from '../ui/channels.js';
 
 export const title = 'Radio';
 
@@ -181,8 +181,9 @@ export function mount(root, ctx) {
   band.classList.add('band');
   const paintStream = async () => {
     if (typeof client.channels !== 'function') return;
-    const { channels = [], current } = await client.channels();
+    const { channels: all = [], current } = await client.channels();
     if (!alive) return;
+    const channels = all.filter(onDial); // the tempo bands have the Antenna's slider, not this band
     list = channels;
     fresh = Date.now();
     const on = client.channel ?? current;
@@ -205,7 +206,8 @@ export function mount(root, ctx) {
   const refresh = async () => {
     if (Date.now() - fresh < 4000 || typeof client.channels !== 'function') return false;
     fresh = Date.now();
-    const { channels = [] } = await client.channels();
+    const { channels: all = [] } = await client.channels();
+    const channels = all.filter(onDial);
     if (!alive || !channels.length) return false;
     list = channels;
     return true;

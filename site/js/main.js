@@ -125,7 +125,8 @@ async function boot() {
   let session = null;
   try { session = sessionStorage; } catch { /* storage blocked: the flag lasts this page */ }
   // The boat (docs/BACKLOG.md F1): a parallel front, never the default, never on a phone (2026-11-22). ?boat=2 is the
-  // painted boat (2026-11-30), ?boat=1 the first, CSS one. On, the map stays unloaded.
+  // painted boat (2026-11-30); the first, CSS one (?boat=1) was archived on 2026-12-07 and that address boards the painted
+  // one too. On, the map stays unloaded.
   const boatV = boatVersion({ search: location.search, storage: session, phone: matchMedia(PHONE_MEDIA).matches });
   const wantBoat = boatV > 0;
   const wantWorld = !wantBoat;
@@ -240,8 +241,7 @@ async function boot() {
     },
   });
   ctx.router = router;
-  if (boatV === 2) { world = (await import('./boat2/boat2.js')).mountBoat2({ router, player }); stage.stop(); }
-  else if (wantBoat) { world = (await import('./boat/boat.js')).mountBoat({ router, player }); stage.stop(); }
+  if (wantBoat) { world = (await import('./boat2/boat2.js')).mountBoat2({ router, player }); stage.stop(); }
   else if (wantWorld) world = await (await import('./world/world.js')).mountWorld({ router, site, private: atelierOn });
   // The map's editor, only for a tab that asked (?atelier=1); it never loads for anyone else.
   const atelier = world && atelierOn ? await (await import('./world/atelier.js')).mountAtelier({ world, published, draft, toast }) : null;
@@ -251,7 +251,7 @@ async function boot() {
    * the whole site started again — a page with no front for a second or two, the in-between screen Ortis saw — the
    * music stopped with the old page, and only then did the boat begin to build. Now the boat is built over the map,
    * comes in once it has a picture, and the map is put away (kept, not thrown out: going back is as quick). The music
-   * never stops. The first boat (?boat=1) and the Atelier keep the old way, a new load.
+   * never stops. The Atelier keeps the old way, a new load.
    */
   let map = wantWorld ? world : null;
   let boat = boatV === 2 ? world : null;

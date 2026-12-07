@@ -409,6 +409,37 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
   else await pp.click('.b2-th[data-thing="drawer"]', { timeout: 15000 }).catch(() => {});
   await pp.waitForFunction(() => location.pathname === '/playlists' && window.radioTower.world.open === 'drawer' && !document.querySelector('.b2-panel').hidden, null, { timeout: 30000 }).catch(() => {});
   const paint2 = await pp.evaluate(() => ({ path: location.pathname, open: window.radioTower.world.open, by: window.radioTower.world.gl ? 'painting' : 'dock' }));
+  // A cassette picked out of the drawer by a real click (BACKLOG P5): the page put down, the pointer on the drawer opens
+  // it, the cassettes stand in it (until 2026-12-07 none was ever there: the deck was built before the playlists came,
+  // and the drawer's slide was a vector multiplied as a number), and one clicked is held up, its card named.
+  let cassette = { tried: false };
+  if (paint2.by === 'painting') {
+    const dAt = await pp.evaluate(async () => {
+      const w = window.radioTower.world;
+      document.querySelector('.b2-close')?.click();
+      await new Promise((r) => setTimeout(r, 900));
+      await w.face('drawer');
+      await new Promise((r) => setTimeout(r, 300));
+      return w.screenOf('drawer');
+    });
+    if (dAt) {
+      await pp.mouse.move(dAt.x - 40, dAt.y - 40);
+      await pp.mouse.move(dAt.x, dAt.y, { steps: 4 });
+      await pp.waitForFunction(() => window.radioTower.world.drawer > 0.95, null, { timeout: 10000 }).catch(() => {});
+      const spots = await pp.evaluate(() => window.radioTower.world.cassetteSpots());
+      cassette = { tried: true, open: await pp.evaluate(() => +window.radioTower.world.drawer.toFixed(2)), inView: spots.length, spot: spots[0] || null };
+      if (spots[0]) {
+        await pp.mouse.move(spots[0].x, spots[0].y, { steps: 5 });
+        await pp.waitForTimeout(250);
+        await pp.mouse.click(spots[0].x, spots[0].y);
+        await pp.waitForFunction(() => window.radioTower.world.held != null && !document.querySelector('.b2-card').hidden, null, { timeout: 8000 }).catch(() => {});
+        Object.assign(cassette, await pp.evaluate(() => ({ held: window.radioTower.world.held, card: document.querySelector('.b2-card small')?.textContent || null, title: document.querySelector('.b2-card h2')?.textContent || null })));
+      }
+    }
+    check('…in the painted boat a cassette is picked out of the drawer by a click: the drawer opens under the pointer, the cassettes stand in it, the one clicked is held up with its card',
+      cassette.tried && cassette.open > 0.9 && cassette.inView >= 3 && cassette.held === cassette.spot?.i && cassette.card === `Cassette ${cassette.spot.i + 1} of ${await pp.evaluate(() => fetch('data/playlists.json').then((r) => r.json()).then((d) => d.playlists.length))}` && Boolean(cassette.title),
+      JSON.stringify(cassette));
+  } else console.log('SKIP  a cassette out of the drawer: no WebGL here, so no painting to click in');
   await pp.click('.b2-brand', { timeout: 15000 }).catch(() => {});
   await pp.waitForFunction(() => !window.radioTower.world?.version && getComputedStyle(document.querySelector('.w-root')).display !== 'none' && document.querySelector('.w-root .w-box .page'), null, { timeout: 30000 }).catch(() => {});
   const paint3 = await pp.evaluate(() => ({ same: window.__samePage, audio: window.__audioEl === document.getElementById('audio'), search: location.search, path: location.pathname,
@@ -419,114 +450,8 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
     && paint2.path === '/playlists' && paint2.open === 'drawer'
     && paint3.same === 'yes' && paint3.audio && !/boat=/.test(paint3.search) && paint3.path === '/playlists' && paint3.boatAway && paint3.worldOn,
     JSON.stringify({ aboard, paint1, paint2, paint3 }));
-  // The first boat (F1), behind ?boat=1, on a page of its own: it stands instead of the map, the page opens on its thing,
-  // Stop time freezes the scene and offers every place, and a place chosen there opens its page at its address.
-  // Opened by its address since the map's button leads to the painted boat (above).
-  const boatCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  const bp = await boatCtx.newPage();
-  watch(bp, 'the boat');
-  await bp.bringToFront();
-  await bp.goto(dev + 'radio', { waitUntil: 'domcontentloaded' });
-  await bp.evaluate(() => { try { sessionStorage.setItem('gt.boat.seen', '1'); } catch { /* the arrival then plays: slower, still checked */ } });
-  await bp.goto(dev + 'radio?boat=1', { waitUntil: 'domcontentloaded' });
-  await bp.waitForFunction(() => window.radioTower?.world?.current === 'radio' && document.querySelector('.b-panel') && !document.querySelector('.b-panel').hidden, null, { timeout: 45000 }).catch(() => {});
-  const boat1 = await bp.evaluate(() => ({ root: Boolean(document.querySelector('.b-root')), map: Boolean(document.querySelector('.w-root')), page: Boolean(document.querySelector('.b-box .page')), place: window.radioTower.world.current }));
-  await bp.keyboard.press('Escape');
-  await bp.waitForFunction(() => document.querySelectorAll('.b-lb').length >= 7, null, { timeout: 45000 }).catch(() => {});
-  const boat2 = await bp.evaluate(() => ({ frozen: document.querySelector('.b-root').classList.contains('frozen'), labels: document.querySelectorAll('.b-lb').length }));
-  await bp.click('.b-lb[data-go="playlists"]', { timeout: 45000 }).catch(() => {});
-  await bp.waitForFunction(() => location.pathname === '/playlists' && window.radioTower.world.current === 'playlists', null, { timeout: 45000 }).catch(() => {});
-  const boat3 = await bp.evaluate(() => ({ path: location.pathname, place: window.radioTower.world.current, page: Boolean(document.querySelector('.b-box .page')) }));
-  check('the first boat, behind ?boat=1 (F1): it stands instead of the map; Radio opens on the laptop, Stop time freezes the scene and offers every place, Playlists opens on the phone at its address',
-    boat1.root && !boat1.map && boat1.page && boat1.place === 'radio' && boat2.frozen && boat2.labels >= 7
-    && boat3.path === '/playlists' && boat3.place === 'playlists' && boat3.page, JSON.stringify({ boat1, boat2, boat3 }));
-  // No plane drawn across the eye, at any place (2026-11-22: near the little phone, planes straddling the camera were
-  // drawn 380,000 px wide and an ordinary laptop drew one frame a second; CSS 3D has no near clipping of its own).
-  await bp.evaluate(() => { const b = [...document.querySelectorAll('.b-dock button')].find((x) => /Resume/.test(x.textContent)); b?.click(); });
-  const sizes = {}, onThing = {};
-  for (const [r, k] of [['radio', 'radio'], ['playlists', 'playlists'], ['antenna', 'antenna'], ['ondes', 'ondes'], ['booth', 'booth'], ['echo', 'echo'], ['portfolio/crates', 'drawer']]) {
-    await bp.evaluate((p) => window.radioTower.router.go('/' + p), r);
-    await bp.waitForFunction((p) => window.radioTower.world.current === p && !document.querySelector('.b-panel').hidden, k, { timeout: 30000 }).catch(() => {});
-    await bp.waitForTimeout(400);
-    sizes[k] = await bp.evaluate(() => +[...document.querySelectorAll('.b-cam > *')].filter((e) => e.style.visibility !== 'hidden')
-      .map((e) => e.getBoundingClientRect()).reduce((m, b) => Math.max(m, b.width / innerWidth, b.height / innerHeight), 0).toFixed(1));
-    if (k === 'drawer') await bp.waitForSelector('.b-panel .crate-drawer .sleeve', { timeout: 10000 }).catch(() => {});
-    onThing[k] = await bp.evaluate(() => {
-      const p = document.querySelector('.b-panel'), b = p.getBoundingClientRect();
-      return { on: p.classList.contains('on-thing') && /matrix3d/.test(p.style.transform), area: +(b.width * b.height / (innerWidth * innerHeight)).toFixed(2), racks: Boolean(p.querySelector('.crate-drawer .sleeve')) };
-    });
-  }
-  check('…and at every place no plane of the boat is drawn wider or taller than eight screens (the near clipping)',
-    Object.keys(sizes).length === 7 && Object.values(sizes).every((v) => v > 0 && v <= 8), JSON.stringify(sizes));
-  // The windows on their things (Ortis, 2026-11-24: « make each window as big as possible … angle the windows to make it
-  // seem the object they emanate from are really in this world »): each page is laid onto its thing's own surface, and
-  // large; the Crates open in the drawer under Echo's desk, on their records. The phone's page stays flat (too small).
-  check('…every page is laid onto its thing, at an angle and large (the laptop, the screen, the scroll, the lantern, the paper, the drawer of records)',
-    ['radio', 'antenna', 'ondes', 'booth', 'echo', 'drawer'].every((k) => onThing[k]?.on && onThing[k].area >= 0.18) && !onThing.playlists?.on && onThing.drawer?.racks,
-    JSON.stringify(onThing));
-  // The Antenna's lever (2026-11-22): beside the page, in reach; pulled, the next stream, the lever at its angle.
-  await bp.evaluate(() => window.radioTower.router.go('/antenna'));
-  await bp.waitForFunction(() => window.radioTower.world.current === 'antenna' && !document.querySelector('.b-panel').hidden, null, { timeout: 30000 }).catch(() => {});
-  await bp.waitForTimeout(600);
-  // The camera may still be settling on a slow runner (red once on GitHub, 3711442, with the same boat green on 25cf7ce):
-  // wait, up to 10 s, until the lever is the thing under its own handle, then read it. A lever that never comes into reach still fails.
-  await bp.waitForFunction(() => {
-    const p = document.querySelector('.rk-pull'); if (!p || p.hidden) return true;
-    const r = p.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width * 0.2, r.y + r.height * 0.75);
-    return Boolean(hit && p.contains(hit));
-  }, null, { timeout: 10000 }).catch(() => {});
-  const lever0 = await bp.evaluate(() => {
-    const p = document.querySelector('.rk-pull'); if (!p) return null;
-    const r = p.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width * 0.2, r.y + r.height * 0.75);
-    return { hidden: p.hidden, reach: Boolean(hit && p.contains(hit)), arm: document.querySelector('.rk-lever').style.transform, label: p.getAttribute('aria-label'), ch: window.radioTower.client?.channel ?? null };
-  });
-  let lever1 = null;
-  if (lever0 && !lever0.hidden) {
-    await bp.evaluate(() => document.querySelector('.rk-pull').click());
-    await bp.waitForFunction((was) => (window.radioTower.client?.channel ?? null) !== was, lever0.ch, { timeout: 10000 }).catch(() => {});
-    await bp.waitForTimeout(300);
-    lever1 = await bp.evaluate(() => ({ arm: document.querySelector('.rk-lever').style.transform, ch: window.radioTower.client?.channel ?? null, live: document.querySelector('.b-root').classList.contains('live'), say: document.querySelector('.b-say').textContent }));
-  }
-  check('…the Antenna\'s lever stands beside its page, in reach, and pulled it tunes the next stream and turns to it, the cables lit',
-    Boolean(lever0) && (lever0.hidden ? /Streams lever/.test(lever0.label) : lever0.reach && lever1 && lever1.ch !== lever0.ch && lever1.arm !== lever0.arm && lever1.live && /^Now on /.test(lever1.say)),
-    JSON.stringify({ lever0, lever1 }));
-  // The things themselves (Ortis, 2026-11-22: « the boat button still doesn't work »): a real click on the little phone,
-  // seen from the laptop, goes to Playlists. The lever, just pulled, left the Antenna where it was.
-  const afterLever = await bp.evaluate(() => window.radioTower.world.current);
-  await bp.evaluate(() => window.radioTower.router.go('/radio'));
-  await bp.waitForFunction(() => window.radioTower.world.current === 'radio' && !document.querySelector('.b-panel').hidden, null, { timeout: 30000 }).catch(() => {});
-  await bp.waitForTimeout(600);
-  const phoneAt = await bp.evaluate(() => {
-    const ph = document.querySelector('.b-cam .ph[data-go="playlists"]'); if (!ph) return null;
-    const r = ph.getBoundingClientRect();
-    for (let fy = 0.2; fy < 0.95; fy += 0.1) for (let fx = 0.2; fx < 0.9; fx += 0.15) {
-      const x = r.x + r.width * fx, y = r.y + r.height * fy, hit = document.elementFromPoint(x, y);
-      if (hit && ph.contains(hit)) return { x, y };
-    }
-    return { x: -1, y: -1 };
-  });
-  if (phoneAt && phoneAt.x >= 0) await bp.mouse.click(phoneAt.x, phoneAt.y);
-  await bp.waitForFunction(() => window.radioTower.world.current === 'playlists', null, { timeout: 30000 }).catch(() => {});
-  const byThing = await bp.evaluate(() => ({ place: window.radioTower.world.current, path: location.pathname, tagged: [...new Set([...document.querySelectorAll('.b-cam [data-go]')].map((e) => e.dataset.go))].sort().join(' ') }));
-  check('…and the things themselves are the way in: a click on the little phone opens Playlists, every place has its thing, and the lever does not move you',
-    afterLever === 'antenna' && Boolean(phoneAt) && phoneAt.x >= 0 && byThing.place === 'playlists' && byThing.path === '/playlists'
-    && byThing.tagged === 'antenna booth drawer echo ondes playlists radio', JSON.stringify({ afterLever, phoneAt, byThing }));
-  await boatCtx.close();
-  // The sky on the station's clock (2026-11-22), at a night given by the address: the stars out, the boat in the dark,
-  // the lake listening to the visualiser (which rests behind it).
-  const nightCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  const np2 = await nightCtx.newPage();
-  watch(np2, 'the boat at night');
-  await np2.bringToFront();
-  await np2.goto(dev + 'radio?boat=1&sky=23:30', { waitUntil: 'domcontentloaded' });
-  await np2.waitForFunction(() => window.radioTower?.world?.sky && window.radioTower.world.frames > 10, null, { timeout: 45000 }).catch(() => {});
-  const night = await np2.evaluate(() => {
-    const w = window.radioTower.world, heard = window.radioTower.stage?.listen?.(performance.now());
-    return { star: w.sky?.star, cls: document.querySelector('.b-root').classList.contains('night'), filter: document.querySelector('.b-view').style.filter, err: w.lastError, heard: heard && typeof heard.low === 'number' && typeof heard.hit === 'number' };
-  });
-  await nightCtx.close();
-  check('…and at 23:30 by the station\'s clock the night is out: the stars, the boat in the dark, the lake listening to the music, no error',
-    night.star > 0.9 && night.cls && /brightness/.test(night.filter) && !night.err && night.heard, JSON.stringify(night));
+  // The first boat (?boat=1, F1) was archived on 2026-12-07 (Ortis: « archive the first boat »): its checks are in
+  // archive/first-boat-2026-12-07/, and ?boat=1 now boards the painted boat (site/js/boat/flag.js, tests/site-boat2.test.js).
   // The track-change caption (MB-03) and the drawn cover (MB-10), on a page of their own, so the made-up track
   // touches nothing else the smoke goes on to check.
   const capCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });

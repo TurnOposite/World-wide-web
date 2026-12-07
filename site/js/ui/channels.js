@@ -35,6 +35,12 @@ export function emblem(label, i) {
   return `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="${SHAPES[i % SHAPES.length]}" fill="${acc}"/><text x="20" y="25.5" text-anchor="middle" font-family="Chakra Petch,system-ui,sans-serif" font-size="15" font-weight="700" fill="#0c0e18">${esc(ch)}</text></svg>`;
 }
 /** The next lane on air from `slug`, `step` places on (± 1), skipping the ones still waiting for music. */
+/**
+ * What the dial shows: every channel but the tempo slider's bands (kind `tempo`, server/lib/channels.js TEMPO_BANDS,
+ * 2026-12-07), which have the slider of their own (ui/tempo.js). The radio's band and the boat's lever read it too.
+ */
+export const onDial = (c) => c?.kind !== 'tempo';
+
 export function cycleLane(channels, slug, step) {
   const live = channels.filter((c) => !c.empty);
   if (!live.length) return null;
@@ -184,14 +190,15 @@ export class ChannelDial {
   /** ▲ ▼ (‹ › on the receiver): tune to the lane before or after the one on, among those on air. */
   async cycle(step) {
     if (typeof this.client.channels !== 'function') return;
-    const { channels = [], current } = await this.client.channels();
-    const next = cycleLane(channels, this.client.channel ?? current, step);
+    const { channels: all = [], current } = await this.client.channels();
+    const next = cycleLane(all.filter(onDial), this.client.channel ?? current, step);
     if (next) await this.tune(next);
   }
 
   async paint() {
     if (typeof this.client.channels !== 'function') { this.root.hidden = true; return; }
-    const { channels = [], current } = await this.client.channels();
+    const { channels: all = [], current } = await this.client.channels();
+    const channels = all.filter(onDial);
     const on = this.client.channel ?? current;
     this._list = channels;
     // One channel is no choice at all: the dial only appears when there is one to make.

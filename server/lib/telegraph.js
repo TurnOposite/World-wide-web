@@ -24,6 +24,16 @@
  *     the sender was on — so a restart does not empty the room. No address.
  *     The file is capped: past `logMaxBytes` it becomes `<file>.1` and a new
  *     one starts, so the tower's disk holds two files at most.
+ *   - Kept for good, in public (Ortis, 2026-12-07: « the chat log should
+ *     publicly keep messages forever, with the possibility that I decide to
+ *     delete them … in that case they stay only in the private log »). The
+ *     tower's defaults are now a room that never empties (config
+ *     `telegraphReset: 'off'`), holds every message (`keep: Infinity`; a page
+ *     gets the newest and asks for older ones, `older`) and a log that is
+ *     never set aside (`logMaxBytes: 0`). Deleting is `remove`: the message
+ *     leaves the room and stays in the log, where the station can read it
+ *     back and restore it. What follows about the morning reset still works
+ *     when `dayStart` is given (TELEGRAPH_RESET=05:00).
  *   - The room empties every morning (Ortis, 2026-11-13: « make it that chat
  *     disappears every 24 hours … the 5 a.m. limit is a good reset time »).
  *     At the broadcast day's turn — 05:00 Paris, the programme's own
@@ -95,7 +105,7 @@ export class Telegraph {
    * @param {object} [o]
    * @param {number} [o.keep]         messages kept in memory, and read back from the log at start
    * @param {string|null} [o.logFile] where the line is kept; null = memory only
-   * @param {number} [o.logMaxBytes]  the log's size before it is set aside as <file>.1
+   * @param {number} [o.logMaxBytes]  the log's size before it is set aside as <file>.1; 0 = never
    * @param {number} [o.logKeepDays]  how many days the log goes back; 0 = no limit but the size
    * @param {number} [o.muteMs]       how long a silenced sender stays silenced
    * @param {RateLimiter} [o.limiter] the budget per address
@@ -257,7 +267,7 @@ export class Telegraph {
     const file = this.logFile;
     this._writing = this._writing.then(async () => {
       if (this._logBytes === 0) await fs.promises.mkdir(path.dirname(file), { recursive: true });
-      if (this._logBytes > 0 && this._logBytes + Buffer.byteLength(line) > this.logMaxBytes) {
+      if (this.logMaxBytes > 0 && this._logBytes > 0 && this._logBytes + Buffer.byteLength(line) > this.logMaxBytes) {
         await fs.promises.rename(file, `${file}.1`).catch(() => {});
         this._logBytes = 0;
       }
@@ -327,7 +337,18 @@ export class Telegraph {
       out.restored = this.messages.filter((m) => back.has(m.id));
     }
     if (this.dayStart) out.day = day;
+    // The oldest message the room still holds: a page whose first message is newer can ask for the ones before.
+    out.first = this.messages[0]?.id ?? null;
     return out;
+  }
+
+  /** The `limit` messages just before `before` (an id), oldest first — for a page scrolling back. */
+  older(before, limit = 100) {
+    this._prune(this.now());
+    const until = Number.isFinite(before) ? before : Infinity;
+    const n = Math.max(1, Math.min(200, Number.isFinite(limit) ? limit : 100));
+    const earlier = this.messages.filter((m) => m.id < until);
+    return { messages: earlier.slice(-n), first: this.messages[0]?.id ?? null };
   }
 
   /** Take a message off the line (the station key's call); `mute` also silences whoever sent it. */

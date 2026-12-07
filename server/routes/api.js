@@ -345,6 +345,9 @@ export function apiRouter(ctx) {
     res.set('Cache-Control', 'no-store');
     if (!telegraph) return res.json({ ok: false, enabled: false, messages: [], removed: [] });
     const since = Number(req.query.since);
+    const before = Number(req.query.before);
+    // ?before=<id>: what was said before that message (the room keeps everything since 2026-12-07).
+    if (req.query.before !== undefined && Number.isFinite(before)) return res.json({ ok: true, enabled: true, ...telegraph.older(before) });
     res.json({
       ok: true,
       enabled: true,

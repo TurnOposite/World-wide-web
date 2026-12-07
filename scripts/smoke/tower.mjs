@@ -198,6 +198,7 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
     const onTower = (await (await fetch(`${towerUrl}/api/telegraph`)).json()).messages?.find((x) => x.text.startsWith('selftest'));
     check('…a message sent from the page is on the tower\'s line, under that name and that character in those clothes', Boolean(onTower) && onTower.name === 'Self <b>test</b>' && onTower.icon === wantIcon && line.face === onTower.icon
       && line.faceSrc === 'data:image/svg+xml,' && line.box === '', JSON.stringify({ onTower, wantIcon, face: line.face, box: line.box }));
+    check('…and on a desktop the mini-player does not repeat the line beside ON AIR (the phone does)', await t.evaluate(() => getComputedStyle(document.getElementById('mbLine')).display === 'none'));
     check('…and the mini-player shows who they are, on every page, leading back to the Antenna', line.bar.hidden === false && line.bar.icon === wantIcon && line.bar.href === 'antenna', JSON.stringify(line.bar));
     check('…what a stranger typed is shown as text — no markup, no link, nothing run — and the link is gone', line.text === onTower?.text && /<img src=x/.test(line.text || '') && /\[link\]/.test(line.text || '')
       && !/example\.test/.test(line.text || '') && line.markup === 0 && !line.hit && line.name === 'Self <b>test</b>', JSON.stringify(line));
@@ -209,6 +210,34 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
     const heard = await t2.waitForFunction(() => [...document.querySelectorAll('.tg-msg .tg-text')].some((p) => p.textContent.includes('selftest')), null, { timeout: 12000 }).then(() => true).catch(() => false);
     check('…another listener, who has not joined, reads it too', heard);
     await t2.context().close();
+
+    // The tempo slider (BACKLOG W2, 2026-12-07): the tower's tempo bands (build-test.sh gives the fixtures their tempo:
+    // two slow, one mid, one fast) under the Antenna's dial, not on it; « Fast » tunes the Fast band — its own clock,
+    // its one song — and « Any » goes back to the stream the listener was on.
+    const tp = await (await browser.newContext()).newPage();
+    watch(tp, 'tower, tempo');
+    await tp.goto(`${dev}antenna?tower=${encodeURIComponent(towerUrl)}`, { waitUntil: 'domcontentloaded' });
+    await tp.waitForSelector('#anTempo:not([hidden]) .tempo-stops button', { timeout: 12000 }).catch(() => {});
+    const tempo0 = await tp.evaluate(() => ({
+      stops: [...document.querySelectorAll('#anTempo .tempo-stops button')].map((b) => b.textContent),
+      pressed: document.querySelector('#anTempo .tempo-stops [aria-pressed="true"]')?.textContent || null,
+      onDial: [...document.querySelectorAll('#anDial [data-ch]')].map((b) => b.dataset.ch).filter((s) => s.startsWith('tempo-')),
+      channel: window.radioTower.client.channel,
+    }));
+    await tp.click('#anTempo .tempo-stops [data-pos="3"]').catch(() => {});
+    // The slider redraws once the tower has answered (it asks /api/channels after the tune): wait for that too.
+    await tp.waitForFunction(() => window.radioTower.client.channel === 'tempo-fast' && window.radioTower.player.onAir
+      && document.querySelector('#anTempo input[type=range]')?.value === '3', null, { timeout: 8000 }).catch(() => {});
+    const tempo1 = await tp.evaluate(() => ({ channel: window.radioTower.client.channel, onAir: window.radioTower.player.onAir?.title || null,
+      say: document.querySelector('#anTempo .tempo-say')?.textContent || null, value: document.querySelector('#anTempo input[type=range]')?.value }));
+    await tp.click('#anTempo .tempo-stops [data-pos="0"]').catch(() => {});
+    await tp.waitForFunction((was) => window.radioTower.client.channel === was && document.querySelector('#anTempo input[type=range]')?.value === '0', tempo0.channel, { timeout: 8000 }).catch(() => {});
+    const tempo2 = await tp.evaluate(() => window.radioTower.client.channel);
+    await tp.context().close();
+    check('the Antenna\'s tempo slider: Any, Slow, Mid, Fast under the dial (not on it); « Fast » tunes the Fast band and plays its song, « Any » goes back to the stream before',
+      tempo0.stops.join() === 'Any,Slow,Mid,Fast' && tempo0.pressed === 'Any' && tempo0.onDial.length === 0
+      && tempo1.channel === 'tempo-fast' && tempo1.onAir === 'Low Band' && /Fast · 120 bpm and up/.test(tempo1.say || '') && tempo1.value === '3'
+      && tempo2 === tempo0.channel, JSON.stringify({ tempo0, tempo1, tempo2 }));
 
     // « Notify this device » (Ortis, 2026-11-16: « phone notification for messages in antenna »; 2026-11-17: « only
     // accessible to me, so it doesn't have to appear on the antenna »): the bell in the Booth's Line side, behind the
@@ -334,6 +363,20 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
     });
     check('on a phone, /radio shows the title and Tune in on the first screen', Boolean(fold.title) && fold.titleBottom < fold.floor && fold.tuneBottom <= fold.floor, JSON.stringify(fold));
     check('…without the tagline, the loop and sync figures or Resync; the listener count stays', fold.count === 4 && fold.extras.length === 0 && fold.listeners, JSON.stringify(fold));
+    // The line's latest telegram in the phone's mini-player, beside ON AIR (BACKLOG B8): the tower's newest message,
+    // as text, one line, readable even on /radio where the bar's song is hidden — and the bar no taller for it.
+    await ph.waitForFunction(() => { const el = document.getElementById('mbLine'); return el && !el.hidden && el.textContent; }, null, { timeout: 8000 }).catch(() => {});
+    const newest = (await (await fetch(`${towerUrl}/api/telegraph`)).json()).messages?.at(-1);
+    const mbl = await ph.evaluate(() => {
+      const el = document.getElementById('mbLine');
+      const r = el?.getBoundingClientRect();
+      const cs = el && getComputedStyle(el);
+      return { text: el?.textContent, hidden: el?.hidden, shown: Boolean(cs) && cs.display !== 'none' && cs.visibility === 'visible' && r.height > 0,
+        oneLine: Boolean(r) && r.height < 20, inside: Boolean(r) && r.right <= innerWidth + 0.5, markup: el ? el.children.length : -1,
+        bar: Math.round(document.getElementById('minibar').getBoundingClientRect().height) };
+    });
+    check('on a phone, the mini-player shows the line\'s latest telegram beside ON AIR — as text, on one line, on /radio too',
+      Boolean(newest) && mbl.text === `${newest.name} — ${newest.text}` && mbl.shown && mbl.oneLine && mbl.inside && mbl.markup === 0 && mbl.bar <= 80, JSON.stringify({ mbl, newest: newest && { name: newest.name, text: newest.text } }));
     await ph.evaluate(() => window.radioTower.router.go('booth'));
     await ph.waitForSelector('#bBig', { timeout: 8000 }).catch(() => {});
     await ph.waitForFunction(() => !window.radioTower.world.camera.moving, null, { timeout: 5000 }).catch(() => {});
@@ -483,7 +526,7 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
     check('/api/health says which commit the tower runs', /^[0-9a-f]{40}$/.test(towerHealth.commit || ''), String(towerHealth.commit));
     check('the Booth\'s « Status » side: the tower\'s commit and health, GitHub\'s commit and self-test, the line, the notifications — each asked now, shown as text',
       sp.shown.status && !sp.shown.music && !sp.shown.line && sp.markup === 0 && sp.rows['The tower']?.startsWith(`${sha7} · on air · up `) && sp.rows['GitHub main'] === `${sha7} · self-test passed · « The commit under test »`
-      && /messages? today · .*empties in /.test(sp.rows['The line'] || '') && /your phone: not set up .* listeners who asked: \d+/.test(sp.rows.Notifications || '') && /tracks · \d+ listening/.test(sp.rows['On air'] || '')
+      && /messages? on the line · log kept for good/.test(sp.rows['The line'] || '') && !/empties in/.test(sp.rows['The line'] || '') && /your phone: not set up .* listeners who asked: \d+/.test(sp.rows.Notifications || '') && /tracks · \d+ listening/.test(sp.rows['On air'] || '')
       && ghAsked.some((u) => /\/commits\/main$/.test(u)), JSON.stringify(sp));
     // The dev server's config.json carries no commit (only a build stamps one), so two agree and one is unknown: that is not « in step ».
     check('…three lamps, GitHub · Site · Tower, and it does not say « in step » while one of the three is unknown', /^GitHub and the tower on [0-9a-f]{7}; commit not known for the site\.$/.test(sp.say) && sp.lamps.join() === 'GitHub:stat-ok,Site:stat-unknown,Tower:stat-ok', JSON.stringify({ say: sp.say, lamps: sp.lamps }));

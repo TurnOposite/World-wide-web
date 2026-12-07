@@ -4362,3 +4362,50 @@ Ortis: « Yes, download it » (the telex's face from the T2 maquette, held back 
   planner run on the tower over 365 days.
 - `genre.js`: Cloaked何Wanderer (with or without the 何) is Barber Beats, at Ortis's word — it showed as Unsorted.
   One rule, one test case in `library-curation.test.js`.
+
+## 2026-12-07 (night) — B4, B8, B5, P5, W2, the line kept for good, the first boat archived, the laptop's rule (Claude, for Ortis)
+
+Ortis, 2026-12-07 00:44: « You can fire off B8, B4, B5, P5, W2 », then his answers to the six questions (Free Tier until
+it crashes; archive the first boat; the laptop runs the relevant part, GitHub the full; the chat kept publicly forever,
+deletion leaving it only in the private log; the videos on Oracle; the Atlas media and his phone notes another time),
+and a study of a free-roam boat (WASD and the mouse). Built in a cloud session on a clone of `main` at `833c67f`.
+
+- **Baseline:** the full self-test on `833c67f`: one red, « the old /echo/lectures address leads to the Archive, the Livre
+  miroir open » — `{"path":"/portfolio","hash":"","book":false}`, which is B4 itself.
+- **B4 — the Livre miroir's last race** (`site/js/ui/mirror-book.js`): the book's address `#miroir` now goes when the
+  reader closes it (✕, a click beside it, and Esc through `cancel`), never in the `close` event, which lands a moment
+  later and could strip the `#miroir` of the page that came next. A page leaving (`openMirror.close`) no longer touches
+  the address. The check that was red is green in every run since.
+- **B8 — the line's latest telegram in the phone's mini-player** (`site/js/ui/minibar.js`, `index.html`, `site.css`): on
+  a phone-sized screen, from a tower, beside ON AIR, as text on one line (✉ name — words); asked every 15 s with the tab
+  in view; when the latest is taken off, the one before shows. On /radio, where the bar's song is hidden, it still shows.
+  Desktop unchanged. Two checks in the `tower` part.
+- **B5 — flaky checks that hide their cause:** « …and the music did not stop to show it » now says what the element saw
+  when it fails (paused, seeking, readyState, media error, a replaced `<audio>`, src, clock). The cloud Booth's
+  « it is a permutation » already did (2026-11-17). Neither failed tonight, so the cause is still to fix when one does.
+- **P5 — a cassette out of the drawer, and why it never worked:** two bugs in the painted boat (`boat2.js`). The deck's
+  rig was built (and cached for good) before the playlists arrived, so the drawer had no cassette to draw or pick; and
+  the drawer's slide was the vector `[0, 0, 0.42]` multiplied as a number, which made NaN of the drawer's move and of
+  every cassette's box. Now the rig is rebuilt when the playlists come, and the slide is its 0.42 m. `cassetteSpots()`
+  finds the clickable cassettes the way a click does; the `world` part hovers the drawer, clicks one, and reads its card
+  (« Cassette 1 of 58 »). Seen in a browser: the drawer slides out full of cassettes, the J-card held up.
+- **The line kept for good** (`server/lib/telegraph.js`, `config.js`, `routes/api.js`, `site/js/ui/telegraph.js`,
+  `transport.js`, `status-panel.js`): see DECISIONS. « Earlier on the line » at the top of the log when older messages
+  exist; the tubes' word « today » is « on record ». Tests: 250 messages over 250 days all kept, read back in pages of a
+  hundred, one deleted stays in the log only; `/api/telegraph` names no day; the Status side says « on the line ».
+- **W2 — the tempo slider:** `library/tempo.mjs` (and `tests/tempo.test.js`); run on the laptop in the Cowork shell
+  against `Radio Tower\music`: 3,418 files, 3,233 with a tempo, 145 long mixes, 34 with no steady beat, 6 too short
+  (`server/data/tempo.json`; a copy and the run's scripts in `Radio Tower\Claude outputs\tempo-2026-12-07\`). The bands,
+  the slider (`site/js/ui/tempo.js`, under the Antenna's dial), `onDial` for the dial, the radio's band and the boat's
+  lever. The self-test gives its four fixtures tempos (`TEMPO_FILE`, two slow, one mid, one fast). **The measure is
+  weak on fast music** (DECISIONS): told to Ortis.
+- **P4 — the first boat archived** (`archive/first-boat-2026-12-07/`, README there): `boat.js`, `boat.css`, its checks.
+  `?boat=1` boards the painted boat.
+- **A6 — BRIEF rule 2:** the laptop runs the part a change touches (`SITE_SMOKE_ONLY`), GitHub all of it. `CLAUDE.md` and
+  the `tower-selftest` skill say so.
+- **The free-roam boat:** a study, no code — `docs/plans/FREE-ROAM-BOAT-2026-12-07.md`. The 360° paintings cannot be
+  walked in; the blockout `.glb` (named things, metres) can; four ways to the look, and four questions for him.
+- **Self-test, in the cloud session:** green on the full run with everything but the tempo file (« the tower is sound »);
+  the last run is in the entry below or in the commit's GitHub run. One red seen once and not again: the tower part's
+  « no console errors anywhere » caught a 409 from `/api/queue/reorder` in the booth (the queue moving under a reorder,
+  answered as a conflict, which the booth retries); not touched by this work.

@@ -120,7 +120,10 @@ test('the rows: everything on one screen; a part that did not answer is « not r
   assert.equal(by['The site'].text, 'aaaaaaa · built 2026-11-16 20:00 UTC');
   assert.equal(by['The tower'].text, 'aaaaaaa · on air · up 3 d 8 h · 128 MB · Node v22.1.0');
   assert.equal(by['On air'].text, 'zanzibar — Someone · 3174 tracks · 2 listening');
-  assert.equal(by['The line'].text, '3 messages today · 1 silenced · empties in 6 h 0 min · log kept until full');
+  assert.equal(by['The line'].text, '3 messages today · 1 silenced · empties in 6 h 0 min · log kept for good');
+  // The room that keeps everything (2026-12-07): no day to count, nothing to empty.
+  const kept = Object.fromEntries(statusRows({ github: {}, site: {}, tower: { ...tower, line: { today: 3, silenced: 0, keepDays: 0, nextReset: null } }, now }).map(([l, t]) => [l, t]));
+  assert.equal(kept['The line'], '3 messages on the line · log kept for good');
   assert.equal(by.Notifications.text, 'your phone: not set up (docs/NOTIFICATIONS.md) · listeners who asked: 4');
 
   const down = statusRows({ github: { error: 'GitHub answered 403' }, site: { commit: A }, tower: null, towerError: 'fetch failed', now });
@@ -212,7 +215,9 @@ test('the tower says its commit to anyone, and its status only to the key', asyn
   assert.equal(s.line.today, 1);
   assert.equal(s.line.silenced, 0);
   assert.equal(s.line.keepDays, 0);
-  assert.ok(s.line.nextReset > s.now && s.line.nextReset - s.line.dayStarted >= 23 * 3600_000 && s.line.nextReset - s.line.dayStarted <= 25 * 3600_000, 'the next 05:00 Paris');
+  // Since 2026-12-07 the line keeps everything (« publicly keep messages forever »): no day, no next reset.
+  assert.equal(s.line.dayStarted, null, 'a room that never empties has no day');
+  assert.equal(s.line.nextReset, null, 'and is never emptied');
   assert.deepEqual(s.notifications, { ortis: false, listeners: 0, tunedIn: false, replies: false });
   assert.doesNotMatch(JSON.stringify(s), new RegExp(KEY), 'and never the key itself');
 });

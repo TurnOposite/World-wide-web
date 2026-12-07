@@ -4463,3 +4463,77 @@ custom property, `--tg-crt`, names it, on `.tg-screen` only, with Plex Mono behi
 display; the CRT face is T2's). Faux bold: VT323 has one weight, so nothing on the screen asks for 700.
 
 **Revisit if** a listener's name needs letters outside Latin: they fall back to Plex Mono glyph by glyph.
+
+## 2026-12-07 — the line keeps everything, in public; deleting leaves it in the private log only
+
+**Context.** Ortis, 2026-12-07: « The chat log should publicly keep messages. Forever, with the possibility that I decide
+to delete them, in which case I'm telling you this, and in that case they stay only in the private log. » Until then the
+room emptied every morning at 05:00 (2026-11-13), held 200 messages, and the log was two files of 5 MB.
+
+**Decision.** The tower's defaults change, the mechanisms stay: `TELEGRAPH_RESET` defaults to `off` (the room never
+empties), `TELEGRAPH_KEEP` to 0 (the room holds every message), `TELEGRAPH_LOG_MAX_MB` to 0 (the log is never set aside,
+so nothing falls off its end). A page gets the newest hundred and asks for older ones (`GET /api/telegraph?before=<id>`,
+« Earlier on the line »); `since` says which message is the oldest kept (`first`). Deleting is the `remove` that already
+existed: the message leaves the room, the log keeps its words, and the Booth's Line side can still read it and restore it.
+Each old behaviour comes back with its variable (`deploy/radio-tower.env.example`).
+
+**Rejected.** A second public archive page (the room is the archive now). Deleting from the log as well (his words:
+« they stay only in the private log »).
+
+**Revisit if** the room grows past a few thousand messages: it is all in memory and read back at start (a few MB at
+most); then the room would page from the log on disk instead.
+
+## 2026-12-07 — the tempo slider: bands are channels, measured offline, kept off the dial
+
+**Context.** BACKLOG W2 (Ortis, 2026-11-10: « a BPM up/down slider »), released by W1 (the streams filled, 2026-11-17).
+No track carried a tempo.
+
+**Decision.** `library/tempo.mjs` measures each song once on the laptop: ffmpeg decodes 40 s from a third of the way in,
+then an onset envelope and its autocorrelation, with a preference for tempos near 105 (no new dependency). The result is
+`server/data/tempo.json` (id → bpm), in the code like labels.json, so a push carries it and the tower decodes nothing.
+`library.js` puts `bpm` on the tracks; a channel may say `minBpm` / `maxBpm`; three bands — Slow under 90, Mid 90–120,
+Fast 120 and up (1,547 / 1,034 / 652 of the 3,233 songs measured) — are channels like the streams (`TEMPO_BANDS`, kind
+`tempo`), so a band has one clock for everyone. They are kept off the dial, the radio's band and the boat's lever
+(`onDial`) and shown on the Antenna as a slider: « Any » (back to the stream you were on), Slow, Mid, Fast. A band with
+no song is not listed, so a tower without the file shows no slider. Long mixes (35 minutes or more) are not measured.
+
+**What the measure is worth (checked against his labels, 227 songs).** It reads a beat, not energy, and fast music is
+often read at half its tempo: drum and bass and breakcore came out with a median of 85 and 100, and only 4 % of them
+in Fast, while 28 % of barber beats, lo-fi and jazz did. The bands are tempo as the measure hears it, not « chill » and
+« energetic » — those remain the streams. Said to Ortis, with the better measure as the next step (BACKLOG W2).
+
+**Rejected.** A beat-tracking library at run time (the tower must not decode). Folding every tempo into one octave
+(drum and bass at 85 would then be right only by accident). Hiding the slider until the measure is better (he asked
+for it live; he decides from what he sees).
+
+**Revisit if** the bands feel random to him: a stronger measure (a multi-band onset, kick and snare apart, or an
+offline tool such as Essentia's rhythm extractor run on the laptop) rewrites only tempo.json.
+
+## 2026-12-07 — the first boat archived; ?boat=1 boards the painted boat
+
+**Context.** BACKLOG P4; Ortis, 2026-12-07: « Archive the first boat. »
+
+**Decision.** `site/js/boat/boat.js` and `site/css/boat.css` to `archive/first-boat-2026-12-07/` with their smoke checks
+(as a text file, not run). `scene.js` and `flag.js` stay: the painted boat reads its sky, its lever and `quadMatrix` from
+the first, and the second is the tab's choice of front. `?boat=1`, and a tab that remembered it, now board the painted
+boat, so no old link lands on nothing.
+
+## 2026-12-07 — the laptop runs the part of the self-test a change touches; GitHub runs it all
+
+**Context.** BACKLOG A6; Ortis, 2026-12-07: « Test on a laptop. You can run only part of the self-test on the laptop,
+the relevant part, and leave the full to GitHub. »
+
+**Decision.** BRIEF rule 2 rewritten: on the laptop `SITE_SMOKE_ONLY=<parts> bash scripts/build-test.sh`, or `npm test`
+alone for a change no browser loads; the whole self-test runs on the branch on GitHub, and nothing reaches `main` red
+there. The rule's purpose — a change proven before it is live — is unchanged; the laptop stops paying seven minutes for
+parts a change cannot reach.
+
+## 2026-12-07 — staying on Oracle's Free Tier; the projects' videos on the Oracle server
+
+**Context.** BACKLOG U1 and W4. Ortis, 2026-12-07: « we're staying on the free tier of Oracle until it crashes »;
+« Store the videos on Oracle. »
+
+**Decision.** No Pay As You Go, so no cost cap to build (B1 dropped). If Oracle stops the server as idle, it is started
+again from the console, and `docs/EXIT-ORACLE.md` is the way off. The uni projects' 6.8 GB of video (W4), when they come,
+go on the Oracle server's disk beside the music (the Always Free boot volume is up to 200 GB), served by the tower like
+the audio, never by GitHub or Vercel.

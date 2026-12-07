@@ -14,7 +14,7 @@ test('the start-up chain: main.js and the world, with what they import — and n
   for (const m of ['js/world/world.js', 'js/engine/transport.js', 'js/lib/schedule.js', 'js/viz/stage.js', 'js/ui/minibar.js']) assert.ok(mods.includes(m), m);
   // Out of the chain since 2026-11-25: the call map (Canopy only), the mini-player's face (the line, the cast),
   // every page, the boat, the Atelier.
-  for (const m of ['js/viz/callmap.js', 'js/ui/telegraph.js', 'js/ui/cast.js', 'js/boat/boat.js', 'js/world/atelier.js']) assert.ok(!mods.includes(m), m);
+  for (const m of ['js/viz/callmap.js', 'js/ui/telegraph.js', 'js/ui/cast.js', 'js/boat2/boat2.js', 'js/world/atelier.js']) assert.ok(!mods.includes(m), m);
   assert.ok(!mods.some((m) => m.startsWith('js/pages/')), mods.filter((m) => m.startsWith('js/pages/')).join(', '));
   for (const m of mods) assert.ok(fs.existsSync(path.join(SITE, m)), `${m} exists`);
   assert.equal(new Set(mods).size, mods.length, 'each once');

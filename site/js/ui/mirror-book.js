@@ -195,12 +195,14 @@ function build(intro) {
   });
   leaf.addEventListener('pointerleave', () => { delete leaf.dataset.lift; });
   dialog.addEventListener('click', (e) => {
-    if (e.target === dialog || e.target.closest('.mb-close')) { dialog.close(); return; }
+    if (e.target === dialog || e.target.closest('.mb-close')) { readerCloses(); return; }
     if (live() && (e.target.closest('.mb-edge, .mb-corner') || zone(e))) { turn(); return; }
     if (turned() && (e.target.closest('.mb-return-edge') || backZone(e))) { unturn(); return; }
     // A stone opens its text: the router takes the link; the book closes behind it.
     if (e.target.closest('a.stone')) setTimeout(() => dialog.open && dialog.close(), 0);
   });
+  // Esc: the browser closes the dialog itself; `cancel` comes first, while it is still the reader's book (BACKLOG B4).
+  dialog.addEventListener('cancel', dropAddress);
   dialog.addEventListener('close', () => {
     // The event arrives a moment after close(): when the book was closed and taken down again in the same
     // breath (leaving the Archive for a text and coming straight back by /echo/lectures, 2026-11-10), it lands
@@ -217,9 +219,22 @@ function build(intro) {
     dialog.querySelector('.mb-return-edge').hidden = true;
     dialog.querySelector('.mb-pool').inert = true;
     dialog.querySelector('.mb-pond').innerHTML = '';
-    if (location.hash === '#miroir') history.replaceState(null, '', location.pathname + location.search);
+    // Not the address: by the time this event arrives the page may be another one whose own address asks for the
+    // book (leaving the Archive with the book open, straight for /echo/lectures → portfolio#miroir, BACKLOG B4).
+    // The reader's own ways of closing drop it at once (readerCloses, `cancel`); a page leaving leaves it alone.
     openMirror.from?.focus?.({ preventScroll: true });
   });
+}
+
+/** The book's address (#miroir) goes when the reader closes it — at that moment, not when the close event lands. */
+function dropAddress() {
+  if (location.hash === '#miroir') history.replaceState(null, '', location.pathname + location.search);
+}
+
+/** The reader shuts the book (✕, a click beside it): the address first, then the dialog. */
+function readerCloses() {
+  dropAddress();
+  if (dialog?.open) dialog.close();
 }
 
 /** Turn the right-hand page over: the pond is under it. */

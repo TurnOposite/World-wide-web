@@ -144,8 +144,22 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
     const au = document.getElementById('audio');
     return !au.paused && Math.abs(au.currentTime - window.radioTower.player.livePosition()) < 1.5;
   }, null, { timeout: 3000 }).then(() => true, () => false);
-  const drift = await a.evaluate(() => document.getElementById('audio').currentTime - window.radioTower.player.livePosition());
-  check('…and the music did not stop to show it', echoes.same && steady, `drift ${drift.toFixed(2)}s (first read ${echoes.drift.toFixed(2)}s${echoes.paused ? ', paused' : ''})`);
+  // What the element itself says, so a red run names its cause (BACKLOG B5: it printed only the drift, and red
+  // once in four on 2026-11-13 with no way to tell a pause from a swapped <audio> that failed or a seek still going).
+  const heard = await a.evaluate(() => {
+    const au = document.getElementById('audio');
+    const { player } = window.radioTower;
+    return {
+      drift: au.currentTime - player.livePosition(), same: au === window.__sameAudio, paused: au.paused, seeking: au.seeking,
+      ready: au.readyState, network: au.networkState, error: au.error ? `${au.error.code} ${au.error.message || ''}`.trim() : null,
+      src: (au.currentSrc || au.src || '').split('/').slice(-2).join('/'), at: Math.round(au.currentTime * 10) / 10,
+      clock: Math.round(player.livePosition() * 10) / 10, onAir: player.onAir?.title || null, wanted: player.wantPlaying ?? player.playing ?? null,
+    };
+  });
+  const why = heard.same ? (heard.error ? `media error ${heard.error}` : heard.paused ? 'paused' : heard.seeking ? 'still seeking' : heard.ready < 3 ? `waiting for data (readyState ${heard.ready})` : 'playing but off the clock')
+    : 'the <audio> element was replaced';
+  check('…and the music did not stop to show it', echoes.same && steady,
+    `drift ${heard.drift.toFixed(2)}s (first read ${echoes.drift.toFixed(2)}s${echoes.paused ? ', paused' : ''})${echoes.same && steady ? '' : ` — ${why}: ${JSON.stringify(seen)}`}`);
 
   // The old address still answers, and lands on the new one.
   await a.evaluate(() => window.radioTower.router.go('echoes'));

@@ -4,6 +4,9 @@
  */
 import { fmt, artistOf } from './util.js';
 
+/** How often the phone's mini-player asks the tower for the line's latest telegram. */
+export const LINE_POLL_MS = 15_000;
+
 export function mountMinibar({ player, stage }) {
   const $ = (id) => document.getElementById(id);
   const bar = $('minibar');
@@ -45,7 +48,42 @@ export function mountMinibar({ player, stage }) {
   const showFace = () => {
     if (asked || !me) return;
     asked = true;
-    Promise.all([import('./telegraph.js'), import('./cast.js')]).then(([line, cast]) => faces(line, cast), () => { /* offline: no face */ });
+    Promise.all([import('./telegraph.js'), import('./cast.js')]).then(([line, cast]) => { faces(line, cast); watchLine(line); }, () => { /* offline: no face */ });
+  };
+
+  // The line's latest telegram, one line beside ON AIR, on a phone (BACKLOG B8, plan step 1d): someone writing is
+  // seen from any page, without opening the Antenna. Asked for only on a phone-sized screen, with the tab in view,
+  // from a tower (a site playing without one has no line), and less often than the Antenna's own window does.
+  const lineEl = $('mbLine');
+  const watchLine = ({ mergeMessages }) => {
+    const client = player.client;
+    if (!lineEl || client?.mode !== 'tower' || typeof client.telegraph !== 'function') return;
+    const phone = window.matchMedia('(max-width:720px)');
+    let msgs = [];
+    let latest = 0;
+    let busy = false;
+    const show = () => {
+      const m = msgs.at(-1);
+      lineEl.hidden = !m;
+      lineEl.textContent = m ? `${m.name} — ${m.text}` : '';
+      if (m) lineEl.title = `The telegraph line: ${m.name} — ${m.text}`;
+    };
+    const ask = async () => {
+      if (busy || document.hidden || !phone.matches) return;
+      busy = true;
+      try {
+        const out = await client.telegraph(latest);
+        if (out?.enabled === false) { msgs = []; show(); return; }
+        // A few are kept, not one: when the latest is taken off the line, the one before it shows again.
+        msgs = mergeMessages(msgs, [...(out?.messages || []), ...(out?.restored || [])], out?.removed || [], 20);
+        latest = Math.max(latest, ...msgs.map((m) => m.id), 0);
+        show();
+      } catch { /* out of reach for a moment: the last one stays */ } finally { busy = false; }
+    };
+    ask();
+    setInterval(ask, LINE_POLL_MS);
+    phone.addEventListener?.('change', ask);
+    document.addEventListener('visibilitychange', ask);
   };
   const faces = ({ identity, initial, loadBank }, { castFace, castLabel }) => {
     const paintMe = async (who = identity.get()) => {

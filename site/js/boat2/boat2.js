@@ -27,6 +27,7 @@ import {
   pageOf, thing, thingsAt, thingOfRoute, frameOf, dirOfPixel, pixelOfDir, pixelOnPlane, inQuad, quadOf, quadCentre, lookWanted,
 } from './world.js';
 import { quadMatrix, skyAt, skyMinutes, leverIndex } from '../boat/scene.js';
+import { onDial } from '../ui/channels.js';
 import * as paint from './paint.js';
 
 const D2R = Math.PI / 180;
@@ -413,7 +414,12 @@ export function mountBoat2({ router, player = null }) {
   const client = player?.client || null;
   const nameOf = (slug) => streams.find((c) => c.slug === slug)?.label || slug || '';
   const dataReady = Promise.all([
-    getJSON('data/playlists.json').then((d) => { playlists = (d?.playlists || []).slice().sort((a, b) => (b.saves || 0) - (a.saves || 0)); }),
+    getJSON('data/playlists.json').then((d) => {
+      playlists = (d?.playlists || []).slice().sort((a, b) => (b.saves || 0) - (a.saves || 0));
+      // The deck's rig may already be built (warmed while this was on its way) with an empty drawer: it was kept so
+      // for good, and no cassette was ever drawn or could be picked (BACKLOG P5, 2026-12-07). Built again with them.
+      for (const k of [...rigCache.keys()]) if (k.startsWith('deck-') && (rigCache.get(k).drawer?.n ?? 0) < Math.min(playlists.length, 1)) rigCache.delete(k);
+    }),
     Promise.all([getJSON('data/echo.json'), getJSON('data/places.json'), import('../ui/press.js').catch(() => null)]).then(([echo, places, press]) => {
       const list = [];
       for (const a of echo?.articles || []) list.push({ kind: 'echo', title: a.title, date: a.date, author: a.author, standfirst: a.standfirst, img: a.hero?.src || null, route: `echo/${a.slug}` });
@@ -475,7 +481,9 @@ export function mountBoat2({ router, player = null }) {
       out.drawer = {
         fq, front: mesh(gl, quadQ(fq)), body: mesh(gl, body), inner: mesh(gl, inner), cavity: mesh(gl, cavity),
         cass: cells.length ? mesh(gl, mergeQ(cells)) : null, atlas: canvasTex(atlas), boxes, n, perCass: 36,
-        box: [x0, y0, zb, x1, y1, zf], zf, slide: D.slide, color: avg,
+        // How far it slides toward you, in metres (RIGS.drawer.slide is that move as a vector, [0, 0, 0.42]): every use
+        // multiplies it by the opening, so a vector here made NaN of the drawer's move and of every cassette's box.
+        box: [x0, y0, zb, x1, y1, zf], zf, slide: D.slide[2], color: avg,
       };
       // the cabinet's doors: two painted leaves on their hinges, and the booth inside
       const Dr = RIGS.doors, leaves = Dr.leaves[lk].map((lf) => {
@@ -1240,7 +1248,7 @@ export function mountBoat2({ router, player = null }) {
     if (typeof client?.channels !== 'function') return;
     try {
       const out = await client.channels();
-      streams = (out.channels || []).filter((c) => !c.empty).slice(0, 3);
+      streams = (out.channels || []).filter((c) => !c.empty && onDial(c)).slice(0, 3);
       onAirSlug = out.current ?? null;
     } catch { /* no tower: the lever stays */ }
     const i = leverIndex(streams.map((c) => c.slug), client?.channel ?? onAirSlug ?? streams[0]?.slug);
@@ -1635,6 +1643,29 @@ export function mountBoat2({ router, player = null }) {
       const [px, py] = quadCentre(t.hot[look]);
       const p = pxToScreen(stop, px, py);
       return p && p.x > 0 && p.x < W && p.y > 0 && p.y < H ? { x: p.x, y: p.y } : null;
+    },
+    /**
+     * The cassettes of the open drawer that can be clicked now, each with its spot on the screen: found the way a
+     * click finds one (thingAt), on a grid of the canvas, only where nothing of the page lies over the painting (the
+     * dock, a tip). Empty when the drawer is shut. For the smoke's real click (BACKLOG P5).
+     */
+    cassetteSpots() {
+      if (mode !== 'stop' || stop !== 'deck' || !gl || B) return [];
+      const r = cv.getBoundingClientRect();
+      const acc = new Map();
+      for (let y = 4; y < r.height; y += 6) for (let x = 4; x < r.width; x += 6) {
+        const i = thingAt(x, y)?.cassette;
+        if (i == null || document.elementFromPoint(r.left + x, r.top + y) !== cv) continue;
+        const a = acc.get(i) || { i, x: 0, y: 0, n: 0, pts: [] };
+        a.x += x; a.y += y; a.n++; a.pts.push([x, y]);
+        acc.set(i, a);
+      }
+      // A point of its own nearest its middle (a cassette's middle can fall on its neighbour's lifted edge).
+      return [...acc.values()].map((a) => {
+        const mx = a.x / a.n, my = a.y / a.n;
+        const [px, py] = a.pts.reduce((b, p) => (Math.hypot(p[0] - mx, p[1] - my) < Math.hypot(b[0] - mx, b[1] - my) ? p : b));
+        return { i: a.i, x: r.left + px, y: r.top + py, n: a.n };
+      }).sort((a, b) => b.n - a.n);
     },
     /** Turn to face a thing without opening it. */
     face(id) { const t = thing(id); if (t && t.stop === stop) { const [px, py] = quadCentre(t.hot[look]); return aim(aimPixel(stop, px, py, cam.fov), 0); } return Promise.resolve(); },

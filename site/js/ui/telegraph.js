@@ -25,8 +25,11 @@ import { CastPicker, castFace, castIcon, castLabel, CAST } from './cast.js';
 export const IDENTITY_KEY = 'gt.telegraph.me';
 /** How often the line is read while its window is open and the tab is in view. */
 export const POLL_MS = 4000;
-/** At most this many messages stay on the page; the tower keeps no more either. */
-export const KEEP = 200;
+/**
+ * At most this many messages stay on the page. The tower keeps every one since 2026-12-07 (« publicly keep
+ * messages forever »): it sends the newest, and « Earlier on the line » asks for the ones before (`older`).
+ */
+export const KEEP = 2000;
 
 /** A name and an icon worth keeping: a real name, an icon that is a plain file name or none. */
 export function validIdentity(me, { name: max = 24 } = {}) {
@@ -146,11 +149,12 @@ export class TelegraphLine {
     this._timer = 0;
     this._alive = true;
     this._seen = null; // the newest message already drawn: those after it drop in from the tube
+    this.first = null; // the oldest message the tower holds: older than what is shown → « Earlier on the line »
 
     root.classList.add('tg');
     root.innerHTML = `
       <div class="tg-head"><span class="tg-nix" aria-hidden="true"><i>0</i><i>0</i></span><h2 id="tgH">Telegraph line</h2>
-        <span class="tg-today" aria-hidden="true">today</span><span class="tg-tube" aria-hidden="true"></span></div>
+        <span class="tg-today" aria-hidden="true">on record</span><span class="tg-tube" aria-hidden="true"></span></div>
       <ol class="tg-log" id="tgLog" aria-labelledby="tgH" aria-live="polite" tabindex="0"></ol>
       <div class="tg-foot" id="tgFoot"></div>`;
     this.log = root.querySelector('#tgLog');
@@ -210,10 +214,12 @@ export class TelegraphLine {
       // `restored`: messages the station put back keep their old id, so the tower names them apart.
       this.messages = sinceDay(mergeMessages(before, [...(out.messages || []), ...(out.restored || [])], out.removed), out.day);
       this.latest = Math.max(this.latest, ...this.messages.map((m) => m.id), 0);
+      const hadFirst = this.first;
+      if ('first' in out) this.first = Number.isFinite(out.first) ? out.first : null;
       const was = this.state;
       this.state = 'open';
       if (was !== 'open') this.paint();
-      else if ((before.length !== this.messages.length || before.at(-1)?.id !== this.messages.at(-1)?.id)) this.paintLog();
+      else if ((before.length !== this.messages.length || before.at(-1)?.id !== this.messages.at(-1)?.id || hadFirst !== this.first)) this.paintLog();
     } catch (err) {
       if (!this._alive) return;
       // A tower that does not know the line (one still running the code from before it): closed, not broken.
@@ -225,13 +231,36 @@ export class TelegraphLine {
 
   paint() { this.paintLog(); this.paintFoot(); }
 
+  /** True when the tower holds messages older than the first one on the page. */
+  get hasEarlier() {
+    return Number.isFinite(this.first) && this.messages.length > 0 && this.first < this.messages[0].id && typeof this.client.telegraphOlder === 'function';
+  }
+
+  /** « Earlier on the line »: the messages before the first one shown, put above it, the reader's place kept. */
+  async earlier() {
+    if (!this.hasEarlier || this._earlierBusy) return;
+    this._earlierBusy = true;
+    try {
+      const out = await this.client.telegraphOlder(this.messages[0].id);
+      if (!this._alive) return;
+      if (Number.isFinite(out.first)) this.first = out.first;
+      const log = this.log;
+      const fromEnd = log.scrollHeight - log.scrollTop;
+      this.messages = mergeMessages(out.messages || [], this.messages, [], KEEP);
+      this.paintLog();
+      log.scrollTop = log.scrollHeight - fromEnd;
+      log.querySelector('.tg-earlier')?.focus({ preventScroll: true });
+    } catch (err) { this.say(err.message, 'bad'); }
+    finally { this._earlierBusy = false; }
+  }
+
   paintLog() {
     if (!this._alive) return;
     const log = this.log;
     const nearEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
     const mod = Boolean(this.client.canWrite);
     log.replaceChildren();
-    // The nixie tubes count today's telegrams (the room empties every morning).
+    // The nixie tubes count the telegrams on the page (the room keeps them all since 2026-12-07).
     const count = String(Math.min(99, this.messages.length)).padStart(2, '0');
     this.root.querySelectorAll('.tg-nix i').forEach((d, k) => { d.textContent = count[k]; });
     const seen = this._seen;
@@ -246,6 +275,14 @@ export class TelegraphLine {
       }[this.state];
       log.append(h('li', 'tg-empty', empty));
       return;
+    }
+    if (this.hasEarlier) {
+      const li = h('li', 'tg-more');
+      const b = h('button', 'btn small tg-earlier', 'Earlier on the line');
+      b.type = 'button';
+      b.addEventListener('click', () => this.earlier());
+      li.append(b);
+      log.append(li);
     }
     for (const m of this.messages) {
       const li = h('li', `tg-msg${m.host ? ' tg-host' : ''}${seen !== null && m.id > seen ? ' tg-new' : ''}`);
