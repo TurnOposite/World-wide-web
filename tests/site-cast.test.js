@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CAST, WARDROBE, LOOK_NAMES, BASE, W, H, BUST_H, grid, palette, runs, castSvg, castUrl, castIcon, parseCast, castLabel, step, swipe } from '../site/js/ui/cast.js';
+import { CAST, WARDROBE, LOOK_NAMES, BASE, W, H, BUST_H, grid, palette, runs, castSvg, castUrl, castIcon, parseCast, castLabel, step, swipe, arrivalIcon } from '../site/js/ui/cast.js';
 import { validIdentity } from '../site/js/ui/telegraph.js';
 import { cleanIcon, LIMITS } from '../server/lib/telegraph.js';
 
@@ -112,4 +112,27 @@ test('the line and the mini-player show the cast; the stage keeps the page\'s ow
   assert.match(read('site/index.html'), /id="mbMe"[^>]*hidden/);
   const css = read('site/css/site.css');
   assert.match(css, /\.cast-stage\{[^}]*touch-action:pan-y/, 'world.js ownsSwipe reads this: a slide here never changes side');
+});
+
+test('a newcomer arrives as any character in any of their looks, drawn at random (L1, 2026-12-08)', () => {
+  // A stand-in for Math.random that walks the unit interval: every character, every look, both ends included.
+  const seen = new Set();
+  for (let a = 0; a < CAST.length; a++) {
+    for (let b = 0; b < 4; b++) {
+      const vals = [(a + 0.5) / CAST.length, (b + 0.5) / 4];
+      const icon = arrivalIcon(() => vals.shift());
+      const hit = parseCast(icon);
+      assert.ok(hit, `${icon} is one of the cast's`);
+      assert.equal(hit.who, CAST[a]);
+      assert.equal(hit.look, b);
+      seen.add(icon);
+    }
+  }
+  assert.equal(seen.size, CAST.reduce((n, c) => n + c.looks.length, 0), 'every character in every look can arrive');
+  assert.ok(parseCast(arrivalIcon(() => 0)), 'the bottom of the range');
+  assert.ok(parseCast(arrivalIcon(() => 0.9999999999)), '…and the top');
+  // The real draw: not always the same newcomer.
+  assert.ok(new Set(Array.from({ length: 64 }, () => arrivalIcon())).size > 4);
+  const line = read('site/js/ui/telegraph.js');
+  assert.match(line, /start: this\.arrival/, 'the join form opens on the arrival, not on the first character');
 });

@@ -49,6 +49,26 @@ other time ») and his phone notes on the visuals (W3, R1, R2 — « ask me … 
 | ~~U1~~ | **Answered 2026-12-07: stay on the Free Tier.** **The Oracle account is on the Free Tier** (screenshots, 2026-11-13: plan type Free Tier, the trial's Universal Credits suspended since 5 Nov). Oracle can stop an Always Free server that looks idle for 7 days — CPU, network and memory all under 20 % — and the tower looks idle (0 listeners, 128 MB of 12 GB). Stopped is not deleted: it can be started again from the console. | Explained to him 2026-11-13; his worry: a budget alert does not stop spending | **needs Ortis**: go Pay As You Go or not. If yes, B1 first or right after |
 | U2 | **The same song twice across 05:00.** `scripts/repeats.mjs` on 2026-11-13, 14 days ahead: 13 tracks play in the last hours of a broadcast day and again in the first hour of the next, as close as 12 min (« zanzibar » 17/11 04:40 → 05:00, « Heavy Smoke » 21/11 04:52 → 05:13). Each day is dealt on its own (`buildDay`), and nothing looks at the day before. | Found, not fixed | **needs Ortis**: changing `buildDay` changes what plays from the moment the tower takes it (see the note under B2) |
 
+## New on 2026-12-08 — the line's arrivals, a clean room, a bigger Antenna, search in Ondes
+
+Ortis, 2026-12-08 (night), dictated: « randomizing the default character with which you tune into the Telegraph chat,
+and also randomizing the clothes and colors of that character, depending on … something very random, like the second
+you're tuning into the thing … so that even if people don't necessarily make the conscious effort of choosing a
+character, the chat still looks different. Also cleaning up everything that was said until now on the public chat,
+because it was mostly testing … Making the antenna sub window bigger … There's too much information on that small
+screen. … Also free roam between the windows … like a proper zoom in and out picture feature. … build the search tool
+for genres and music and albums and stuff in Ondes, and Crates. We have to link those two. … I see that it's at the
+bottom, but it needs a better UI that manages to integrate that at the top where there's a lot of space. »
+
+| # | What | State | Size | Where it starts |
+|---|---|---|---|---|
+| L1 | **A random character on arrival**: whoever tunes in without choosing gets a character *and* a look (clothes, colours) drawn at random, so two people a second apart differ. Still changeable on the reel as now; a choice they saved still wins | **Built 2026-12-09** on `claude/l1-random-arrival-2026-12-09` (`cast.js` `arrivalIcon`, the picker's `start`; WORKLOG 2026-12-09). Waits for « push » | Nothing |
+| L2 | **Empty the public line of everything said so far** (testing) | Not started | S | Booth → Line side (`site/js/ui/line-admin.js`), `server/lib/telegraph.js`. **needs Ortis**: since 2026-12-07 the room is kept for good (N2's answer); this is a one-time wipe of what is there now — the room only, or the private log as well (the log is what « restore » reads)? |
+| L3 | **The Antenna's window bigger** — too much on a small screen | Not started | S–M | `site/js/pages/antenna.js`, the window sizes in `site/css/world.css` (and the boat's Antenna pose, F3 ⑤, if it is to follow) |
+| L4 | **Free roam between the windows**: zoom out to see the whole map, pan, zoom into any window — « a proper zoom in and out picture feature » | Not started | L | `site/js/world/camera.js` (the flights already move one plane; P3's note on repaint cost applies). Mock first, his pick (wheel/pinch zoom, drag to pan, how a window is entered) |
+| L5 | **Search in Ondes, linked with Crates**: genres, music, albums, artists, labels — one search, the results opening the crate or album in Crates and back | Not started | M–L | `site/js/pages/ondes.js` (the repertoire's search, W2, 2026-12-07), `site/js/pages/rooms/crates.js`; the data the Crates already load |
+| L6 | **Ondes' search at the top**, not the bottom, where there is room — a better layout for it | Not started. « At the bottom » is the repertoire's search built 2026-12-07 evening (`0cd8f79`, below the guide) | S–M, with L5 | `site/js/pages/ondes.js`, its CSS. One mock with variants, he picks |
+
 ## New on 2026-12-06 — the Antenna as a radio set
 
 Ortis, 2026-12-06 (WORKLOG, DECISIONS; maquettes in `Radio Tower\Claude outputs\antenna-switch-2026-12-06\`).

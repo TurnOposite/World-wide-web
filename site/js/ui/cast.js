@@ -122,6 +122,18 @@ const ICON = /^cast\.([a-z]+)\.([0-9])$/;
 /** The icon name a choice travels under. */
 export const castIcon = (id, look = 0) => `cast.${id}.${look}`;
 
+/**
+ * Who a newcomer arrives as, before they choose (Ortis, 2026-12-08: « randomizing the default character … and also
+ * the clothes and colors … so that even if people don't necessarily make the conscious effort of choosing a
+ * character, the chat still looks different »). A plain random draw, not the second they tuned in: two people
+ * joining in the same second still differ. Every character and every look can come up; `rand` is for the tests.
+ */
+export function arrivalIcon(rand = Math.random) {
+  const pick = (n) => Math.min(n - 1, Math.floor(rand() * n));
+  const who = CAST[pick(CAST.length)];
+  return castIcon(who.id, pick(who.looks.length));
+}
+
 /** An icon name back to its character and look — or null when it is not one of the cast's. */
 export function parseCast(icon) {
   const m = typeof icon === 'string' ? ICON.exec(icon) : null;
@@ -229,9 +241,13 @@ export function castFace(icon, cls = '', size = 28) {
  *
  * `pictures` are the icon bank's files ({ file, label, url }): they follow the
  * cast on the reel and have no looks.
+ *
+ * `value` is a choice already made: the reel opens on it, at the look step.
+ * `start` is where a newcomer's reel opens (arrivalIcon): that character in
+ * those clothes, still at the who step, so a slide still changes who.
  */
 export class CastPicker {
-  constructor({ root, value = null, pictures = [], onChange = () => {} }) {
+  constructor({ root, value = null, start = null, pictures = [], onChange = () => {} }) {
     this.root = root;
     this.onChange = onChange;
     this.entries = [...CAST.map((who) => ({ who })), ...pictures.map((pic) => ({ pic }))];
@@ -239,10 +255,14 @@ export class CastPicker {
     this.i = 0;
     this.stepName = 'who';
     const hit = parseCast(value);
+    const arrival = !value && parseCast(start);
     if (hit) {
       this.i = CAST.indexOf(hit.who);
       this.looks.set(hit.who.id, hit.look);
       this.stepName = 'look';
+    } else if (arrival) {
+      this.i = CAST.indexOf(arrival.who);
+      this.looks.set(arrival.who.id, arrival.look);
     } else if (value) {
       const at = this.entries.findIndex((e) => e.pic?.file === value);
       if (at >= 0) this.i = at;

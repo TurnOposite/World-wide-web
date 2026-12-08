@@ -20,7 +20,7 @@
  * The top of this file is pure (no DOM) so node:test can check it.
  */
 import { clock } from './util.js';
-import { CastPicker, castFace, castIcon, castLabel, CAST } from './cast.js';
+import { CastPicker, arrivalIcon, castFace, castIcon, castLabel, CAST } from './cast.js';
 
 export const IDENTITY_KEY = 'gt.telegraph.me';
 /** How often the line is read while its window is open and the tab is in view. */
@@ -410,7 +410,10 @@ export class TelegraphLine {
     const set = h('div', 'tg-icons');
     const pictures = this.icons.map((ic) => ({ file: ic.file, label: ic.label, url: new URL(`assets/telegraph/${ic.file}`, document.baseURI).href }));
     const known = me?.icon && (castLabel(me.icon) || pictures.some((x) => x.file === me.icon)) ? me.icon : castIcon(CAST[0].id, 0);
-    const picker = new CastPicker({ root: set, value: me ? known : null, pictures });
+    // A newcomer opens on a character and clothes drawn at random (L1, 2026-12-08), once per page: Cancel and Join
+    // again shows the same one. A choice they made (or kept on this device) still wins.
+    this.arrival ??= arrivalIcon();
+    const picker = new CastPicker({ root: set, value: me ? known : null, start: this.arrival, pictures });
     const keepL = h('label', 'v-follow tg-keep');
     const keep = h('input');
     keep.type = 'checkbox';

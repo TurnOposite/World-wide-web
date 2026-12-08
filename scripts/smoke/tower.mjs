@@ -2,7 +2,7 @@
  * The site smoke, tower: tower mode: pointed at a real Radio Tower server (its address as the argument), the same front end.
  * One part of scripts/site-smoke.mjs (`--only tower` runs it alone); scripts/smoke/harness.mjs is what it is handed.
  */
-import { CAST, castIcon } from '../../site/js/ui/cast.js';
+import { CAST, castIcon, LOOK_NAMES } from '../../site/js/ui/cast.js';
 
 export default async function tower({ towerUrl, check, dev, browser, errors, watch, tab }) {
   /* -------------------------------------------------- tower mode ----------- */
@@ -126,7 +126,7 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
     // The join form opens with a transition and focusing the name can scroll the window: the finger goes where the
     // reel IS, once it holds still (two frames apart), as a person's would. `on` says whether the press met the reel.
     const presses = [];
-    const slide = async () => {
+    const slide = async (dir = 1) => {
       const r = await t.evaluate(async () => {
         // Only what is on screen can be slid: the reel can be below the fold once the name is typed (the second
         // slide follows a click, which scrolls; the first did not, and missed — 2026-11-25).
@@ -165,22 +165,29 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
       });
       await t.mouse.move(r.x, r.y);
       await t.mouse.down();
-      for (let i = 1; i <= 6; i++) await t.mouse.move(r.x - i * 14, r.y + 1);
+      for (let i = 1; i <= 6; i++) await t.mouse.move(r.x - i * 14 * dir, r.y + 1);
       await t.mouse.up();
       await t.waitForTimeout(120);
     };
     const castNow = () => t.evaluate(() => ({ step: document.querySelector('.cast')?.dataset.step, name: document.querySelector('.cast-name b')?.textContent, label: document.querySelector('.cast-stage')?.getAttribute('aria-label'), pressed: document.querySelector('.cast-look[aria-pressed="true"]')?.dataset.look ?? null }));
+    // A newcomer opens on a character and clothes drawn at random (L1, 2026-12-08), at the « who » step. The reel's
+    // last character slides on into the picture bank, so from there the check slides back the other way.
     const c0 = await castNow();
-    await slide();
+    const i0 = CAST.findIndex((c) => c.name === c0.name);
+    const dir = i0 === CAST.length - 1 ? -1 : 1;
+    const nextWho = CAST[i0 + dir];
+    const arrival = i0 >= 0 && c0.step === 'who' && CAST[i0].looks.some((k) => c0.label === `${CAST[i0].name}, in ${LOOK_NAMES[k]}`);
+    check('…a newcomer arrives as a character in clothes drawn at random, and can still slide to choose', arrival, JSON.stringify(c0));
+    await slide(dir);
     const c1 = await castNow();
     const slideLog = await t.evaluate(() => (window.__slideLog || []).slice(0, 12));
     await t.click('.cast-choose').catch(() => {});
     const c2 = await castNow();
     await slide();
     const c3 = await castNow();
-    const wantIcon = castIcon(CAST[1].id, 1);
-    check('…the character select: a slide brings the next character; once chosen, a slide changes their clothes and not who they are', c0.name === CAST[0].name && c0.step === 'who' && c1.name === CAST[1].name && c1.step === 'who'
-      && c2.step === 'look' && c2.pressed === '0' && c3.step === 'look' && c3.name === CAST[1].name && c3.pressed === '1' && c3.label !== c2.label, JSON.stringify({ steps: [c0, c1, c2, c3], presses, slideLog }));
+    const wantIcon = castIcon(nextWho?.id, 1);
+    check('…the character select: a slide brings the next character; once chosen, a slide changes their clothes and not who they are', c1.name === nextWho?.name && c1.step === 'who'
+      && c2.step === 'look' && c2.pressed === '0' && c3.step === 'look' && c3.name === nextWho?.name && c3.pressed === '1' && c3.label !== c2.label, JSON.stringify({ steps: [c0, c1, c2, c3], presses, slideLog }));
     await t.click('.tg-joinform button[type=submit]').catch(() => {});
     await t.waitForSelector('#tgText', { timeout: 4000 }).catch(() => {});
     await t.fill('#tgText', said).catch(() => {});
