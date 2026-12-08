@@ -4634,3 +4634,39 @@ edge would turn you away from it; with mouse-look as well, either suits.
 **Revisit if** the friend's hand-made model arrives (the walk takes any glTF with the things' names and the two
 `LIVE_` materials; without a second UV set it falls back to its own light), or the files must shrink (quantize the
 normals and the lightmap UVs: KHR_mesh_quantization, which the loader reads without a decoder).
+
+## 2026-12-08 — walking, the boat is painted from the stops' paintings
+
+**Context.** Ortis tried the Blender boat on the preview: « you can really see the difference between the cell shaded
+look of the vaporwave visuals in the places that you're standing … when you start moving from there, it's a lot more
+basic and the colors are less good … recreating the same look when you're standing than when you're walking … even for
+the background … mountains and bridges ». The seamless settling onto a stop he kept as it is.
+
+**Decision.** Stop imitating the paintings; use them. Each stop's painting is an exact 360° view from its spot, so the
+walk projects it back onto the 3D boat from that spot: every point a spot can see takes its colour from that spot's
+painting. What each spot sees comes from a depth cube per spot (1024 px, one half-float channel holding 1 / distance),
+rendered once in the browser from the model when walking starts; five taps soften its edges. Where several spots see a
+point, the one nearest the walker counts most (weights ∝ 1 / distance⁶, so near a spot its painting is all but alone);
+a spot whose weight is negligible is not looked at. The painted boat's own grade (bass, night, sunset tint) is applied
+the same way, so arriving on a stop is still seamless. What no spot sees keeps the Blender material.
+
+**The scenery.** The paintings disagree with one another past the boat (each was painted on its own), so a patchwork of
+them would show seams. One clean panorama per look instead, made from the « lake » painting with the boat taken out
+(Magnific, free plan: whole-image edits and inpainting need a paid plan, so it was regenerated from the painting as a
+reference), laid over the half ahead of the bow with its mirror behind so the mountains keep the paintings' scale
+(`scripts/boat3d/sky.py`). Within 0.8 m of a stop, the stop's own painting of the sky and lake fades in. The lake is
+drawn in each painting's manner (a mint neon grid; still teal water mirroring the scenery) rather than projected,
+because a lake projected from a fixed point slides under a walker; at a stop, its painting of the lake, under its
+water mask. Chrome and glass reflect the scenery.
+
+**Costs.** Up to four painting lookups and twenty depth taps a pixel (fewer: far spots are skipped); four cubes of
+1024² half floats (≈ 50 MB of GPU memory). The paintings were already in the browser's cache from standing.
+
+**Rejected.** Baking the projection into textures in Blender (the paintings would be resampled into a 1.8 cm atlas and
+lose their detail, and every repaint would need a rebake); a procedural cel-shading of the models alone (the look is in
+the paintings' detail, not their shading); stitching the four paintings' backgrounds (seams, and boat parts painted
+into the sky).
+
+**Revisit if** the boat is repainted (nothing to redo: the walk reads the paintings), the paintings get a « no boat »
+version per stop (then the sky near each stop could be its own), or a slow laptop cannot hold the frame rate (drop the
+five-tap softening, or the cubes to 512).

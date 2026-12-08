@@ -38,6 +38,28 @@ making the files, like ffmpeg for the audio fixtures.
 `tiles.py` draws the tiles: marble, walnut planks, wood grain, plaster, canvas, the hammock's weave, brushed metal,
 lacquer, cloth, paper, a rug, a book's spine. Each is periodic by construction, so it repeats without a seam.
 
+## The scenery all round, and the paintings on the boat (2026-12-08)
+
+The models are the fallback. While you walk, `walk.js` paints the boat from the four stops' own paintings
+(`site/assets/boat/<stop>-<look>.jpg`): every surface a stop can see takes its colour from that stop's painting,
+projected from where it was painted (a depth cube per stop, rendered in the browser from the model, says what each
+stop sees; the stop nearest you counts most). So standing at a stop is its painting exactly, and walking keeps the
+paintings' colours, shading and detail. Only what no stop can see keeps the Blender material above.
+
+Past the boat, the walk draws `site/assets/boat3/sky-<look>.jpg`, the look's scenery with no boat in it, all round:
+
+```bash
+python3 scripts/boat3d/sky.py     # from lake-vaporwave.jpg and lake-retro.jpg, here
+```
+
+`lake-<look>.jpg` are clean pictures of the lake made by Magnific from the look's « lake » painting
+(`outside-<look>.jpg`, the boat taken out). `sky.py` lays one over the half ahead of the bow, its mirror (the sun painted
+out) behind, and carries the sky up to the top. The lake itself is drawn by the walk in each painting's manner (a mint
+neon grid; still teal water mirroring the scenery); at a stop it is the stop's painting of it (its water mask).
+
+The railing and the hammock's ropes are roles of their own (`rail`, `rope`): the paintings do not have them where the
+model does, so the walk draws them as modelled and the stops see past them.
+
 ## Changing the boat in Blender by hand
 
 Open `blockout.glb` (or one of the looks) in Blender, change it, export glTF binary. Keep: the things' node names (the

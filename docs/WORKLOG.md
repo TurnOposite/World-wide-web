@@ -4532,3 +4532,32 @@ objects make sense in 3D and that the cursor can pan the camera in any direction
   12 ms moves: headless Chrome's own arrive a frame apart, a drag held still), switches to retro and back.
 - **Left:** the friend's hand-made model, if she makes one (the README says what to keep); the cassettes, clock and
   newspapers are still flat colours on the 3D boat.
+
+## 2026-12-08 (night) — walking looks like standing: the boat painted from the stops' paintings (Claude, for Ortis)
+
+Ortis, 00:54, after trying the Blender boat on the branch's preview: the walk is « a lot more basic and the colors are
+less good » than the painted stops; « recreating the same look when you're standing than when you're walking … even
+for the background … mountains and bridges »; try Magnific. He kept the seamless settling as it was.
+
+- **The paintings back on the boat** (`walk.js` `PROJ`): every surface a stop can see takes its colour from that stop's
+  painting, projected from where it was painted. A depth cube per stop (1024², rendered once in the browser from the
+  model) says what each stop sees, softened over five taps; the stop nearest the walker counts most (1 / d⁶); the
+  painted boat's grade (bass, night, sunset tint) is applied the same way. At a stop the view is its painting exactly;
+  walking, the boat keeps the paintings' look. What no stop sees keeps the Blender material.
+- **The scenery with no boat, all round:** Magnific (free plan; its inpainting and whole-image edits are paid) made a
+  clean picture of the lake from each look's « lake » painting; `scripts/boat3d/sky.py` lays it over the half ahead of
+  the bow, its mirror behind (the vaporwave sun painted out), so the mountains are at the paintings' scale →
+  `site/assets/boat3/sky-<look>.jpg`. A first try stretched over 360° made them twice too big. Within 0.8 m of a
+  stop its own painting of the sky fades in.
+- **The lake** in each painting's manner: a mint neon grid (colours sampled from the paintings under their water
+  masks); still teal water mirroring the scenery; at a stop, its painting of the lake under its water mask. Chrome and
+  glass reflect the scenery.
+- **The railing and the hammock's ropes** are roles of their own (`rail`, `rope`; models rebuilt): the paintings do not
+  have them where the model does, so they are drawn as modelled and the stops see past them; near a stop they fade into
+  the painting, so settling is still seamless.
+- **Tests:** the paintings, water masks and a 2:1 sky per look; the two roles in each model. The `world` smoke now
+  clicks the drawer from a set place (how far S carries you depends on the frame rate; a little further back the desk
+  hides it).
+- **Seen** in headless Chrome from eight places, both looks, by day: close to the paintings, the scenery seamless.
+  **Left:** the two sides of the scenery are a mirror of each other (a symmetric island at ±90°); software-GL frames
+  are slow, a real GPU's are not measured here — Ortis's laptop to tell.

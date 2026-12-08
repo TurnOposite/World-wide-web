@@ -475,6 +475,10 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
     }, from)) };
     // a thing clicked while walking opens where you stand (no jump back to its stop); a step puts the page down.
     // The drawer: its page is Playlists, where the painted boat's own check below expects to be when it leaves.
+    // (from a set place: how far S carried you depends on the machine's frame rate, and a little further back the desk
+    // hides the drawer)
+    await pp.evaluate(() => window.radioTower.world.walkPut([-0.53, 1.5, -2.32], { yaw: -0.15, pitch: -0.31 }));
+    await pp.waitForTimeout(400);
     const lap = await pp.evaluate(() => window.radioTower.world.walkSpot('drawer'));
     walked.lap = lap ? 'seen' : 'out of sight';
     if (lap) {

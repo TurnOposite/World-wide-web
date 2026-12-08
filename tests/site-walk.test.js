@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { THING_OF_NODE, thingOfName, stepOf, nearestStop, edgePush, SPEED, RUN, WALK_KEYS, MODEL, LIVE_FACES, EDGE } from '../site/js/boat2/walk.js';
+import { THING_OF_NODE, thingOfName, stepOf, nearestStop, edgePush, SPEED, RUN, WALK_KEYS, MODEL, LIVE_FACES, EDGE, NOT_PAINTED } from '../site/js/boat2/walk.js';
 import { THINGS, STOPS } from '../site/js/boat2/world.js';
 
 test('the blockout\'s things are the painted boat\'s things', () => {
@@ -94,4 +94,29 @@ test('the cursor turns the view only near an edge, harder the nearer, each way',
   assert.ok(edgePush(0.98) > edgePush(0.92) && edgePush(0.92) > 0, 'right: harder nearer the edge');
   assert.equal(edgePush(-0.3), -1, 'past the edge is the edge');
   assert.equal(edgePush(1.4), 1);
+});
+
+/** A JPEG's width and height, from its frame header. */
+function jpegSize(url) {
+  const b = fs.readFileSync(url);
+  for (let i = 2; i < b.length - 9;) {
+    if (b[i] !== 0xff) { i++; continue; }
+    const m = b[i + 1], len = b.readUInt16BE(i + 2);
+    if (m >= 0xc0 && m <= 0xc3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+    i += 2 + len;
+  }
+  return null;
+}
+
+test('the walk is painted from the stops\' paintings, over the scenery with no boat', () => {
+  for (const look of Object.keys(MODEL)) {
+    for (const id of Object.keys(STOPS)) {
+      assert.ok(fs.existsSync(new URL(`../site/assets/boat/${id}-${look}.jpg`, import.meta.url)), `${id}-${look}.jpg`);
+      assert.ok(fs.existsSync(new URL(`../site/assets/boat/${id}-water.png`, import.meta.url)), `${id}-water.png`);
+    }
+    const [w, h] = jpegSize(new URL(`../site/assets/boat3/sky-${look}.jpg`, import.meta.url));
+    assert.equal(w, 2 * h, `sky-${look}.jpg is a whole panorama (2:1)`);
+    const roles = new Set(glbJson(new URL(`../site/assets/boat3/${MODEL[look]}`, import.meta.url)).materials.map((m) => m.extras?.role));
+    for (const r of NOT_PAINTED) assert.ok(roles.has(r), `${look}: the ${r} is a role of its own`);
+  }
 });

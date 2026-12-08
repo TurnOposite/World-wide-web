@@ -1349,7 +1349,7 @@ export function mountBoat2({ router, player = null }) {
       walk ||= await (walkLoad ||= import('./walk.js').then((m) => m.createWalk({
         root, stops: STOPS,
         host: () => ({
-          look, bass: clamp(bass + flash, 0, 1.5), dark: sky.dark, reduced,
+          look, bass: clamp(bass + flash, 0, 1.5), dark: sky.dark, tint, reduced,
           panelOpen: Boolean(openId),
           // keys typed into the open page are the page's
           owns: (el) => Boolean(openId) && el instanceof Node && panel.contains(el),

@@ -104,6 +104,87 @@ void main(){
 }`;
 
 /**
+ * The paintings, put back on the boat (Ortis, 2026-12-08: « recreating the same look when you're standing than when
+ * you're walking »). Each stop's painting is an exact 360° view from its spot. Every point of the boat, the lake and
+ * the sky that a spot can see takes its colour from that spot's painting, projected from where it was painted; a
+ * depth cube per spot, rendered once from the model, says what each spot can see. Where several spots see a point,
+ * the one nearest the walker counts most (uW, from the walker's distance to each spot), so at a spot the view is its
+ * painting exactly, and walking away it changes as little as it can. The painting's grade (the hour, the bass, the
+ * sunset's tint) is the painted boat's own (boat2.js `grade`). What no spot can see keeps the Blender material.
+ */
+const PROJ = `
+uniform sampler2D uP0; uniform sampler2D uP1; uniform sampler2D uP2; uniform sampler2D uP3;
+uniform samplerCube uD0; uniform samplerCube uD1; uniform samplerCube uD2; uniform samplerCube uD3;
+uniform vec3 uS0; uniform vec3 uS1; uniform vec3 uS2; uniform vec3 uS3;
+uniform vec4 uF0; uniform vec4 uF1; uniform vec4 uF2; uniform vec4 uF3;
+uniform vec4 uW; uniform float uHasProj; uniform vec3 uTint;
+uniform sampler2D uBg; uniform float uHasBg; uniform float uNear;
+vec2 panoUv(vec3 d, vec4 fr){
+  float a = d.x * fr.z + d.z * fr.w, b = d.x * fr.x + d.z * fr.y;
+  return vec2(0.5 + atan(a, b) / 6.2831853, 0.5 + asin(clamp(d.y, -1.0, 1.0)) / 3.1415927);
+}
+// across the panorama's seam the derivatives jump (a line of the smallest mip): there they come from the coordinate
+// turned half a turn
+vec3 panoTap(sampler2D t, vec2 uv){
+  vec2 alt = vec2(fract(uv.x + 0.5), uv.y);
+  vec2 dx = dFdx(uv), dy = dFdy(uv), dxa = dFdx(alt), dya = dFdy(alt);
+  bool useAlt = abs(dxa.x) + abs(dya.x) < abs(dx.x) + abs(dy.x);
+  return textureGrad(t, vec2(fract(uv.x), uv.y), useAlt ? dxa : dx, useAlt ? dya : dy).rgb;
+}
+// what spot D sees in direction d at distance dist: 1 if this point, 0 if something nearer. For the sky (far), only
+// where the spot sees past the boat — a little narrower than that, so no painted edge of the boat lands in the sky.
+float seen(samplerCube D, vec3 d, float dist, float far){
+  if (far > 0.5) {
+    vec3 t1 = normalize(cross(d, abs(d.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0))), t2 = cross(d, t1);
+    float m = texture(D, d).r + texture(D, d + t1 * 0.035).r + texture(D, d - t1 * 0.035).r
+            + texture(D, d + t2 * 0.035).r + texture(D, d - t2 * 0.035).r;
+    return 1.0 - step(1e-4, m);
+  }
+  // five taps a cube texel apart, so an edge of what a spot sees is soft, not a staircase
+  vec3 t1 = normalize(cross(d, abs(d.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0))), t2 = cross(d, t1);
+  float k = 0.0025, v = 0.0;
+  vec3 dd[5];
+  dd[0] = d; dd[1] = d + t1 * k; dd[2] = d - t1 * k; dd[3] = d + t2 * k; dd[4] = d - t2 * k;
+  for (int i = 0; i < 5; i++) {
+    float cd = 1.0 / max(texture(D, dd[i]).r, 1e-5);
+    v += 1.0 - smoothstep(0.0, 0.05, dist - cd * 1.015 - 0.025);
+  }
+  return v / 5.0;
+}
+void addStop(sampler2D P, samplerCube D, vec3 S, vec4 F, float w, vec3 pos, vec3 n, float far,
+             inout vec3 acc, inout float wsum, inout float cover){
+  // a spot far behind the walker is not looked at (w is a uniform: the same for every pixel, so this is no branch
+  // inside the frame)
+  if (w < 1e-5) return;
+  vec3 d = pos - S;
+  float dist = max(length(d), 1e-3);
+  vec3 dn = d / dist;
+  vec3 c = panoTap(P, panoUv(dn, F));
+  float e = seen(D, dn, dist, far) * (far > 0.5 ? 1.0 : smoothstep(0.02, 0.22, dot(n, -dn)));
+  acc += c * e * w; wsum += e * w; cover = max(cover, e);
+}
+vec4 painted(vec3 pos, vec3 n, float far){
+  vec3 acc = vec3(0.0); float wsum = 0.0, cover = 0.0;
+  addStop(uP0, uD0, uS0, uF0, uW.x, pos, n, far, acc, wsum, cover);
+  addStop(uP1, uD1, uS1, uF1, uW.y, pos, n, far, acc, wsum, cover);
+  addStop(uP2, uD2, uS2, uF2, uW.z, pos, n, far, acc, wsum, cover);
+  addStop(uP3, uD3, uS3, uF3, uW.w, pos, n, far, acc, wsum, cover);
+  return vec4(acc / max(wsum, 1e-9), cover * uHasProj);
+}
+// the lake's scenery with no boat in it, all round (the look's « lake » painting, the boat taken out): the sun ahead
+// of the bow, as in every painting
+vec3 bgTap(vec3 d){ return panoTap(uBg, panoUv(normalize(d), vec4(0.0, -1.0, 1.0, 0.0))); }
+// the painted boat's grade: the music on the lights, the night, the sunset's tint
+vec3 grade(vec3 c){
+  float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
+  float em = smoothstep(0.8, 0.97, mx) * smoothstep(0.3, 0.55, mx - mn);
+  c += c * em * uBass * 0.28;
+  c = mix(c, c * vec3(0.30, 0.36, 0.52) + c * em * 0.9, uDark * 0.92);
+  return c * uTint;
+}
+`;
+
+/**
  * One fragment shader for both looks. Each surface is its look's material — a tile (marble, walnut, chrome's brushing,
  * the hammock's weave …) times its colour — lit by the light baked for that look in Blender (the lightmap, on the
  * second UV set: stored as (light / 2) ^ (1 / 2.2)). Metals and glass take the look's sky in reflection. Then the look:
@@ -114,9 +195,10 @@ const FS = `
 precision highp float;
 varying vec3 vW; varying vec3 vN; varying vec2 vUv; varying vec2 vUv1;
 uniform vec3 uColor; uniform float uOpacity; uniform float uHasMap; uniform sampler2D uMap; uniform float uScreen;
-uniform float uHasLight; uniform sampler2D uLight; uniform float uMetal; uniform float uGlow; uniform float uFloor; uniform float uGlass;
+uniform float uHasLight; uniform sampler2D uLight; uniform float uMetal; uniform float uGlow; uniform float uFloor; uniform float uGlass; uniform float uNoProj;
 uniform float uLook; uniform float uTime; uniform float uBass; uniform float uDark; uniform float uHi;
 uniform vec3 uEye; uniform vec3 uFog; uniform float uFogNear; uniform float uFogFar;
+${PROJ}
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float gridLine(vec2 p, float w){ vec2 g = abs(fract(p - 0.5) - 0.5) / fwidth(p); return 1.0 - min(min(g.x, g.y) / w, 1.0); }
 vec3 toLin(vec3 c){ return pow(c, vec3(2.2)); }
@@ -129,6 +211,7 @@ vec3 envOf(vec3 d){
          sea = mix(vec3(0.58, 0.74, 0.72), vec3(0.24, 0.38, 0.42), smoothstep(0.0, -0.6, d.y)); }
   // the horizon blurred, and a silver under it all: polished, not a mirror
   vec3 c = mix(sea, sky, smoothstep(-0.2, 0.2, d.y));
+  if (uHasBg > 0.5) c = mix(c, bgTap(vec3(d.x, abs(d.y), d.z)), 0.75);
   c = mix(vec3(0.78, 0.78, 0.8), c, 0.6);
   return toLin(c) * mix(1.0, 0.3, uDark);
 }
@@ -157,23 +240,28 @@ void main(){
   } else {
     col *= vec3(1.04, 1.0, 0.92);
   }
-  col *= mix(1.0, 0.5, uDark);
   col = col / (1.0 + 0.1 * col);
   vec3 s = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
   if (uLook > 0.5) {
     s *= 1.0 - smoothstep(0.5, 1.0, length(fwidth(n)) * 2.2) * 0.4;
     s += (hash(floor(gl_FragCoord.xy / 2.0)) - 0.5) * 0.03;
   }
+  s = mix(s, uFog, smoothstep(uFogNear, uFogFar, length(uEye - vW)));
+  // where a spot saw it, the painting; the glass shows what is behind it; what the paintings do not have (the railing,
+  // the hammock's ropes) keeps its own
+  vec4 pr = painted(vW, n, 0.0);
+  // (near a spot it fades into the painting, so arriving on the spot is still seamless)
+  s = grade(mix(s, pr.rgb, pr.a * (1.0 - uGlass) * (1.0 - uNoProj * (1.0 - uNear))));
   // a live screen (the laptop, the board) gives its own light: drawn as painted, dimmed a little at night
   if (uScreen > 0.5) s = pow(texture2D(uMap, vUv).rgb, vec3(1.0 / 2.2)) / 1.07 * mix(1.0, 0.8, uDark);
   s += vec3(1.0, 0.85, 0.4) * uHi * (0.2 + 0.08 * sin(uTime * 5.0));
-  s = mix(s, uFog, smoothstep(uFogNear, uFogFar, length(uEye - vW)));
   gl_FragColor = vec4(s, uGlass > 0.5 ? mix(uOpacity, 0.8, fres) : uOpacity);
 }`;
 
 const SKY_FS = `
 precision highp float;
-varying vec3 vW; uniform float uLook; uniform float uDark; uniform vec3 uEye; uniform float uTime;
+varying vec3 vW; uniform float uLook; uniform float uDark; uniform vec3 uEye; uniform float uTime; uniform float uBass;
+${PROJ}
 void main(){
   vec3 d = normalize(vW - uEye);
   float h = d.y;
@@ -189,6 +277,10 @@ void main(){
     col = mix(col, vec3(0.06, 0.1, 0.14), uDark * 0.85);
   }
   if (h < 0.0) col = uLook < 0.5 ? mix(vec3(0.12, 0.04, 0.24), vec3(0.03, 0.01, 0.08), uDark) : mix(vec3(0.2, 0.38, 0.42), vec3(0.04, 0.07, 0.1), uDark);
+  // the scenery all round; at a spot, the spot's own painting of it (where it sees past the boat)
+  vec3 bg = bgTap(d);
+  vec4 pr = painted(uEye + d * 1000.0, -d, 1.0);
+  col = mix(mix(col, grade(bg), uHasBg), grade(pr.rgb), pr.a * uNear);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -196,25 +288,62 @@ const WATER_FS = `
 precision highp float;
 varying vec3 vW; uniform float uLook; uniform float uDark; uniform float uTime; uniform float uBass; uniform vec3 uEye;
 uniform vec3 uFog; uniform float uFogNear; uniform float uFogFar;
+${PROJ}
+uniform sampler2D uM0; uniform sampler2D uM1; uniform sampler2D uM2; uniform sampler2D uM3; uniform float uHasMask;
 float gridLine(vec2 p, float w){ vec2 g = abs(fract(p - 0.5) - 0.5) / fwidth(p); return 1.0 - min(min(g.x, g.y) / w, 1.0); }
+// a spot's painting of the lake: only where its water mask says it painted water there
+void addLake(sampler2D P, samplerCube D, sampler2D M, vec3 S, vec4 F, float w, vec3 pos,
+             inout vec3 acc, inout float wsum, inout float cover){
+  if (w < 1e-3 || uNear < 1e-3) return;
+  vec3 d = pos - S;
+  float dist = max(length(d), 1e-3);
+  vec3 dn = d / dist;
+  vec2 uv = panoUv(dn, F);
+  vec3 c = panoTap(P, uv);
+  float m = mix(1.0, texture(M, vec2(fract(uv.x), uv.y)).r, uHasMask);
+  float e = seen(D, dn, dist, 0.0) * smoothstep(0.3, 0.7, m);
+  acc += c * e * w; wsum += e * w; cover = max(cover, e);
+}
 void main(){
   vec2 p = vW.xz;
+  vec3 v = normalize(uEye - vW);
+  float far = length(uEye - vW);
+  // ripples: the normal stirred a little, more with the bass
+  vec2 rip = vec2(sin(p.y * 1.7 + uTime * 1.3) + 0.5 * sin(p.x * 3.1 - uTime * 1.7),
+                  sin(p.x * 1.3 + uTime * 0.9) + 0.5 * sin(p.y * 2.7 + uTime * 1.1)) * (uLook < 0.5 ? 0.03 : 0.009) * (1.0 + uBass * 1.5);
+  vec3 n = normalize(vec3(rip.x, 1.0, rip.y));
+  vec3 r = reflect(-v, n); r.y = abs(r.y);
+  float fres = 0.08 + 0.92 * pow(1.0 - max(dot(n, v), 0.0), 4.0);
   vec3 col;
   if (uLook < 0.5) {
-    col = vec3(0.10, 0.03, 0.22);
-    float g = gridLine(p * 0.5 + vec2(0.0, uTime * 0.08), 1.0);
-    col += vec3(0.2, 0.9, 1.0) * g * (0.5 + 0.6 * uBass);
+    // the paintings' lake: mint, a white-cyan grid on it, the pink sky in it further off
+    col = mix(vec3(0.55, 0.71, 0.71), vec3(0.74, 0.86, 0.86), smoothstep(4.0, 60.0, far));
+    float g = gridLine(p * 0.5 + rip * 0.4, 1.2) * (1.0 - smoothstep(40.0, 140.0, far));
+    col = mix(col, vec3(0.88, 1.0, 0.97), g * (0.55 + 0.45 * min(uBass * 1.5, 1.0)));
+    col = mix(col, bgTap(r), fres * 0.35 * uHasBg);
   } else {
-    col = vec3(0.24, 0.46, 0.5);
-    float rip = sin(p.x * 3.0 + uTime * 0.7) * sin(p.y * 2.3 - uTime * 0.5);
-    col += vec3(0.96, 0.9, 0.75) * smoothstep(0.92, 1.0, rip) * 0.35;
+    // the paintings' lake: still teal water, the peaks and the sky mirrored in it
+    col = mix(vec3(0.45, 0.55, 0.5), bgTap(r), (0.25 + 0.65 * fres) * uHasBg);
+    col += vec3(1.0, 0.94, 0.82) * smoothstep(0.97, 1.0, sin(p.x * 2.3 + uTime * 0.6) * sin(p.y * 1.9 - uTime * 0.4)) * 0.12;
   }
-  col *= mix(1.0, 0.45, uDark);
-  float fz = smoothstep(uFogNear, uFogFar, length(uEye - vW));
-  gl_FragColor = vec4(mix(col, uFog, fz), 1.0);
+  // far off, the lake becomes the horizon of the scenery behind it
+  vec3 hz = uHasBg > 0.5 ? bgTap(normalize(vec3(-v.x, 0.02, -v.z))) : uFog;
+  col = mix(col, hz, smoothstep(30.0, 160.0, far));
+  col = grade(col);
+  // at a spot, the spot's own painting of the lake
+  vec3 acc = vec3(0.0); float wsum = 0.0, cover = 0.0;
+  vec3 pp = vW + vec3(rip.x, 0.0, rip.y) * 0.5;
+  addLake(uP0, uD0, uM0, uS0, uF0, uW.x, pp, acc, wsum, cover);
+  addLake(uP1, uD1, uM1, uS1, uF1, uW.y, pp, acc, wsum, cover);
+  addLake(uP2, uD2, uM2, uS2, uF2, uW.z, pp, acc, wsum, cover);
+  addLake(uP3, uD3, uM3, uS3, uF3, uW.w, pp, acc, wsum, cover);
+  col = mix(col, grade(acc / max(wsum, 1e-9)), cover * uHasProj * uNear);
+  gl_FragColor = vec4(col, 1.0);
 }`;
 
 const FOG = { vaporwave: [0.62, 0.3, 0.62], retro: [0.86, 0.82, 0.7] };
+/** The model's roles the paintings do not have where the model has them: drawn as modelled, and seen through. */
+export const NOT_PAINTED = new Set(['rail', 'rope']);
 const lookOf = (l) => (l === 'retro' ? 'retro' : 'vaporwave');
 
 /* ================================================================================================= the walk */
@@ -256,7 +385,19 @@ export async function createWalk({ root, stops, host, onSettle, onUse, onHover, 
   const shared = {
     uLook: { value: 0 }, uTime: { value: 0 }, uBass: { value: 0 }, uDark: { value: 0 }, uEye: { value: new THREE.Vector3() },
     uFog: { value: new THREE.Color() }, uFogNear: { value: 12 }, uFogFar: { value: 90 },
+    uW: { value: new THREE.Vector4(1, 0, 0, 0) }, uHasProj: { value: 0 }, uTint: { value: new THREE.Vector3(1, 1, 1) },
+    uBg: { value: null }, uHasBg: { value: 0 }, uNear: { value: 1 }, uHasMask: { value: 0 },
   };
+  // the four spots, in a fixed order: their places, their paintings' frames (boat2's pxOf), their paintings, their cubes
+  const SPOTS = Object.keys(stops).slice(0, 4);
+  SPOTS.forEach((id, i) => {
+    const st = stops[id], f = [-Math.sin(st.yaw), -Math.cos(st.yaw)], r = [Math.cos(st.yaw), -Math.sin(st.yaw)];
+    shared[`uS${i}`] = { value: new THREE.Vector3(st.x, st.y, st.z) };
+    shared[`uF${i}`] = { value: new THREE.Vector4(f[0], f[1], r[0], r[1]) };
+    shared[`uP${i}`] = { value: null };
+    shared[`uD${i}`] = { value: null };
+    shared[`uM${i}`] = { value: null };
+  });
   const matOf = (src) => {
     const c = src?.color || new THREE.Color(0.6, 0.6, 0.6);
     const role = src?.userData?.role || '';
@@ -271,10 +412,12 @@ export async function createWalk({ root, stops, host, onSettle, onUse, onHover, 
         uMetal: { value: (src?.metalness ?? 0) > 0.5 ? 1 : 0 }, uGlass: { value: role === 'glass' ? 1 : 0 },
         uGlow: { value: src?.emissive && src.emissive.r + src.emissive.g + src.emissive.b > 0.5 ? 1 : 0 },
         uFloor: { value: role === 'floor' ? 1 : 0 }, uHi: { value: 0 }, uScreen: { value: 0 },
+        uNoProj: { value: NOT_PAINTED.has(role) ? 1 : 0 },
       },
       transparent: op < 0.99, side: THREE.DoubleSide, depthWrite: op >= 0.99,
     });
     m.userData.name = src?.name || '';
+    m.userData.notPainted = NOT_PAINTED.has(role);
     return m;
   };
 
@@ -334,7 +477,79 @@ export async function createWalk({ root, stops, host, onSettle, onUse, onHover, 
   }
   const built = {};
   let boat = built[lookOf(host().look)] = build(await loadModel(lookOf(host().look)), lookOf(host().look));
+
+  /* ---- what each spot sees: a cube of 1 / distance from it to the boat (0 where it sees past the boat), rendered
+     once — the two looks are the same boat. The glass is left out (the spots see through the windows), and what the
+     paintings do not have (the railing, the ropes: the spots painted what is behind them). */
+  const cubes = (() => {
+    const ext = renderer.extensions;
+    if (!ext.has('EXT_color_buffer_float') && !ext.has('EXT_color_buffer_half_float')) return null;
+    const distMat = new THREE.ShaderMaterial({
+      vertexShader: VS, side: THREE.DoubleSide, uniforms: { uStop: { value: new THREE.Vector3() } },
+      fragmentShader: 'precision highp float; varying vec3 vW; uniform vec3 uStop; void main(){ gl_FragColor = vec4(1.0 / max(length(vW - uStop), 0.01), 0.0, 0.0, 1.0); }',
+    });
+    const ds = new THREE.Scene();
+    ds.overrideMaterial = distMat;
+    const glass = boat.world.children.filter((o) => o.material?.transparent || o.material?.userData?.notPainted);
+    glass.forEach((o) => { o.visible = false; });
+    ds.add(boat.world);
+    const clear = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
+    renderer.setClearColor(0x000000, 0);
+    const out = SPOTS.map((id) => {
+      const st = stops[id];
+      const rt = new THREE.WebGLCubeRenderTarget(1024, { type: THREE.HalfFloatType, format: THREE.RedFormat, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+      const cam = new THREE.CubeCamera(0.02, 500, rt);
+      cam.position.set(st.x, st.y, st.z);
+      distMat.uniforms.uStop.value.set(st.x, st.y, st.z);
+      cam.update(renderer, ds);
+      return rt.texture;
+    });
+    renderer.setClearColor(clear, alpha);
+    glass.forEach((o) => { o.visible = true; });
+    distMat.dispose();
+    return out;
+  })();
   scene.add(boat.world);
+  if (cubes) cubes.forEach((t, i) => { shared[`uD${i}`].value = t; });
+
+  /* ---- the look's four paintings (the painted boat's own files, so already in the browser's cache) */
+  const paintings = {};
+  const texLoader = new THREE.TextureLoader();
+  const loadPaintings = (lk) => (paintings[lk] ||= Promise.all(SPOTS.map((id) =>
+    texLoader.loadAsync(new URL(`../../assets/boat/${id}-${lk}.jpg`, import.meta.url).href).then((t) => {
+      t.colorSpace = THREE.NoColorSpace; // the painted boat grades the painting's own values: so does the walk
+      t.wrapS = THREE.RepeatWrapping;
+      t.anisotropy = aniso;
+      return t;
+    }))));
+  // the lake's scenery with no boat (scripts/boat3d/README.md: made from the « lake » painting), and the paintings'
+  // water masks (the painted boat's own, one per spot for both looks)
+  const backgrounds = {};
+  const loadBg = (lk) => (backgrounds[lk] ||= texLoader.loadAsync(new URL(`../../assets/boat3/sky-${lk}.jpg`, import.meta.url).href).then((t) => {
+    t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = aniso;
+    return t;
+  }));
+  Promise.all(SPOTS.map((id) => texLoader.loadAsync(new URL(`../../assets/boat/${id}-water.png`, import.meta.url).href))).then((ts) => {
+    ts.forEach((t, i) => { t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; shared[`uM${i}`].value = t; });
+    shared.uHasMask.value = 1;
+  }).catch(() => { /* the lake is painted near a spot without a mask then */ });
+  let paintedLook = null, wantedLook = null;
+  function usePaintings(lk) {
+    if (!cubes || wantedLook === lk) return;
+    wantedLook = lk;
+    loadPaintings(lk).then((ts) => {
+      if (lookOf(host().look) !== lk) return;
+      ts.forEach((t, i) => { shared[`uP${i}`].value = t; });
+      shared.uHasProj.value = 1;
+      paintedLook = lk;
+    }).catch(() => { wantedLook = null; /* without the paintings, the models' own materials */ });
+    shared.uHasBg.value = 0;
+    loadBg(lk).then((t) => {
+      if (lookOf(host().look) !== lk) return;
+      shared.uBg.value = t; shared.uHasBg.value = 1;
+    }).catch(() => { /* the drawn sky then */ });
+  }
+  usePaintings(boat.look);
   let swapping = null;
 
   // The live faces: the laptop's screen and the departures board carry a picture of a screen in the models; the
@@ -559,6 +774,17 @@ export async function createWalk({ root, stops, host, onSettle, onUse, onHover, 
     const h = host();
     const lk = lookOf(h.look);
     if (lk !== boat.look) swapTo(lk);
+    if (lk !== paintedLook) { shared.uHasProj.value = 0; usePaintings(lk); }
+    if (Array.isArray(h.tint)) shared.uTint.value.set(h.tint[0], h.tint[1], h.tint[2]);
+    // each spot counts by the walker's nearness to it (to the sixth power: near a spot, its painting all but alone)
+    {
+      const w = SPOTS.map((id) => { const st = stops[id]; return 1 / (((st.x - pos.x) ** 2 + (st.z - pos.z) ** 2) ** 3 + 1e-6); });
+      const m = Math.max(...w);
+      shared.uW.value.set(w[0] / m, w[1] / m, w[2] / m, w[3] / m);
+      // the sky and the lake are the spot's own painting only at the spot, and the scenery's a step away from it
+      const d = Math.min(...SPOTS.map((id) => Math.hypot(stops[id].x - pos.x, stops[id].z - pos.z)));
+      shared.uNear.value = 1 - Math.min(1, Math.max(0, (d - 0.05) / 0.75));
+    }
     shared.uLook.value = lk === 'retro' ? 1 : 0;
     shared.uTime.value += h.reduced ? 0 : dt;
     shared.uBass.value = h.bass || 0;

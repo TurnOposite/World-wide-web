@@ -46,6 +46,9 @@ ROLES = {
     'ceiling':   dict(tile='plaster', scale=2.0, col={'vaporwave': (0.97, 0.94, 0.97), 'retro': (0.95, 0.9, 0.8)}),
     'roof':      dict(tile='wood', scale=1.6, col={'vaporwave': (0.38, 0.24, 0.19), 'retro': (0.33, 0.2, 0.12)}),
     'chrome':    dict(tile='metal', scale=0.6, col=(0.86, 0.87, 0.91), metal=1, rough=0.2),
+    # the railing: chrome too, a role of its own because the paintings do not have it where the model does (the walk
+    # does not paint it from them)
+    'rail':      dict(tile='metal', scale=0.6, col=(0.86, 0.87, 0.91), metal=1, rough=0.2),
     'frame':     dict(tile={'vaporwave': 'metal', 'retro': 'wood'}, scale=0.8,
                       col={'vaporwave': (0.88, 0.88, 0.92), 'retro': (0.31, 0.19, 0.11)}, metal={'vaporwave': 1, 'retro': 0}),
     'legs':      dict(tile={'vaporwave': 'wood', 'retro': 'lacquer'}, scale=0.8,
@@ -256,7 +259,7 @@ with bpy.context.temp_override(active_object=rail_objs[0], selected_editable_obj
     bpy.ops.object.join()
 rail = bpy.context.view_layer.objects.active
 rail.name = 'railing'
-ROLE_OF_NEW['railing'] = 'chrome'
+ROLE_OF_NEW['railing'] = 'rail'
 log('railing', len(posts), 'posts')
 for o in bpy.data.objects:
     if o.type == 'MESH' and o.name not in src_mats: src_mats[o.name] = []
