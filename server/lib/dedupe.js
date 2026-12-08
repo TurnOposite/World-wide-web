@@ -55,7 +55,13 @@ export function normalizeTitle(input) {
   s = s.replace(/[\s(_-]*\(\d\)\s*$/, '');                 // trailing "(1)"
   s = s.replace(/[\s_-]*\(\d\)$/, '');
 
-  s = s.replace(/[^a-z0-9]+/g, '');
+  // A title with no Latin letter or digit is not compared at all (""), as before: the Snowpoint twins — an EP and its
+  // « (Remastered) », the same kana titles and lengths — play both, at Ortis's word (BACKLOG B3, 2026-11-13).
+  // Otherwise every script's letters count (2026-12-09): with only `[a-z0-9]` kept, « 三个湖 (Intro) » and
+  // « 知識 (Intro) » were both « intro », 2 s apart, and the tower dropped one. So this can only part tracks that the
+  // Latin letters alone had joined; it never joins two that were apart.
+  if (!s.replace(/[^a-z0-9]+/g, '')) return '';
+  s = s.replace(/[^\p{L}\p{N}]+/gu, '');
   return s;
 }
 

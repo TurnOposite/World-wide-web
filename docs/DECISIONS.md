@@ -4589,3 +4589,30 @@ reading the week from `/api/schedule` in four 48-hour calls (≈ 1 MB of slots f
 
 **Revisit if** a voice/no-voice column reaches the label sheet (then a third row of buttons), or a better measure of
 tempo replaces `tempo.json` (then the doubling may go: test it against `statedBpm`'s cases).
+
+## 2026-12-09 — a newcomer on the line is drawn at random, at the « who » step
+
+**Asked** (Ortis, 2026-12-08): newcomers who do not choose should not all be the same character in the same clothes.
+
+**Decision.** `arrivalIcon()` draws character and look with `Math.random`. Ortis offered « the second you're tuning
+in » as the seed; a clock seed makes everyone joining in the same second identical, which is the opposite of the
+point, so the draw is plain random. The arrival is a **start**, not a **value**: the reel opens on it at the « who »
+step (a value — a choice already made — opens at the « look » step). Nothing is saved until Join, as before; the
+tower is unchanged (it already accepts any `cast.<who>.<look>`). One draw per page, so the form does not change face
+between Cancel and Join.
+
+**Revisit if** he wants the draw to favour characters few people on the line are wearing.
+
+## 2026-12-09 — duplicates: every script's letters count, but a title with no Latin letter is still not compared
+
+**Found:** « 三个湖 (Intro) » (snowpoint lounge, *Lake Guardian Collection*) never played: `normalizeTitle` reduced
+titles to `[a-z0-9]`, so it matched « 知識 (Intro) » and, 2 s apart, counted as a copy.
+
+**Decision.** If a title keeps any Latin letter or digit, its key now keeps every letter (`p{L}p{N}`): « intro »
+and « 三个湖intro » differ. A title with none still gets "" and is never compared — unchanged, and on purpose: compared,
+10 Snowpoint kana titles would merge with their « (Remastered) » twins, which Ortis keeps on air (BACKLOG B3,
+2026-11-13), and two blank-titled mixes would too. Measured on the live library: 0 tracks merged by this change; it only
+parts tracks. So it changes the programme only by adding what was wrongly hidden.
+
+**Revisit if** Ortis wants the twins treated as one after all (then drop the "" rule and the 10 merge), or the
+dedupe should require the same artist (today title + length only, across artists).

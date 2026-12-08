@@ -239,3 +239,18 @@ test('game music is named, not guessed from three letters: `ost` and `alf` are w
   assert.equal(g('Phone/An Ode To Jet Set Radio.mp3'), 'vgm');
   assert.equal(g('Phone/Nintendo eShop theme.mp3'), 'vgm');
 });
+
+test('dedupe reads every script: two intros in kanji are two tracks; kana-only twins still both play (2026-12-09)', () => {
+  // « 三个湖 (Intro) » (Lake Guardian Collection) was « intro » like « 知識 (Intro) », 2 s apart: the tower kept one.
+  assert.notEqual(normalizeTitle('三个湖 (Intro)'), normalizeTitle('知識 (Intro)'));
+  assert.equal(normalizeTitle('Ｉｎｔｒｏ'), normalizeTitle('Intro'), 'full-width Latin still folds');
+  const mk = (title, album, duration) => ({ title, album, artist: 'snowpoint lounge', duration, relPath: `${album}/${title}.mp3` });
+  const { unique } = dedupeTracks([mk('知識 (Intro)', '知識 ep', 33.62), mk('意志力 (Intro)', '意志力 lp', 35.34), mk('三个湖 (Intro)', 'Lake Guardian Collection', 31.95)]);
+  assert.equal(unique.length, 3);
+  // A title with no Latin letter is not compared (BACKLOG B3: the EP and its « (Remastered) » both play).
+  assert.equal(normalizeTitle('ロックピークラウンジ'), '');
+  const twins = dedupeTracks([mk('ロックピークラウンジ', 'マグマストーム lp', 297), mk('ロックピークラウンジ', 'マグマストーム lp (Remastered)', 297)]);
+  assert.equal(twins.unique.length, 2);
+  // The Latin rule is unchanged: a second download of the same song is still one track.
+  assert.equal(dedupeTracks([mk('Valor', 'a', 300), mk('Valor (1)', 'b', 300.5)]).unique.length, 1);
+});

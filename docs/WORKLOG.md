@@ -4493,3 +4493,42 @@ Ortis, 15:01: « go on » — the next two of the walk's « Next » list (`docs/
   painted boat's own check expects to be), steps (the page goes), and reads the live faces' frame counts.
   Self-test green, full run.
 - **Left for the walk:** the Blender pass (Claude scripting it, or his friend).
+
+## 2026-12-09 (night) — L1: a newcomer on the line arrives as anyone; the last Bandcamp albums; the phone's music (Claude, for Ortis)
+
+Ortis, 00:15: « look in the list for the stuff left to implement and go work on that now », and check that all the
+music of the iPhone is on the tower, and download from his Bandcamp every album not yet on the radio.
+
+- **L1 — a random character on arrival** (BACKLOG, 2026-12-08). `cast.js` `arrivalIcon()` draws a character and one
+  of their four looks with `Math.random` (not the second of tuning in: two people in the same second would match).
+  `CastPicker` takes a `start`: the reel opens on that character in those clothes, still at the « who » step, so a
+  slide still changes who and « choose » then the clothes. The join form draws once per page (`this.arrival`), so
+  Cancel and Join again shows the same newcomer; a choice already made, or kept on this device, still wins.
+  **Tests:** unit — every character in every look can arrive, both ends of the range, the real draw varies, the form
+  opens on it. Tower smoke — the reel opens at « who » on a character in one of their own looks; the existing check
+  now slides from wherever it arrived (back the other way from the last character, whose next is the picture bank)
+  and expects that neighbour's icon on the tower.
+- **Bandcamp:** 209 albums in the collection (186 + 23 hidden; 191 on 7 Nov). 201 were on the tower by name and track
+  titles; **8 silph skyline albums were not** (グリーン, GOLD ゴールド, My Story My Adventure, レッド, ブルー, JOHTO
+  CHRONICLE, SILVER シルバー, I Hate Therefore I Am — all in the collection since 25 Nov, グリーン since 2024).
+  Downloaded through Chrome as **MP3 320** (Bandcamp's own, tags clean and numbered: no conversion), filed by the bot
+  into `Crates/Bandcamp` (normal crates, as the other silph skyline albums on 7 Dec) and published: the tower
+  3,349 → **3,416** tracks. They join the programme at the next 05:00 deal. The two single « missing » tracks
+  (Skarmory, 三个湖 Intro) were title variants already on air.
+- **The iPhone:** the laptop holds no music from the phone — the November pull (`Documents\iPhone`) took the photos;
+  the phone's 318 MP3s went to the USB key on 7 Nov and were filed then (84 untagged left on the key, W12). **Never
+  copied anywhere: the Music app's 71 WAV and 24 M4A, and Spotify's « Synced files » folder** — the likely source of
+  the local files he hears on his phone and doubts are on air. Neither the phone nor the key was plugged in tonight.
+  Ready for when it is: `Documents\iPhone\Check phone music vs radio.cmd` runs `music_now.py` (copies the Music
+  app + all of Spotify's local files, names untagged files from the phone's own library database — which also
+  names W12's 84) then the new `_tools\music_vs_tower.py` (each file against the tower's `/api/library` by title +
+  artist, title + length, or length for mixes over 10 min) → `Desktop\Iphone11 import\Music\REPORT-vs-tower.txt`,
+  `vs-tower.csv`, and hard links of what is missing in `_Not on the radio\`, ready to stage and file.
+- **A song the tower hid: the duplicate filter read only Latin letters.** The Bandcamp recount found one track of
+  *Lake Guardian Collection* not on air, « 三个湖 (Intro) », though it was filed on 7 Nov. `normalizeTitle` kept only
+  `[a-z0-9]`, so it was « intro » — like « 知識 (Intro) », 2 s apart — and the scan dropped it as a copy. Fixed in
+  `server/lib/dedupe.js`: when a title has Latin letters, every script's letters now count. A title with **no** Latin
+  letter is still not compared (as before), because comparing those would merge 10 Snowpoint « EP / (Remastered) »
+  twins that play both at his word (B3) — measured on the tower's 3,416 tracks: the change merges **0** tracks, it can
+  only part ones the Latin letters alone had joined. Unit test added. The intro returns when this reaches the tower
+  (its file is already there).
