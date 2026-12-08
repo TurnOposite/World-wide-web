@@ -4532,3 +4532,7 @@ music of the iPhone is on the tower, and download from his Bandcamp every album 
   twins that play both at his word (B3) — measured on the tower's 3,416 tracks: the change merges **0** tracks, it can
   only part ones the Latin letters alone had joined. Unit test added. The intro returns when this reaches the tower
   (its file is already there).
+- **Fired** at his « Yes, push »: GitHub = Vercel = tower = `5e6f70b` (3 min 2 s, GitHub's self-test green). The tower
+  went 3,416 → 3,418: « 三个湖 (Intro) » is on air, and one more track the Latin-only filter had hidden.
+- **L2:** « wipe only the public log » — the 9 messages on the line taken off one by one with `/api/telegraph/remove`
+  (no mute); the public line shows 0, the private log keeps all 9.
