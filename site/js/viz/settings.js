@@ -37,6 +37,14 @@ export const LOOKS = {
 
 export const DEFAULT_LOOK = 'stage';
 
+/**
+ * What someone who has touched nothing sees, while the booth broadcasts no look (Ortis, 2026-12-09, from his own panel:
+ * « is the booth set to these parameters as default already? … put the sensitivity a little higher, like half way »):
+ * the Canopy big behind, the horizon, and the page's layers but the weave, the ring and the shock; sensitivity half-way
+ * up its slider (0.2 to 3). It is no named look, so no look button is lit.
+ */
+const START = { layers: ['bloom', 'horizon', 'harmonic', 'lattice', 'dispersal', 'ribbon', 'callmap'], intensity: 0.9, sensitivity: 1.6 };
+
 export function lookToSettings(name, base = {}) {
   const look = LOOKS[name] || LOOKS[DEFAULT_LOOK];
   return {
@@ -50,11 +58,11 @@ export function lookToSettings(name, base = {}) {
 
 export function defaults() {
   return {
-    look: DEFAULT_LOOK,
-    layers: Object.fromEntries(ALL.map((id) => [id, LOOKS[DEFAULT_LOOK].layers.includes(id)])),
-    intensity: LOOKS[DEFAULT_LOOK].intensity,
+    look: 'custom',
+    layers: Object.fromEntries(ALL.map((id) => [id, START.layers.includes(id)])),
+    intensity: START.intensity,
     motion: 1,        // speed of everything that moves on its own
-    sensitivity: 1,   // gain on the audio before it reaches the layers
+    sensitivity: START.sensitivity, // gain on the audio before it reaches the layers
     hue: null,        // null = follow the genre on air; else degrees
     ambient: 0.4,     // how much of it shows on pages that are not the radio
     canopy: 'back',   // where the Canopy sits: 'back' (big, behind the page) or 'front' (small, above it)

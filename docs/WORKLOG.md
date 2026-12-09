@@ -4562,3 +4562,18 @@ emitting from the zones where I've been. »
 - Tests: `tests/atlas.test.js` +1 (the world's picks: every lived place, the travel-only countries, nothing on top of
   anything); the smoke's two « not the trips » checks now say what the world shows (Pisa stands in for Florence).
   Laptop: 585/585 unit, 86/86 site (pages). Branch `claude/atlas-fill-2026-12-09`, **not pushed**.
+
+## 2026-12-09 — The visuals open on Ortis's own set
+
+Ortis, with a picture of his panel: « is the booth set to these parameters as default already? … maybe put the
+sensitivity a little higher, like half way » and « before they do so I want those to be what they open the booth to ».
+It was not: the booth broadcasts no look (`station/control.json`, `look: null`), so a newcomer got `defaults()` = Stage.
+
+- `site/js/viz/settings.js`: `defaults()` is now his set — Canopy big behind; Bloom, Horizon, Harmonics, Spectrum,
+  Dispersal, Ribbon on; Phase weave, Ring, Shock off; intensity 90 %, **sensitivity 1.6×** (half-way on its 0.2–3
+  slider), motion 1×, colour from the genre. Its look is `custom`, so no look button is lit; the Stage button is still the
+  Stage. A listener who touches a control keeps their own; a look broadcast from the booth still wins over the default.
+- His own browser keeps what he saved (sensitivity 1.00×): the change shows there once he moves the slider or clears the
+  site's saved visuals.
+- Tests: +1 in `tests/site-modules.test.js`. Laptop: 586/586 unit; site smoke 158/159, the red being the painted boat's
+  walk check — flaky on `c391869` too (world part: 50, 49, 51 of 51 there; 51 and 48 here). Not pushed.

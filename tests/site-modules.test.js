@@ -55,12 +55,20 @@ test('visual settings clamp anything thrown at them', () => {
   const s = normalise({ look: 'nope', intensity: 7, motion: -3, sensitivity: 'abc', hue: 999, ambient: null, layers: { ring: 0, bloom: 'yes', bogus: true } });
   assert.equal(s.intensity, 1);
   assert.equal(s.motion, 0);
-  assert.equal(s.sensitivity, 1);
+  assert.equal(s.sensitivity, 1.6, 'nonsense falls back to the default');
   assert.equal(s.hue, 360);
   assert.equal(s.layers.ring, false);
   assert.equal(s.layers.bloom, true);
   assert.equal('bogus' in s.layers, false);
-  assert.equal(normalise(null).look, 'stage');
+  assert.equal(normalise(null).look, 'custom');
+});
+
+test('a newcomer starts on the set Ortis chose: the Canopy big behind, the horizon, no weave, ring or shock, sensitivity half-way', () => {
+  const d = normalise(null);
+  const on = Object.entries(d.layers).filter(([, v]) => v).map(([k]) => k).sort();
+  assert.deepEqual(on, ['bloom', 'callmap', 'dispersal', 'harmonic', 'horizon', 'lattice', 'ribbon']);
+  assert.deepEqual([d.intensity, d.sensitivity, d.motion, d.hue, d.canopy], [0.9, 1.6, 1, null, 'back']);
+  assert.equal(lookToSettings('stage').layers.horizon, false, 'the Stage button is still the Stage');
 });
 
 test('every look names only real layers, and "off" paints nothing', () => {
