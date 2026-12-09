@@ -253,8 +253,11 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
   const seen = () => a.$$eval('.mapbox .pin', (ps) => ps.filter((p) => p.style.display !== 'none').map((p) => p.dataset.slug));
   const world = await seen();
   // Geneva came off on 2026-10-13 and back on 2026-12-04, with Rio and New York, at Ortis's word.
-  check('Atlas: the world shows the cities lived in (Kuala Lumpur, Stockholm, Rio, Geneva, New York), not the trips',
-    ['kuala-lumpur', 'stockholm', 'novo-hamburgo', 'rio-de-janeiro', 'geneva', 'new-york'].every((c) => world.includes(c)) && !world.includes('florence'), world.join(' '));
+  // Since 2026-12-09 the world names trips too (Ortis: « name them in countries that I not only lived in but also traveled
+  // to… don't crowd »): Sydney, Istanbul; not Pisa, a breath from Florence.
+  check('Atlas: the world shows the cities lived in (Kuala Lumpur, Stockholm, Rio, Geneva, New York) and trips where there is room',
+    ['kuala-lumpur', 'stockholm', 'novo-hamburgo', 'rio-de-janeiro', 'geneva', 'new-york', 'sydney', 'istanbul'].every((c) => world.includes(c)) && !world.includes('pisa')
+    && await a.$$eval('.mapbox .pin', (ps) => ps.filter((p) => p.style.display !== 'none').every((p) => p.querySelector('.emit'))), world.join(' '));
   await a.keyboard.press('Escape');
   // A country (2026-12-04): its frontier lights under the pointer, a click flies in, « World » flies out.
   await a.hover('#aIndex [data-cc="IT"]');
@@ -290,9 +293,9 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
   const atOnce = await a.evaluate(() => {
     const up = (s) => document.querySelector(`.mapbox .pin[data-slug="${s}"]`).style.display !== 'none';
     document.querySelector('#aIndex [data-cc="IT"]').click();
-    const inItaly = [up('florence'), up('novo-hamburgo')];
+    const inItaly = [up('pisa'), up('novo-hamburgo')];
     document.querySelector('#aBack').click();
-    return { inItaly, inWorld: [up('florence'), up('novo-hamburgo')] };
+    return { inItaly, inWorld: [up('pisa'), up('novo-hamburgo')] };
   });
   check('Atlas: in or out of a country, its pins are there at once', JSON.stringify(atOnce) === '{"inItaly":[true,false],"inWorld":[false,true]}', JSON.stringify(atOnce));
   await a.focus('.mapbox .pin[data-slug="novo-hamburgo"]');

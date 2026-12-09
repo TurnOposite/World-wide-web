@@ -74,6 +74,27 @@
           "w": 1280,
           "h": 960,
           "alt": "Maputo, August 2026"
+        },
+        {
+          "src": "assets/atlas/maputo-6.jpg",
+          "thumb": "assets/atlas/maputo-6-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Maputo, June 2026"
+        },
+        {
+          "src": "assets/atlas/maputo-7.jpg",
+          "thumb": "assets/atlas/maputo-7-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Maputo, August 2026"
+        },
+        {
+          "src": "assets/atlas/maputo-8.jpg",
+          "thumb": "assets/atlas/maputo-8-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Maputo, June 2026"
         }
       ]
     },
@@ -221,6 +242,69 @@
           "w": 1280,
           "h": 960,
           "alt": "Paris, November 2025"
+        },
+        {
+          "src": "assets/atlas/paris-14.jpg",
+          "thumb": "assets/atlas/paris-14-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Montmartre, Paris, December 2022"
+        },
+        {
+          "src": "assets/atlas/paris-15.jpg",
+          "thumb": "assets/atlas/paris-15-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Jardin du Luxembourg, Paris, December 2022"
+        },
+        {
+          "src": "assets/atlas/paris-16.jpg",
+          "thumb": "assets/atlas/paris-16-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Saint-Eustache, Paris, April 2026"
+        },
+        {
+          "src": "assets/atlas/paris-17.jpg",
+          "thumb": "assets/atlas/paris-17-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Institut de France, Paris, March 2026"
+        },
+        {
+          "src": "assets/atlas/paris-18.jpg",
+          "thumb": "assets/atlas/paris-18-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Port de l’Arsenal, Paris, January 2026"
+        },
+        {
+          "src": "assets/atlas/paris-19.jpg",
+          "thumb": "assets/atlas/paris-19-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Place de la Nation, Paris, February 2026"
+        },
+        {
+          "src": "assets/atlas/paris-20.jpg",
+          "thumb": "assets/atlas/paris-20-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Paris, January 2026"
+        },
+        {
+          "src": "assets/atlas/paris-21.jpg",
+          "thumb": "assets/atlas/paris-21-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Monnaie de Paris, August 2023"
+        },
+        {
+          "src": "assets/atlas/paris-22.jpg",
+          "thumb": "assets/atlas/paris-22-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "La Madeleine, Paris, November 2025"
         }
       ]
     },
@@ -277,6 +361,20 @@
           "w": 1280,
           "h": 960,
           "alt": "Amsterdam, October 2026"
+        },
+        {
+          "src": "assets/atlas/amsterdam-5.jpg",
+          "thumb": "assets/atlas/amsterdam-5-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Amsterdam, June 2021"
+        },
+        {
+          "src": "assets/atlas/amsterdam-6.jpg",
+          "thumb": "assets/atlas/amsterdam-6-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Amsterdam, June 2021"
         }
       ]
     },
@@ -442,6 +540,48 @@
           "w": 1280,
           "h": 960,
           "alt": "Nyhavn, Copenhagen, August 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-17.jpg",
+          "thumb": "assets/atlas/copenhague-17-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Nyhavn, Copenhagen, August 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-18.jpg",
+          "thumb": "assets/atlas/copenhague-18-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Rundetårn, Copenhagen, September 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-19.jpg",
+          "thumb": "assets/atlas/copenhague-19-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Rosenborg and Kongens Have, Copenhagen, November 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-20.jpg",
+          "thumb": "assets/atlas/copenhague-20-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Copenhagen, October 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-21.jpg",
+          "thumb": "assets/atlas/copenhague-21-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "The Black Diamond, Copenhagen, October 2024"
+        },
+        {
+          "src": "assets/atlas/copenhague-22.jpg",
+          "thumb": "assets/atlas/copenhague-22-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Copenhagen, October 2024"
         }
       ]
     },
@@ -612,6 +752,76 @@
           "w": 1280,
           "h": 960,
           "alt": "La Fontaine Park, Montreal, March 2025"
+        },
+        {
+          "src": "assets/atlas/montreal-19.jpg",
+          "thumb": "assets/atlas/montreal-19-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Mount Royal, Montreal, August 2022"
+        },
+        {
+          "src": "assets/atlas/montreal-20.jpg",
+          "thumb": "assets/atlas/montreal-20-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Mount Royal, Montreal, August 2022"
+        },
+        {
+          "src": "assets/atlas/montreal-21.jpg",
+          "thumb": "assets/atlas/montreal-21-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Montreal, January 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-22.jpg",
+          "thumb": "assets/atlas/montreal-22-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Montreal, February 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-23.jpg",
+          "thumb": "assets/atlas/montreal-23-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Parc Jean-Drapeau, Montreal, May 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-24.jpg",
+          "thumb": "assets/atlas/montreal-24-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Habitat 67, Montreal, May 2025"
+        },
+        {
+          "src": "assets/atlas/montreal-25.jpg",
+          "thumb": "assets/atlas/montreal-25-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Montreal, January 2024"
+        },
+        {
+          "src": "assets/atlas/montreal-26.jpg",
+          "thumb": "assets/atlas/montreal-26-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Jarry Park, Montreal, October 2022"
+        },
+        {
+          "src": "assets/atlas/montreal-27.jpg",
+          "thumb": "assets/atlas/montreal-27-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Olympic Stadium, Montreal, January 2023"
+        },
+        {
+          "src": "assets/atlas/montreal-28.jpg",
+          "thumb": "assets/atlas/montreal-28-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Montreal, May 2025"
         }
       ]
     },
@@ -658,6 +868,13 @@
           "thumb": "assets/atlas/vilanculos-4-s.jpg",
           "w": 960,
           "h": 1280,
+          "alt": "Vilanculos, September 2026"
+        },
+        {
+          "src": "assets/atlas/vilanculos-5.jpg",
+          "thumb": "assets/atlas/vilanculos-5-s.jpg",
+          "w": 1280,
+          "h": 960,
           "alt": "Vilanculos, September 2026"
         }
       ]
@@ -1029,6 +1246,69 @@
           "w": 1280,
           "h": 960,
           "alt": "Publika, Kuala Lumpur, January 2026"
+        },
+        {
+          "src": "assets/atlas/kuala-lumpur-2.jpg",
+          "thumb": "assets/atlas/kuala-lumpur-2-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Petronas Towers, Kuala Lumpur, June 2020"
+        },
+        {
+          "src": "assets/atlas/kuala-lumpur-3.jpg",
+          "thumb": "assets/atlas/kuala-lumpur-3-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Kuala Lumpur, November 2020"
+        },
+        {
+          "src": "assets/atlas/kuala-lumpur-4.jpg",
+          "thumb": "assets/atlas/kuala-lumpur-4-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Kuala Lumpur, August 2020"
+        },
+        {
+          "src": "assets/atlas/kuala-lumpur-5.jpg",
+          "thumb": "assets/atlas/kuala-lumpur-5-s.jpg",
+          "w": 1280,
+          "h": 888,
+          "alt": "Kuala Lumpur, August 2020"
+        },
+        {
+          "src": "assets/atlas/kuala-lumpur-6.jpg",
+          "thumb": "assets/atlas/kuala-lumpur-6-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Aquaria KLCC, Kuala Lumpur, October 2021"
+        },
+        {
+          "src": "assets/atlas/kuala-lumpur-7.jpg",
+          "thumb": "assets/atlas/kuala-lumpur-7-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Kuala Lumpur, March 2021"
+        },
+        {
+          "src": "assets/atlas/kuala-lumpur-8.jpg",
+          "thumb": "assets/atlas/kuala-lumpur-8-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Kuala Lumpur, January 2022"
+        },
+        {
+          "src": "assets/atlas/kuala-lumpur-9.jpg",
+          "thumb": "assets/atlas/kuala-lumpur-9-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Kuala Lumpur, April 2021"
+        },
+        {
+          "src": "assets/atlas/kuala-lumpur-10.jpg",
+          "thumb": "assets/atlas/kuala-lumpur-10-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Kuala Lumpur, October 2021"
         }
       ]
     },
@@ -1195,6 +1475,62 @@
           "w": 960,
           "h": 1280,
           "alt": "Centro Cultural Banco do Brasil, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-17.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-17-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Arpoador, Rio de Janeiro, December 2019"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-18.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-18-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Rio de Janeiro, December 2019"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-19.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-19-s.jpg",
+          "w": 1280,
+          "h": 864,
+          "alt": "Real Gabinete Português de Leitura, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-20.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-20-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Cinelândia, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-21.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-21-s.jpg",
+          "w": 1280,
+          "h": 1194,
+          "alt": "Santa Teresa, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-22.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-22-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Rio de Janeiro, December 2019"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-23.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-23-s.jpg",
+          "w": 960,
+          "h": 1280,
+          "alt": "Jardim Botânico, Rio de Janeiro, July 2024"
+        },
+        {
+          "src": "assets/atlas/rio-de-janeiro-24.jpg",
+          "thumb": "assets/atlas/rio-de-janeiro-24-s.jpg",
+          "w": 1280,
+          "h": 797,
+          "alt": "Arpoador, Rio de Janeiro, July 2024"
         }
       ]
     },
@@ -1262,6 +1598,20 @@
           "w": 1280,
           "h": 960,
           "alt": "Central Park, New York, December 2023"
+        },
+        {
+          "src": "assets/atlas/new-york-5.jpg",
+          "thumb": "assets/atlas/new-york-5-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "Central Park, New York, December 2023"
+        },
+        {
+          "src": "assets/atlas/new-york-6.jpg",
+          "thumb": "assets/atlas/new-york-6-s.jpg",
+          "w": 1280,
+          "h": 960,
+          "alt": "New York, December 2023"
         }
       ]
     }

@@ -86,6 +86,26 @@ export function between(a, b, t) {
 }
 
 /**
+ * Which places the world shows as pins (Ortis, 2026-12-09: « name them in countries that I not only lived in but also
+ * traveled to… if there's space on the map, you can log different cities of the same country. But don't crowd »).
+ * `pts`: one {x, y} in pixels per place. The places lived and worked in, always; then each country with no pin yet gets
+ * its trip with the most photos, where its dot does not sit on another; then any other trip, most photos first, where it
+ * stands `gap` pixels clear of every pin already there. The others stay dots, and wait inside their country.
+ * Returns indices, the most important first.
+ */
+export function worldPicks(places, pts, { gap = 34, touch = 9 } = {}) {
+  const out = [];
+  const clear = (i, g) => out.every((j) => Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) >= g);
+  places.forEach((p, i) => { if (p.kind !== 'trip') out.push(i); });
+  const shots = (i) => (places[i].photos || []).length;
+  const trips = places.map((_, i) => i).filter((i) => places[i].kind === 'trip').sort((a, b) => shots(b) - shots(a) || a - b);
+  const has = new Set(out.map((i) => places[i].cc));
+  for (const i of trips) if (!has.has(places[i].cc) && clear(i, touch)) { out.push(i); has.add(places[i].cc); }
+  for (const i of trips) if (!out.includes(i) && clear(i, gap)) out.push(i);
+  return out;
+}
+
+/**
  * Which names fit. `pins`: [{x, y, text}] in pixels, most important first; a
  * name goes right of its pin, else left, above, below, else it is left out
  * (hovering the pin still shows it). Returns [{dx, dy, anchor} | null].

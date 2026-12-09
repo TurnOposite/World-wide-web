@@ -387,8 +387,22 @@ body.theatre .minibar:hover,body.theatre .minibar:focus-within{opacity:1}
 .at-map .pin.mute text{display:none}
 .at-map .pin.mute:hover text,.at-map .pin.mute.on text,.at-map .pin.mute:focus-visible text{display:block}
 .at-map.flying .pin text{opacity:0}
-.at-dots circle{r:var(--r,.5px);fill:var(--signal);opacity:.6}
+.at-dots circle{r:var(--r,.5px);fill:var(--signal);opacity:.85}
 .at-map.near .at-dots,.at-map.flying .at-dots{display:none}
+/* Every place glows and sends out waves (Ortis, 2026-12-09: « make all the points more visible… something emitting from
+   the zones where I've been »). Rings, not a filter: a blur on 40 pins would be redrawn on every frame of a flight. */
+.at-glows circle{r:var(--r,1px);fill:var(--signal);opacity:.13}
+.at-map.near .at-glows,.at-map.flying .at-glows{display:none}
+.at-map .pin .glow{fill:var(--signal);opacity:.16;pointer-events:none}
+.at-map .pin.k-trip .glow{opacity:.1}
+.at-map .pin .emit{fill:none;stroke:var(--signal);stroke-width:1.4px;vector-effect:non-scaling-stroke;pointer-events:none;opacity:0;transform-box:fill-box;transform-origin:center;animation:emit 4s cubic-bezier(.15,.6,.35,1) infinite;animation-delay:var(--d,0s)}
+.at-map .pin.k-trip .emit{stroke-width:1.1px;animation-name:emit-trip}
+@keyframes emit{0%{opacity:.85;transform:scale(.6)}100%{opacity:0;transform:scale(3.6)}}
+@keyframes emit-trip{0%{opacity:.7;transform:scale(.55)}100%{opacity:0;transform:scale(2.6)}}
+.at-map.flying .pin .emit,.at-map.flying .pin .glow{display:none}
+.has-card .at-map .pin:not(.on) .emit{animation-play-state:paused;opacity:0}
+@media (max-width:759px){.at-map:not(.near) .pin .emit{animation-name:emit-trip}.at-map:not(.near) .pin .glow{opacity:.07}}
+@media (prefers-reduced-motion:reduce){.at-map .pin .emit{animation:none;opacity:.35;transform:scale(1.9)}.at-map .pin .emit+.emit{display:none}}
 .atl-head{position:absolute;left:20px;top:18px;display:flex;align-items:center;gap:12px;pointer-events:none}
 .at-back{position:relative;z-index:21;pointer-events:auto;cursor:pointer;font:600 13px/1 var(--font);color:var(--text);background:var(--bg-raise,#151b22);border:1px solid var(--line);border-radius:999px;padding:8px 13px}
 .at-name{margin:0;font:600 18px/1.2 var(--serif);color:var(--text)}

@@ -4536,3 +4536,29 @@ music of the iPhone is on the tower, and download from his Bandcamp every album 
   went 3,416 → 3,418: « 三个湖 (Intro) » is on air, and one more track the Latin-only filter had hidden.
 - **L2:** « wipe only the public log » — the 9 messages on the line taken off one by one with `/api/telegraph/remove`
   (no mute); the public line shows 0, the private log keeps all 9.
+
+## 2026-12-09 — The Atlas filled in: round 3's photos, the trips named on the world, every place emitting
+
+Ortis: « get the atlas filled in with the images of the other cities we don't see as much on the map, and make sure to
+name them in countries that I not only lived in but also traveled to… if there's space on the map, you can log different
+cities of the same country. But don't crowd too much. And also make all the points more visible. Or like something
+emitting from the zones where I've been. »
+
+- **Round 3 applied (A2c).** His picks on the phone page (collection `picks-3`, all 74 places marked done on 5–6 Dec)
+  → `from_phone3.py` → `apply.py … --add`: **187 photos on 71 places**, 39 MB (the Atlas is now 516 photos, 109 MB).
+  First pictures for Singapore, Siem Reap, Bangkok, Cannes, Val d'Aran, Florianópolis, Corinth and every Malaysian trip;
+  **5 new places**: Pulau Tengah, Serendah, Xai-Xai, Ganløse, Lyon (he kept photos of each, so the names and Lyon stand).
+  Bologna, Porto Alegre and Versailles: nothing new kept, their earlier photos stay. Note on the Vendée: « Ile d'Yeu ».
+  Years left as they were: the only photos outside a place's years are visits to cities he lived in (Rio 2019 and 2024,
+  Amsterdam 2021, Kuala Lumpur 2026), which their captions date.
+- **The world names trips.** `worldPicks()` (ui/atlas-view.js): the places lived in, always; then each country with no
+  pin gets its trip with the most photos (5 px clear of any pin); then more trips, most photos first, 30 px clear of every
+  pin; on a laptop a trip whose name finds no room stays a dot. On a 770 px window: 25 pins — Sydney, Siem Reap, Bangkok,
+  Singapore, Florence, Athens, Split, Lisbon, Oviedo, London, Vienna, Prague, Berlin, Istanbul beside the 11 lived in.
+  South Africa has no pin on the world: Kruger is 1° from Maputo (3 px); its country lights, its chip opens it.
+- **Every place emits.** Each pin sends out waves (two for a city lived in, one for a trip, each on its own beat) over a
+  soft glow; the trips still inside their country are brighter dots with a glow. Rings and fills, no filter; off during a
+  flight, paused behind an open card, still under reduced motion, lighter on a phone.
+- Tests: `tests/atlas.test.js` +1 (the world's picks: every lived place, the travel-only countries, nothing on top of
+  anything); the smoke's two « not the trips » checks now say what the world shows (Pisa stands in for Florence).
+  Laptop: 585/585 unit, 86/86 site (pages). Branch `claude/atlas-fill-2026-12-09`, **not pushed**.

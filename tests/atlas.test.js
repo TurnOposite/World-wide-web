@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { W, H, WORLD, EU, EU_BOX, globe, onPaper, inEu, worldPoint, countryCam, between, placeLabels } from '../site/js/ui/atlas-view.js';
+import { W, H, WORLD, EU, EU_BOX, globe, onPaper, inEu, worldPoint, countryCam, between, placeLabels, worldPicks } from '../site/js/ui/atlas-view.js';
 import { atlasSvg, dossierHtml, faceOf, wantsBig } from '../site/js/pages/atlas.js';
 
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`../site/data/${f}.json`, import.meta.url), 'utf8'));
@@ -93,6 +93,22 @@ test('no frontier runs across the whole map: an outline over the date line stays
       assert.ok(Math.abs(x - n[0]) < 18000, `${name}: closes across the map`);
     }
   }
+});
+
+test('the world names the trips too, one country at least each, never two pins on one another', () => {
+  // Ortis, 2026-12-09: « name them in countries that I not only lived in but also traveled to… don't crowd too much ».
+  const px = 770 / W; // a laptop's Atlas window
+  const pts = places.map((p) => { const q = worldPoint(p); return { x: q.x * px, y: q.y * px }; });
+  const picks = worldPicks(places, pts, { gap: 30, touch: 5 });
+  const slugs = picks.map((i) => places[i].slug);
+  for (const p of places.filter((x) => x.kind !== 'trip')) assert.ok(slugs.includes(p.slug), `${p.slug}, lived in, is on the world`);
+  for (const s of ['sydney', 'istanbul', 'athens', 'london', 'siem-reap']) assert.ok(slugs.includes(s), `${s} is named on the world`);
+  assert.ok(picks.length < places.length * 0.6, 'the world is not every place');
+  for (const [k, i] of picks.entries()) for (const j of picks.slice(0, k)) {
+    assert.ok(Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) >= 5, `${places[i].slug} sits on ${places[j].slug}`);
+  }
+  const twice = picks.filter((i, k) => places[i].kind === 'trip' && picks.slice(0, k).some((j) => places[j].cc === places[i].cc));
+  for (const i of twice) for (const j of picks) if (i !== j) assert.ok(Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) >= 30, `${places[i].slug} crowds ${places[j].slug}`);
 });
 
 test('the sights inside a city are names and nothing else; every trip is a dot on the world', () => {

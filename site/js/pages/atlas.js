@@ -27,7 +27,7 @@
 import { esc } from '../ui/util.js';
 import { postcardSvg } from '../ui/postcards.js';
 import { coords } from './zone.js';
-import { W, H, WORLD as WORLD_CAM, EU, EU_BOX, EU_CAM, globe, onPaper, worldPoint, countryCam, between, placeLabels } from '../ui/atlas-view.js';
+import { W, H, WORLD as WORLD_CAM, EU, EU_BOX, EU_CAM, globe, onPaper, worldPoint, countryCam, between, placeLabels, worldPicks } from '../ui/atlas-view.js';
 
 export const title = 'Atlas';
 
@@ -228,10 +228,16 @@ export function atlasSvg(map, places) {
   const land = `<path class="map-land" d="${map.land}"/>${all.map(([cc, c]) => path(cc, c)).join('')}`;
   // The cities lived in are drawn last: where two pins touch, the tap is theirs.
   const order = places.map((p, i) => [p, i]).sort(([a], [b]) => (b.kind === 'trip') - (a.kind === 'trip'));
+  // Every place sends out a wave (Ortis, 2026-12-09: « something emitting from the zones where I've been »): one for a
+  // trip, two for a city lived in, each on its own beat so that the map shimmers rather than blinks.
+  const beat = (i, k) => `style="--d:-${(((i * 0.618) % 1) * 4 + k * 2).toFixed(2)}s"`;
   const pins = order.map(([p, i]) => `<g class="pin k-${esc(p.kind || 'lived')}" data-i="${i}" data-slug="${esc(p.slug || '')}" data-cc="${esc(p.cc || '')}" tabindex="0" role="button" aria-label="${esc(p.city)}, ${esc(p.country)}">
-      <circle class="halo" r="7.5"/><circle class="dot" r="3.6"/><text>${esc(p.city)}</text><circle class="hit" r="11"/></g>`).join('');
+      <circle class="emit" r="6" ${beat(i, 0)}/>${p.kind === 'trip' ? '' : `<circle class="emit" r="6" ${beat(i, 1)}/>`}<circle class="glow" r="8"/>
+      <circle class="halo" r="7.5"/><circle class="dot" r="${p.kind === 'trip' ? 3.4 : 4}"/><text>${esc(p.city)}</text><circle class="hit" r="11"/></g>`).join('');
   // Every trip is a dot on the world, so that a country says how much there is in it; the pins wait inside.
-  const dots = places.filter((p) => p.kind === 'trip').map(worldPoint).map((q) => `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r=".5"/>`).join('');
+  const at = places.filter((p) => p.kind === 'trip').map(worldPoint);
+  const dots = at.map((q) => `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r=".5"/>`).join('');
+  const glows = at.map((q) => `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r="1"/>`).join('');
   return `<svg class="world-map at-map" viewBox="0 0 ${W} ${H}" role="group" aria-label="Map of the countries visited and the places lived in">
     <defs><clipPath id="at-eu"><rect x="${EU_BOX.x}" y="${EU_BOX.y}" width="${EU_BOX.w}" height="${EU_BOX.h}" rx="1.2"/></clipPath></defs>
     <rect class="at-sea" width="${W}" height="${H}"/>
@@ -242,7 +248,7 @@ export function atlasSvg(map, places) {
       <rect class="inset-bg" x="${EU_BOX.x}" y="${EU_BOX.y}" width="${EU_BOX.w}" height="${EU_BOX.h}" rx="1.2"/>
       <g clip-path="url(#at-eu)"><g transform="${matrix(EU_CAM)}">${land}</g></g>
       <rect class="inset-edge" x="${EU_BOX.x}" y="${EU_BOX.y}" width="${EU_BOX.w}" height="${EU_BOX.h}" rx="1.2"/></g>
-    <g class="at-dots" aria-hidden="true">${dots}</g>
+    <g class="at-glows" aria-hidden="true">${glows}</g><g class="at-dots" aria-hidden="true">${dots}</g>
     <g class="at-pins">${pins}</g></svg>`;
 }
 
@@ -306,24 +312,39 @@ export async function mount(root) {
 
   /** Pixels per paper unit: the pins and their names keep their size on screen at any zoom, in any window. */
   const px = () => Math.max(0.2, Math.min((svg.clientWidth || W) / W, (svg.clientHeight || H) / H));
-  const shown = (p) => (here ? p.cc === here : p.kind !== 'trip');
+  /** The world's pins, most important first: worldPicks() on this window's pixels. A trip whose name finds no room stays a dot. */
+  let worldOrder = [];
+  let onWorld = new Set();
+  function pickWorld(u) {
+    const pts = places.map((p) => { const q = worldPoint(p); return { x: q.x / u, y: q.y / u }; });
+    const picks = worldPicks(places, pts, { gap: 30, touch: 5 });
+    // On a phone the world carries no names: the spacing alone decides.
+    const fit = narrow.matches ? picks : placeLabels(picks.map((i) => ({ ...pts[i], text: places[i].city })), { w: W / u, h: H / u, size: 12 });
+    const firstOf = new Set(places.map((p) => p.cc).map((cc) => picks.find((i) => places[i].cc === cc)));
+    worldOrder = picks.filter((i, k) => fit[k] || places[i].kind !== 'trip' || firstOf.has(i));
+    onWorld = new Set(worldOrder);
+  }
+  const shown = (i) => (here ? places[i].cc === here : onWorld.has(i));
 
   function draw({ names = true } = {}) {
     const u = 1 / px();
+    if (names) pickWorld(u);
     globeG.setAttribute('transform', matrix(cam));
-    if (!here) svg.querySelector('.at-dots').style.setProperty('--r', `${(1.7 * u).toFixed(3)}px`);
+    if (!here) {
+      svg.querySelector('.at-dots').style.setProperty('--r', `${(2.3 * u).toFixed(3)}px`);
+      svg.querySelector('.at-glows').style.setProperty('--r', `${(6 * u).toFixed(3)}px`);
+    }
     const small = narrow.matches && !here ? 0.65 : 1; // a phone's world is 340 px wide
     const flat = cam.kx === 1;
     const at = places.map((p) => (flat && !here ? worldPoint(p) : onPaper(globe(p), cam)));
     pinEls.forEach((g, i) => {
-      const on = shown(places[i]);
+      const on = shown(i);
       g.style.display = on ? '' : 'none';
       if (on) g.setAttribute('transform', `translate(${at[i].x.toFixed(2)} ${at[i].y.toFixed(2)}) scale(${(u * small).toFixed(4)})`);
     });
     if (names) {
       const size = 12;
-      const list = places.map((p, i) => i).filter((i) => shown(places[i]))
-        .sort((a, b) => (places[a].kind === 'trip') - (places[b].kind === 'trip'));
+      const list = here ? places.map((p, i) => i).filter(shown).sort((a, b) => (places[a].kind === 'trip') - (places[b].kind === 'trip')) : worldOrder;
       // On a phone the world's names would cover it; a country's fit.
       const fit = narrow.matches && !here ? list.map(() => null)
         : placeLabels(list.map((i) => ({ x: at[i].x / u, y: at[i].y / u, text: places[i].city })), { w: W / u, h: H / u, size });
@@ -425,7 +446,7 @@ export async function mount(root) {
 
   function show(i, { open = false } = {}) {
     clearTimeout(hideT);
-    if (!shown(places[i])) go(places[i].cc, { still: true });
+    if (!shown(i)) go(places[i].cc, { still: true });
     if (i !== current) {
       // glide from pin to pin while a card is up; appear in place otherwise
       card.classList.toggle('moving', current >= 0 && !narrow.matches);
