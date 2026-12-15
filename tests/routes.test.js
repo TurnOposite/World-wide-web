@@ -46,6 +46,8 @@ test.after(() => tower.close());
 const OPEN = [
   'GET /collections', 'GET /time', 'GET /health', 'GET /channels', 'GET /station', 'GET /schedule', 'GET /repertoire', 'GET /library',
   'GET /track/:id/stream', 'GET /track/:id/art', 'GET /queue', 'GET /telegraph',
+  // Downloads answer anyone, and refuse (403) every track the manifest's allow list does not name — tested in downloads.test.js.
+  'GET /track/:id/download', 'GET /album/download',
   // Anyone may write on the line; a key sent along is checked (the host's messages), tested below.
   'POST /telegraph',
   // Taking a subscription back only ever removes, and answers the same whether it was known.

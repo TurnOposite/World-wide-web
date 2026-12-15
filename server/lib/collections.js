@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 
+import { parseRules } from './downloads.js';
 export const MANIFEST = 'collection.json';
 
 /** File types the /collections/ route will serve. Anything else is a 404. */
@@ -184,7 +185,7 @@ export class Collections {
         maps: { title: uni.maps?.title || 'The map room', intro: uni.maps?.intro || '', layers },
       },
       photos: { title: raw.photos?.title || 'Photos', intro: raw.photos?.intro || '', albums },
-      music: { title: raw.music?.title || 'Crates', intro: raw.music?.intro || '', crates },
+      music: { title: raw.music?.title || 'Crates', intro: raw.music?.intro || '', crates, downloads: parseRules(raw.music) },
       missing,
     };
     this._mtimeMs = stat.mtimeMs;
@@ -201,7 +202,7 @@ function emptyView(reason) {
     reason,
     university: { title: 'The Library', intro: '', shelves: [], maps: { title: 'The map room', intro: '', layers: [] } },
     photos: { title: 'Photos', intro: '', albums: [] },
-    music: { title: 'Crates', intro: '', crates: [] },
+    music: { title: 'Crates', intro: '', crates: [], downloads: [] },
     missing: [],
   };
 }

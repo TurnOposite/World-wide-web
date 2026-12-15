@@ -39,7 +39,8 @@ const TEMPLATE = `<div class="room-head">
       <p class="blurb" id="crateNote"></p>
       <ol class="tracklist" id="crateTracks"></ol>
       <div class="actions"><a class="btn" href="radio" data-link data-close>Listen live</a> <a class="btn" id="crateOndes" href="ondes" data-link data-close title="Each song of this crate, and when it is on air over the next week">Its week on Ondes →</a>
-        <a class="btn crate-get" id="crateGet" href="https://bandcamp.com" target="_blank" rel="noopener" data-external title="The album where its artist sells it: buy it, and download it there">Buy &amp; download on Bandcamp ↗</a></div>
+        <a class="btn crate-dl" id="crateDl" href="#" download hidden>Download the album <span aria-hidden="true">↓</span></a>
+        <a class="btn crate-get" id="crateGet" href="https://bandcamp.com" target="_blank" rel="noopener" data-external title="The album where its artist sells it">Find it on Bandcamp ↗</a></div>
     </div>
   </div>
 </dialog>
@@ -81,6 +82,20 @@ export async function loadLibrary(get, { page = 500, maxPages = 40 } = {}) {
 export function onTower(url, origin) {
   if (!url || !origin || !url.startsWith('/') || url.startsWith('//')) return url;
   return String(origin).replace(/\/$/, '') + url;
+}
+
+/**
+ * What the desk offers to download (Ortis, 2026-12-15: « since I have the MP3 file playing on there already, can
+ * people download it directly from there? »): the crate's tracks the tower says `dl` of — the ones on the manifest's
+ * allow list (server/lib/downloads.js). Several: one zip; one: the file itself; none: nothing. Pure.
+ */
+export function downloadOffer(tracks, origin = null) {
+  const dl = (tracks || []).filter((t) => t.dl);
+  if (!dl.length) return null;
+  const all = dl.length === tracks.length;
+  const href = dl.length === 1 ? `/api/track/${encodeURIComponent(dl[0].id)}/download` : `/api/album/download?ids=${dl.map((t) => encodeURIComponent(t.id)).join(',')}`;
+  const label = dl.length === 1 ? (all ? 'Download the track' : 'Download its one free track') : all ? 'Download the album' : `Download its ${dl.length} free tracks`;
+  return { href: onTower(href, origin), label, count: dl.length, all };
 }
 
 /** Bandcamp's own search for an album (« title artist ») — where it can be bought and downloaded. Pure. */
@@ -228,7 +243,8 @@ export async function mount(root, ctx) {
       .map((t) => {
         const n = fmtNext(nextById.get(t.id));
         const when = n ? (n.now ? '<span class="onair-tag">now</span>' : esc(n.text.replace('next ', ''))) : '—';
-        return `<li class="${n?.now ? 'now' : ''}"><span class="idx">${when}</span><span class="t">${esc(t.title)}</span><span class="d">${fmtDuration(t.duration)}</span></li>`;
+        const get = t.dl ? `<a class="t-dl" href="${esc(onTower(`/api/track/${encodeURIComponent(t.id)}/download`, ctx.client.origin))}" download title="Download « ${esc(t.title)} »" aria-label="Download « ${esc(t.title)} »">↓</a>` : '';
+        return `<li class="${n?.now ? 'now' : ''}"><span class="idx">${when}</span><span class="t">${esc(t.title)}</span><span class="d">${fmtDuration(t.duration)}</span>${get}</li>`;
       })
       .join('');
     // Ondes' repertoire looks a week ahead where this desk looks two days (2026-12-07): the crate, searched there.
@@ -236,12 +252,20 @@ export async function mount(root, ctx) {
     const toOndes = el.desk.querySelector('#crateOndes');
     toOndes.hidden = c.album === LOOSE;
     toOndes.href = `ondes?q=${encodeURIComponent(c.title)}`;
-    // The download (Ortis, 2026-12-15: « the crate individual album looks and download option »): where the artist
-    // sells it. The station plays his library; handing out copies of other artists' albums from the site would be
-    // giving their music away. Bandcamp's own search finds the album; a crate of loose tracks searches its artist.
+    // The download, straight from the tower (Ortis, 2026-12-15): for what the allow list names (downloadOffer). The
+    // rest of the library is other artists' albums, which the radio plays but does not hand out: Bandcamp's own
+    // search finds where the artist sells it; a crate of loose tracks searches its artist.
+    const offer = downloadOffer(c.tracks, ctx.client.origin);
+    const dl = el.desk.querySelector('#crateDl');
+    dl.hidden = !offer;
+    if (offer) {
+      dl.href = offer.href;
+      dl.firstChild.textContent = `${offer.label} `;
+    }
+    el.tracks.classList.toggle('has-dl', Boolean(offer));
     const get = el.desk.querySelector('#crateGet');
     get.href = bandcampSearch(c.album === LOOSE ? c.tracks[0]?.artist : `${c.title} ${c.artist}`);
-    get.hidden = !get.href;
+    get.hidden = !get.href || Boolean(offer?.all);
     if (!el.desk.open) el.desk.showModal();
   }
 

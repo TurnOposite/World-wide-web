@@ -838,6 +838,12 @@ dialog.map-close.is-up::backdrop{background:rgba(10,8,6,.72);backdrop-filter:blu
 /* A crate opened from the sonar (ui/sonar.js): its sleeve stays lit in the rack after the desk closes. */
 .room .sleeve.found .sleeve-art{box-shadow:0 0 0 3px #2fdc8a,0 0 22px rgba(47,220,138,.45)}
 .room .crate-desk .crate-get{border-color:#1da0c3}
+.room .crate-desk .crate-dl{background:#a3201a;color:#fff;border-color:#a3201a}
+.room .crate-desk .crate-dl:hover{background:#7f1712;border-color:#7f1712}
+/* A track that may be downloaded has its own ↓ at the end of its row (a fourth column). */
+.room .crate-desk .tracklist.has-dl li{grid-template-columns:auto 1fr auto 28px;align-items:center}
+.room .crate-desk .tracklist .t-dl{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid currentColor;border-radius:50%;font:700 14px/1 system-ui,sans-serif;color:inherit;text-decoration:none;opacity:.65}
+.room .crate-desk .tracklist .t-dl:hover,.room .crate-desk .tracklist .t-dl:focus-visible{opacity:1;background:#a3201a;border-color:#a3201a;color:#fff}
 
 /* =====================================================================
    PROJECTION — his films (pages/rooms/projection.js, 2026-12-15). The set: a studio wall, two shelves, one
@@ -878,26 +884,34 @@ dialog.map-close.is-up::backdrop{background:rgba(10,8,6,.72);backdrop-filter:blu
 .pj-dir{grid-column:1/2;border-bottom:0}
 .pj-ep{grid-column:2/-1;border-bottom:0;font:400 12px/1.2 "Segoe Print","Marker Felt","Bradley Hand","Comic Sans MS",cursive;color:#ffd27a;justify-content:center}
 
-/* The ticket: a strip of card under the shelves, its stub on a perforation; torn, the stub goes. */
-.pj-ticket{display:flex;width:min(470px,94%);height:92px;margin:6px auto 0;opacity:0;transform:translateY(16px) rotate(-1.5deg);transition:opacity .25s,transform .3s cubic-bezier(.3,1.4,.5,1);
-  filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));-webkit-mask:radial-gradient(circle at calc(100% - 120px) 0,transparent 9px,#000 10px) top/100% 51% no-repeat,radial-gradient(circle at calc(100% - 120px) 100%,transparent 9px,#000 10px) bottom/100% 51% no-repeat;
-  mask:radial-gradient(circle at calc(100% - 120px) 0,transparent 9px,#000 10px) top/100% 51% no-repeat,radial-gradient(circle at calc(100% - 120px) 100%,transparent 9px,#000 10px) bottom/100% 51% no-repeat}
+/* The ticket: a strip of card under the shelves, in two pieces on a perforation — the ticket and its stub, each with
+   its half of the two notches, so the stub can come away (projection.js ripTicket). Ripped, both edges go ragged. */
+.pj-ticket{position:relative;display:flex;width:min(470px,94%);height:92px;margin:6px auto 0;opacity:0;transform:translateY(16px) rotate(-1.5deg);transition:opacity .25s,transform .3s cubic-bezier(.3,1.4,.5,1);
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 .pj-ticket.in{opacity:1;transform:none}
 .pj-ticket[hidden]{display:none}
-.pj-stub-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 18px;background:linear-gradient(#f2d77a,#e8c55a);color:#5a1a0a;transition:opacity .35s .15s}
+.pj-stub-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 18px;background:linear-gradient(#f2d77a,#e8c55a);color:#5a1a0a;
+  border-radius:4px 0 0 4px;-webkit-mask:radial-gradient(circle at 100% 0,transparent 9px,#000 10px) top/100% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 9px,#000 10px) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle at 100% 0,transparent 9px,#000 10px) top/100% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 9px,#000 10px) bottom/100% 51% no-repeat}
 .pj-stub-main small{font:800 10px/1 "Courier New",monospace;letter-spacing:.2em}
 .pj-stub-main b{font:900 18px/1.1 "Arial Black",system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pj-stub-main span{font:700 12px/1.2 "Courier New",monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pj-stub-tear{width:120px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-left:2px dashed #8a4a1a;cursor:pointer;
-  background:linear-gradient(#f2d77a,#e2b84a);color:#5a1a0a;font:900 18px/1 "Arial Black",system-ui,sans-serif;transition:transform .45s cubic-bezier(.4,0,.6,1),opacity .45s}
+.pj-stub-tear{position:relative;width:120px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-left:2px dashed #8a4a1a;cursor:pointer;border-radius:0 4px 4px 0;
+  background:linear-gradient(#f2d77a,#e2b84a);color:#5a1a0a;font:900 18px/1 "Arial Black",system-ui,sans-serif;transform-origin:0 100%;
+  -webkit-mask:radial-gradient(circle at 0 0,transparent 9px,#000 10px) top/100% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 9px,#000 10px) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle at 0 0,transparent 9px,#000 10px) top/100% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 9px,#000 10px) bottom/100% 51% no-repeat}
 .pj-stub-tear small{font:700 10px/1 "Courier New",monospace;letter-spacing:.06em}
 .pj-stub-tear:hover{filter:brightness(1.06)}
 .pj-stub-tear:focus-visible{outline:2px solid #fff;outline-offset:-5px}
-.pj-ticket.torn .pj-stub-tear{transform:translate(70px,26px) rotate(24deg);opacity:0}
-.pj-ticket.torn .pj-stub-main{opacity:.25}
+/* The tear line: a ragged edge on the stub, and its complement on the ticket. The perforation's dashes go with it. */
+.pj-ticket.ripped .pj-stub-tear{border-left-color:transparent;clip-path:polygon(5px 0,100% 0,100% 100%,3px 100%,0 93%,6px 86%,1px 78%,7px 70%,2px 61%,6px 53%,0 45%,5px 37%,1px 29%,7px 21%,2px 13%,6px 6%)}
+.pj-ticket.ripped .pj-stub-main{clip-path:polygon(0 0,calc(100% - 1px) 0,calc(100% - 4px) 6%,100% 13%,calc(100% - 5px) 21%,100% 29%,calc(100% - 3px) 37%,100% 45%,calc(100% - 5px) 53%,100% 61%,calc(100% - 4px) 70%,100% 78%,calc(100% - 5px) 86%,100% 93%,calc(100% - 2px) 100%,0 100%)}
+.pj-ticket.torn .pj-stub-tear{pointer-events:none}
+.pj-fibres{position:absolute;left:calc(100% - 121px);top:0;bottom:0;width:4px;pointer-events:none}
+.pj-fibres i{position:absolute;left:0;width:5px;height:2px;border-radius:1px;background:#f6e3a6;box-shadow:0 0 0 .5px rgba(120,70,20,.35);opacity:0}
 .pj-ticket.offline .pj-stub-tear{cursor:default;background:linear-gradient(#e9e4d6,#cfc8b6);color:#6a5a4a}
 @media (max-width:620px){.pj-row{gap:12px;min-height:0;padding:8px 4px 0}.pj-slate{width:min(148px,44%)}.pj-f{padding:4px 6px}.pj-f b{font-size:13px}.pj-prod b{font-size:13.5px}.pj-shelf{margin-bottom:22px}.pj-set{padding:18px 8px 14px}}
-@media (prefers-reduced-motion:reduce){.pj-slate,.pj-top,.pj-ticket,.pj-stub-tear{transition:none}}
+@media (prefers-reduced-motion:reduce){.pj-slate,.pj-top,.pj-ticket,.pj-stub-tear{transition:none}.pj-fibres{display:none}}
 
 /* The edit: a dark editing window. Its timecode is the editor's own (HH:MM:SS:FF), its offline clips hatched. */
 dialog.pj-edit{border:0;padding:0;background:transparent;width:min(1180px,96vw);max-width:none;max-height:96vh;color:#d7d9dc}

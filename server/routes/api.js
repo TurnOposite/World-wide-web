@@ -11,6 +11,7 @@ import { RateLimiter } from '../lib/ratelimit.js';
 import { LIMITS as TELEGRAPH_LIMITS, historyCsv } from '../lib/telegraph.js';
 import { toCsv } from '../lib/audience.js';
 import { ATTRIBUTION } from '../lib/geoip.js';
+import { downloadable, fileNameFor, writeZip } from '../lib/downloads.js';
 
 /**
  * Stream a request body into `file`, at most `max` bytes. Resolves with the
@@ -198,7 +199,17 @@ export function apiRouter(ctx) {
     res.json(body);
   });
 
-  router.get('/library', (req, res) => {
+  // Which tracks may be downloaded (server/lib/downloads.js): the manifest's music.downloads.allow, nothing by default.
+  async function downloadRules() {
+    if (!collections) return [];
+    try {
+      return (await collections.load())?.music?.downloads || [];
+    } catch {
+      return [];
+    }
+  }
+
+  router.get('/library', async (req, res) => {
     const q = String(req.query.q || '').trim().toLowerCase();
     const limit = Math.min(500, Math.max(1, Number.parseInt(req.query.limit, 10) || 100));
     const offset = Math.max(0, Number.parseInt(req.query.offset, 10) || 0);
@@ -212,11 +223,13 @@ export function apiRouter(ctx) {
           (t.album || '').toLowerCase().includes(q),
       );
     }
+    const rules = await downloadRules();
     res.json({
       total: items.length,
       offset,
       limit,
-      items: items.slice(offset, offset + limit).map(publicTrack),
+      // `dl: true` on the tracks the Crates may offer as a download.
+      items: items.slice(offset, offset + limit).map((t) => (downloadable(rules, t) ? { ...publicTrack(t), dl: true } : publicTrack(t))),
     });
   });
 
@@ -231,6 +244,57 @@ export function apiRouter(ctx) {
       return res.status(410).json({ error: 'file_gone', detail: err.message });
     }
     await sendAudio(req, res, abs);
+  });
+
+  // --- downloads (server/lib/downloads.js) ------------------------------------
+  // One track, or an album as one zip — only what the manifest's allow list names. A refusal says so plainly, so the
+  // page can keep the button away rather than offer a download that does not come.
+  router.get('/track/:id/download', async (req, res) => {
+    const track = station.get(req.params.id);
+    if (!track) return res.status(404).json({ error: 'unknown_track' });
+    if (!downloadable(await downloadRules(), track)) return res.status(403).json({ error: 'not_downloadable' });
+    let abs;
+    try {
+      abs = resolveTrackPath(track, config.musicDir);
+    } catch (err) {
+      return res.status(410).json({ error: 'file_gone', detail: err.message });
+    }
+    res.attachment(fileNameFor(track, path.extname(abs).slice(1) || 'mp3'));
+    await sendAudio(req, res, abs, { cacheSeconds: 0 });
+  });
+
+  router.get('/album/download', async (req, res) => {
+    const ids = [...new Set(String(req.query.ids || '').split(',').map((s) => s.trim()).filter(Boolean))].slice(0, 200);
+    const tracks = ids.map((id) => station.get(id));
+    if (!ids.length || tracks.some((t) => !t)) return res.status(404).json({ error: 'unknown_track' });
+    const rules = await downloadRules();
+    if (tracks.some((t) => !downloadable(rules, t))) return res.status(403).json({ error: 'not_downloadable' });
+    let files;
+    try {
+      files = tracks.map((t) => {
+        const abs = resolveTrackPath(t, config.musicDir);
+        return { abs, name: fileNameFor(t, path.extname(abs).slice(1) || 'mp3') };
+      });
+    } catch (err) {
+      return res.status(410).json({ error: 'file_gone', detail: err.message });
+    }
+    const albums = [...new Set(tracks.map((t) => t.album).filter(Boolean))];
+    const artists = [...new Set(tracks.map((t) => t.artist).filter(Boolean))];
+    const title = fileNameFor({ id: 'album', title: albums.length === 1 ? albums[0] : 'tracks', artist: artists.length === 1 ? artists[0] : '' }, 'zip');
+    try {
+      await writeZip(res, files, {
+        onLength: (n) => {
+          res.status(200);
+          res.set('Content-Type', 'application/zip');
+          res.set('Content-Length', String(n));
+          res.set('Cache-Control', 'no-store');
+          res.attachment(title);
+        },
+      });
+    } catch (err) {
+      if (!res.headersSent) res.status(500).json({ error: 'zip_failed', detail: err.message });
+      else res.destroy(err);
+    }
   });
 
   router.get('/track/:id/art', async (req, res) => {

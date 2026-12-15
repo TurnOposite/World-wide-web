@@ -872,11 +872,21 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
   await a.waitForSelector('.pj-ticket.in', { timeout: 3000 }).catch(() => {});
   const ticket = await a.evaluate(() => ({ up: document.querySelector('.pj-slate.up')?.dataset.k, title: document.getElementById('pjTicketTitle')?.textContent, sub: document.getElementById('pjTicketSub')?.textContent }));
   await a.click('#pjTear').catch(() => {});
+  // The rip (Ortis: « quickly rip the ticket, and then the thing snaps and we launch it »): a moment in, the stub is
+  // coming away with a ragged edge, the slate has not opened yet.
+  await a.waitForTimeout(240);
+  const rip = await a.evaluate(() => {
+    const t = document.getElementById('pjTicket');
+    const stub = t?.querySelector('.pj-stub-tear');
+    return { ripped: t?.classList.contains('ripped'), moving: stub ? getComputedStyle(stub).transform !== 'none' : false, fibres: t?.querySelectorAll('.pj-fibres i').length || 0, editYet: Boolean(document.querySelector('dialog.pj-edit[open]')) };
+  });
   await a.waitForSelector('dialog.pj-edit[open]', { timeout: 4000 }).catch(() => {});
   const edit = await a.evaluate(() => ({ clips: document.querySelectorAll('#peV1 .pe-clip').length, off: document.querySelectorAll('#peV1 .pe-clip.off').length, on: document.querySelector('#peV1 .pe-clip.on')?.dataset.i,
     offline: !document.getElementById('peOffline')?.hidden && document.getElementById('peOffline')?.textContent, bin: document.querySelectorAll('#peBin .pe-item').length, tc: document.getElementById('peTc')?.textContent }));
   check('the Archive\'s Projection: a slate per film, each standing on a shelf, PROD · ROLL · SCENE · TAKE · DIR; picked, it lifts and an « Admit one » ticket comes up for it',
     setUp.slates >= 6 && setUp.shelves >= 2 && setUp.standing && setUp.fields === 'PROD.,ROLL,SCENE,TAKE,DIR.' && ticket.up === '1' && ticket.title === 'Who\'s in My Food?' && ticket.sub === 'Episode 2 · The Moths and the Flame', JSON.stringify({ setUp, ticket }));
+  check('…« Tear » rips it: the stub comes away along the perforation, ragged, with a few fibres, before the edit opens',
+    rip.ripped === true && rip.moving && rip.fibres >= 5 && !rip.editYet, JSON.stringify(rip));
   check('…torn, it opens the edit: the series as clips on the timeline, the one picked under the playhead; without a tower, « Media offline »',
     edit.clips === 5 && edit.off === 5 && edit.on === '1' && edit.offline === 'Media offline' && edit.bin === 5 && edit.tc === '00:00:00:00', JSON.stringify(edit));
   await a.keyboard.press('Escape');

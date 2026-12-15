@@ -6,8 +6,10 @@
  *   The set   — one clapperboard per film, standing on two shelves against the studio wall, each leaning on the wall
  *               from its bottom edge, which rests on the shelf. Its fields are written in marker: PROD., ROLL,
  *               SCENE, TAKE, DIR.
- *   The ticket — picking a slate lifts it off the shelf and an « Admit one » ticket comes up for that film; tearing
- *               it along its perforation claps the slate shut.
+ *   The ticket — picking a slate lifts it off the shelf and an « Admit one » ticket comes up for that film. « Tear »
+ *               rips it along its perforation (Ortis, 2026-12-15: « quickly rip the ticket, and then the thing snaps
+ *               and we launch it »): the stub is pulled, comes away with a ragged edge and a few fibres, and falls;
+ *               the slate claps shut; the edit opens.
  *   The edit  — the film plays in an editing window: the project's bin on the left, the program monitor, and the
  *               timeline under it with every film of the project as a clip in order on V1 and its sound on A1. The
  *               red playhead follows the film; drag it, or click a clip, to move through all of them. A film whose
@@ -70,6 +72,61 @@ export function videoUrl(file, origin) {
 }
 
 const still = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+/** The rip's timing, in ms: the pull, the stub coming away, the slate's snap, the edit. */
+export const RIP = Object.freeze({ pull: 110, fall: 560, snapAt: 330, openAt: 720 });
+
+/**
+ * Rip the ticket: the stub is pulled (it tilts against the perforation), then comes away with a ragged edge — the
+ * edge left on the ticket matches it — a few paper fibres spring from the tear, and the stub drops out of the frame
+ * turning over. The Web Animations API, so it can be cancelled and played again when another slate is picked.
+ */
+function ripTicket(t) {
+  const stub = t.querySelector('.pj-stub-tear');
+  const main = t.querySelector('.pj-stub-main');
+  t.classList.add('torn');
+  stub.animate(
+    [
+      { transform: 'none', offset: 0 },
+      { transform: 'translate(4px,-3px) rotate(-5deg)', offset: RIP.pull / (RIP.pull + RIP.fall), easing: 'cubic-bezier(.2,.7,.4,1)' },
+      { transform: 'translate(34px,-14px) rotate(9deg)', offset: (RIP.pull + 140) / (RIP.pull + RIP.fall), easing: 'cubic-bezier(.45,0,.9,.6)' },
+      { transform: 'translate(120px,190px) rotate(58deg)', opacity: 0, offset: 1 },
+    ],
+    { duration: RIP.pull + RIP.fall, fill: 'forwards' },
+  );
+  main.animate(
+    [
+      { transform: 'none' },
+      { transform: 'translateX(3px) rotate(.6deg)', offset: 0.18 },
+      { transform: 'translateX(-7px) rotate(-1.4deg)', offset: 0.3 },
+      { transform: 'translateX(0) rotate(0)', offset: 0.5 },
+      { transform: 'translateY(8px)', opacity: 0.55, offset: 1 },
+    ],
+    { duration: RIP.openAt, easing: 'ease-out', fill: 'forwards' },
+  );
+  // The ragged edges appear at the moment the paper parts, not before.
+  setTimeout(() => t.classList.add('ripped'), RIP.pull);
+  const bits = t.querySelector('.pj-fibres');
+  bits.innerHTML = Array.from({ length: 7 }, (_, i) => `<i style="top:${8 + i * 12}%"></i>`).join('');
+  [...bits.children].forEach((b, i) => {
+    const up = i % 2 ? -1 : 1;
+    b.animate(
+      [
+        { transform: 'translate(0,0) rotate(0)', opacity: 0 },
+        { opacity: 1, offset: 0.15 },
+        { transform: `translate(${10 + ((i * 7) % 19)}px,${up * (6 + ((i * 5) % 14)) + 24}px) rotate(${up * (40 + i * 23)}deg)`, opacity: 0 },
+      ],
+      { duration: 520 + i * 30, delay: RIP.pull - 10, easing: 'cubic-bezier(.2,.6,.5,1)', fill: 'both' },
+    );
+  });
+}
+
+function unripTicket(t) {
+  for (const a of t.getAnimations({ subtree: true })) a.cancel();
+  t.classList.remove('torn', 'ripped');
+  const bits = t.querySelector('.pj-fibres');
+  if (bits) bits.innerHTML = '';
+}
 /** A small steady number from a string: the same slate leans the same way on every visit. */
 const lean = (s) => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return ((h % 5) - 2) * 0.9; };
 
@@ -104,6 +161,7 @@ export async function mount(root, ctx) {
       <div class="pj-ticket" id="pjTicket" hidden>
         <div class="pj-stub-main"><small>ADMIT ONE · SCREEN 1</small><b id="pjTicketTitle"></b><span id="pjTicketSub"></span></div>
         <button type="button" class="pj-stub-tear" id="pjTear"><span>Tear</span><small>to watch</small></button>
+        <span class="pj-fibres" aria-hidden="true"></span>
       </div>
     </div>`;
   const $ = (id) => root.querySelector(`#${id}`);
@@ -118,7 +176,7 @@ export async function mount(root, ctx) {
     $('pjTicketSub').textContent = series ? `Episode ${s.episode.n} · ${s.episode.title}` : s.project.kind || '';
     const t = $('pjTicket');
     t.hidden = false;
-    t.classList.remove('torn');
+    unripTicket(t);
     t.classList.toggle('offline', !s.episode.file);
     $('pjTear').querySelector('span').textContent = s.episode.file ? 'Tear' : 'Soon';
     $('pjTear').querySelector('small').textContent = s.episode.file ? 'to watch' : 'not uploaded yet';
@@ -126,15 +184,17 @@ export async function mount(root, ctx) {
     $('pjTear').focus({ preventScroll: true });
   };
   const tear = () => {
-    if (!picked) return;
+    if (!picked || !picked.episode.file) return;
     const s = picked;
     const slate = root.querySelector(`.pj-slate.up`);
     const go = () => openEdit(s.project, s.project.episodes.indexOf(s.episode), { origin, cleanups });
     if (still()) { go(); return; }
-    $('pjTicket').classList.add('torn');
-    // The clap: the sticks come down on the board, a flash, then the edit opens.
-    setTimeout(() => slate?.classList.add('clap'), 260);
-    setTimeout(() => { slate?.classList.remove('clap'); go(); }, 760);
+    const t = $('pjTicket');
+    if (t.classList.contains('torn')) return;
+    ripTicket(t);
+    // The snap: once the stub is off, the sticks come down on the board with a flash; then the edit opens.
+    setTimeout(() => slate?.classList.add('clap'), RIP.snapAt);
+    setTimeout(() => { slate?.classList.remove('clap'); go(); }, RIP.openAt);
   };
   root.addEventListener('click', (e) => {
     const b = e.target.closest('.pj-slate');
