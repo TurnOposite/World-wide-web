@@ -1697,6 +1697,8 @@ dialog.pier::backdrop{background:#03050c}
 .pier.caught .pier-wait{animation:pier-wait 3.2s linear forwards}
 @keyframes pier-wait{to{width:100%}}
 @media (max-width:760px),(max-height:500px){.pier-frame{--k:.6;left:36%}.pier-moon{width:44px;height:44px}}
+
+/* =====================================================================
    THE TURNTABLE — joining the telegraph line (A1, Ortis 2026-12-15: « the feeling of exploring vinyl »).
    A <dialog> on <body> (ui/telegraph.js _joinForm), the deck drawn by ui/cast.js deckScene. The deck is a plinth
    whose top is a plane tipped back 38°: the platter, the arm on its pivot at the back right, the rest beside it,
@@ -1731,6 +1733,17 @@ dialog.tt::backdrop{background:rgba(7,5,10,.8);backdrop-filter:blur(6px)}
 .tt .cast-name b{display:block;font:900 30px/1 var(--w-ui,var(--font));text-transform:uppercase;letter-spacing:.01em;transform:skew(-6deg);text-shadow:3px 3px 0 #8a3f0e;margin-bottom:6px}
 .tt .cast-line{color:#e9c79c}
 .tt .cast-ctl{grid-column:2;grid-row:4;justify-content:flex-start;justify-self:stretch}
+/* The outfits (second pass, 2026-12-15): the character in each, on a little card in the outfit's colour; the one worn
+   is lifted and ringed. Choosing one dresses the character on the record and colours its label. */
+.tt .cast-wearing{display:block;margin-top:10px;font:800 11px/1 var(--w-ui,var(--font));letter-spacing:.14em;text-transform:uppercase;color:#f39a4c}
+.cast-outfits{display:grid;grid-template-columns:repeat(4,minmax(0,64px));gap:10px}
+.cast-outfit{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px 6px;border:2px solid rgba(255,190,120,.18);border-radius:10px;cursor:pointer;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--sw) 26%,#1c1310),#140d0b);color:#e9c79c;transition:transform .15s,border-color .15s,box-shadow .15s}
+.cast-outfit img{width:32px;height:auto;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.cast-outfit small{font:700 10px/1 var(--w-ui,var(--font));letter-spacing:.06em;text-transform:capitalize}
+.cast-outfit:hover{transform:translateY(-2px);border-color:rgba(255,190,120,.45)}
+.cast-outfit[aria-pressed=true]{transform:translateY(-3px);border-color:#f39a4c;box-shadow:0 6px 14px rgba(0,0,0,.4),0 0 0 2px rgba(243,154,76,.25);color:#fff3e0}
+.cast-outfit:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .tt .tg-jwho{grid-column:2;grid-row:5;display:grid;gap:10px}
 .tt .tg-jkeys{grid-column:2;grid-row:6;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;margin:4px 0 0}
 .tt .cast-strip{grid-column:1/-1;grid-row:8;justify-content:safe center;gap:10px;padding:10px 4px 4px;border-top:1px solid rgba(255,190,120,.14)}

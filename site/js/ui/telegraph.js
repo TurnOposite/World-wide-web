@@ -398,9 +398,10 @@ export class TelegraphLine {
   /**
    * Joining, since 2026-12-15 (A1, Ortis: « the feeling of exploring vinyl », a select screen past the window's
    * borders, the steps made plain, a pose when chosen): a turntable in a <dialog> on <body> — in the world the page
-   * sits in a scaled, moving window, so the turntable is laid over everything instead. Three numbered steps: 1 the
-   * record (who: the cast as 45s, then the bank's pictures), 2 the pressing (their clothes, as coloured vinyl),
-   * 3 the name, written on the label as it is typed. « Drop the needle »: the arm swings on, the record speeds up,
+   * sits in a scaled, moving window, so the turntable is laid over everything instead. Two numbered steps: 1 the
+   * character — each record is one (the cast as 45s, then the bank's pictures), their outfits shown beside it as the
+   * character wearing each, the label in the outfit's colour; 2 the name, written on the label as it is typed (the
+   * first pass had a separate « pressing » step for the clothes: unclear, 2026-12-15). « Drop the needle »: the arm swings on, the record speeds up,
    * the character dances and strikes a pose, ON THE LINE is stamped, and the line opens.
    */
   _joinForm(me) {
@@ -415,7 +416,7 @@ export class TelegraphLine {
     title.id = 'ttH';
     const steps = h('ol', 'tt-steps');
     steps.setAttribute('aria-label', 'Steps');
-    for (const [k, label] of [['who', 'Record'], ['look', 'Pressing'], ['name', 'Name']]) {
+    for (const [k, label] of [['who', 'Character'], ['name', 'Name']]) {
       const li = h('li', '', label);
       li.dataset.step = k;
       steps.append(li);
@@ -437,12 +438,12 @@ export class TelegraphLine {
     const paintSteps = (step) => {
       const at = form.dataset.stage === 'name' ? 'name' : step;
       for (const li of steps.children) {
-        const order = ['who', 'look', 'name'];
+        const order = ['who', 'name'];
         li.classList.toggle('done', order.indexOf(li.dataset.step) < order.indexOf(at));
         if (li.dataset.step === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
       }
-      // A picture from the bank has no pressings: from the record straight to the name.
-      next.hidden = form.dataset.stage === 'name' || (step === 'who' && Boolean(picker?.entry?.who));
+      // One step for the record (character and outfit together), then the name.
+      next.hidden = form.dataset.stage === 'name';
     };
     let picker = null;
     picker = new CastPicker({ root: set, value: me ? known : null, start: this.arrival, pictures, deck: true, onStep: (step) => paintSteps(step) });
@@ -492,7 +493,6 @@ export class TelegraphLine {
     next.addEventListener('click', toName);
     back.addEventListener('click', () => {
       if (form.dataset.stage === 'name') toPick();
-      else if (picker.root.dataset.step === 'look') { picker.stepName = 'who'; picker.paint(0); picker.stage.focus(); }
       else this._closeJoin();
     });
     close.addEventListener('click', () => this._closeJoin());

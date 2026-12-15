@@ -362,10 +362,16 @@ export class CastPicker {
   paint(dir = 0) {
     const e = this.entry;
     const n = this.entries.length;
+    // The deck (2026-12-15, second pass): one step for the character and their outfit, side by side — the outfits
+    // are shown as the character wearing them, under their name, and choosing one changes the record's label. No
+    // separate « pressing » step: Ortis found it unclear.
+    if (this.deck) this.stepName = 'who';
     const looking = this.stepName === 'look' && Boolean(e.who);
     if (this.stepName === 'look' && !e.who) this.stepName = 'who';
     this.root.dataset.step = looking ? 'look' : 'who';
-    this.legend.textContent = looking ? `${e.who.name} — slide to change their clothes` : 'Your character — slide to choose';
+    this.legend.textContent = this.deck
+      ? 'Each record is a character — slide to look through them, then pick an outfit'
+      : looking ? `${e.who.name} — slide to change their clothes` : 'Your character — slide to choose';
     this.prev.setAttribute('aria-label', looking ? 'Previous colour' : 'Previous character');
     this.next.setAttribute('aria-label', looking ? 'Next colour' : 'Next character');
 
@@ -383,6 +389,7 @@ export class CastPicker {
     this.name.replaceChildren();
     if (e.who) {
       this.name.append(h('b', '', e.who.name), h('span', 'cast-line', looking ? ` in ${LOOK_NAMES[e.who.looks[this.look]]} · ${this.look + 1} of ${e.who.looks.length}` : ` ${e.who.line}`));
+      if (this.deck) this.name.append(h('span', 'cast-wearing', `Outfit: ${LOOK_NAMES[e.who.looks[this.look]]}`));
     } else {
       this.name.append(h('b', '', e.pic.label || 'A picture'), h('span', 'cast-line', ' from the picture bank'));
     }
@@ -404,12 +411,36 @@ export class CastPicker {
         b.setAttribute('aria-pressed', String(k === this.look));
         sw.append(b);
       });
-      const back = h('button', 'tg-link cast-back', this.deck ? '‹ another record' : 'other characters');
+      const back = h('button', 'tg-link cast-back', 'other characters');
       back.type = 'button';
       back.dataset.act = 'back';
       this.ctl.append(sw, back);
+    } else if (e.who && this.deck) {
+      // The outfits, as the character in each: what you get is what you see.
+      const sw = h('div', 'cast-outfits');
+      sw.setAttribute('role', 'group');
+      sw.setAttribute('aria-label', `${e.who.name}'s outfits`);
+      e.who.looks.forEach((key, k) => {
+        const b = h('button', 'cast-outfit');
+        b.type = 'button';
+        b.dataset.act = 'look';
+        b.dataset.look = String(k);
+        b.title = LOOK_NAMES[key];
+        b.setAttribute('aria-label', `${e.who.name} in ${LOOK_NAMES[key]}`);
+        b.setAttribute('aria-pressed', String(k === this.look));
+        b.style.setProperty('--sw', WARDROBE[key].c);
+        const img = h('img');
+        img.alt = '';
+        img.width = 32;
+        img.height = Math.round(32 * H / W);
+        img.draggable = false;
+        img.src = castUrl(castIcon(e.who.id, k));
+        b.append(img, h('small', '', LOOK_NAMES[key]));
+        sw.append(b);
+      });
+      this.ctl.append(sw);
     } else if (e.who) {
-      const b = h('button', 'btn small cast-choose', this.deck ? `Pick ${e.who.name}'s pressing ›` : `Choose ${e.who.name} and dress them`);
+      const b = h('button', 'btn small cast-choose', `Choose ${e.who.name} and dress them`);
       b.type = 'button';
       b.dataset.act = 'choose';
       this.ctl.append(b);
