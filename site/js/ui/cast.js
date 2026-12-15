@@ -247,9 +247,13 @@ export function castFace(icon, cls = '', size = 28) {
  * those clothes, still at the who step, so a slide still changes who.
  */
 export class CastPicker {
-  constructor({ root, value = null, start = null, pictures = [], onChange = () => {} }) {
+  constructor({ root, value = null, start = null, pictures = [], onChange = () => {}, deck = false, onStep = () => {} }) {
     this.root = root;
     this.onChange = onChange;
+    // The turntable (A1, Ortis 2026-12-15): the one in hand stands on a record turning on a platter, the roster is a
+    // row of 45s, the looks are coloured pressings. The steps and the gestures are the same; only the picture changes.
+    this.deck = deck;
+    this.onStep = onStep;
     this.entries = [...CAST.map((who) => ({ who })), ...pictures.map((pic) => ({ pic }))];
     this.looks = new Map(); // the look last worn by each character, so sliding away and back keeps it
     this.i = 0;
@@ -269,6 +273,7 @@ export class CastPicker {
     }
 
     root.classList.add('cast');
+    if (deck) root.classList.add('cast-deck');
     root.setAttribute('role', 'group');
     root.setAttribute('aria-label', 'Your character');
     this.legend = h('p', 'cast-legend');
@@ -372,7 +377,8 @@ export class CastPicker {
     };
     const now = this._picture(e, this.look, 'cast-now', 88);
     if (dir) now.classList.add(dir > 0 ? 'from-right' : 'from-left');
-    this.reel.replaceChildren(side(-1), now, side(1));
+    if (this.deck) this.reel.replaceChildren(deckScene(e, this.look, looking, now, dir, this.i));
+    else this.reel.replaceChildren(side(-1), now, side(1));
 
     this.name.replaceChildren();
     if (e.who) {
@@ -398,12 +404,12 @@ export class CastPicker {
         b.setAttribute('aria-pressed', String(k === this.look));
         sw.append(b);
       });
-      const back = h('button', 'tg-link cast-back', 'other characters');
+      const back = h('button', 'tg-link cast-back', this.deck ? '‹ another record' : 'other characters');
       back.type = 'button';
       back.dataset.act = 'back';
       this.ctl.append(sw, back);
     } else if (e.who) {
-      const b = h('button', 'btn small cast-choose', `Choose ${e.who.name} and dress them`);
+      const b = h('button', 'btn small cast-choose', this.deck ? `Pick ${e.who.name}'s pressing ›` : `Choose ${e.who.name} and dress them`);
       b.type = 'button';
       b.dataset.act = 'choose';
       this.ctl.append(b);
@@ -412,7 +418,7 @@ export class CastPicker {
     this.strip.hidden = looking;
     if (!looking) {
       this.strip.replaceChildren(...this.entries.map((o, at) => {
-        const b = h('button', 'cast-thumb');
+        const b = h('button', `cast-thumb${this.deck ? ' cast-45' : ''}`);
         b.type = 'button';
         b.dataset.at = String(at);
         b.setAttribute('aria-label', o.who ? o.who.name : (o.pic.label || 'A picture'));
@@ -428,7 +434,54 @@ export class CastPicker {
       }));
       this.strip.querySelector('[aria-pressed="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     }
+    this.onStep(looking ? 'look' : 'who', this.value);
   }
+}
+
+/**
+ * The turntable, drawn: a plinth seen from above and in front, its top a plane tipped back (site.css .tt-plane);
+ * on it the platter with the record and its label, the tonearm on its pivot at the back right, the speed selector
+ * and the start key at the front left — where they sit on a real deck. The one in hand stands upright on the label,
+ * on the spindle (.tt-stand turns back up out of the plane). At the who step the record is black vinyl with a label
+ * in their clothes' colour; at the look step it is pressed in that colour. Pure markup: the motion is site.css.
+ */
+export function deckScene(entry, look, looking, now, dir = 0, index = 0) {
+  const wear = entry.who ? WARDROBE[entry.who.looks[look] ?? entry.who.looks[0]] : null;
+  const scene = h('div', `tt-plinth${looking ? ' is-pressing' : ''}${dir ? (dir > 0 ? ' swap-r' : ' swap-l') : ''}`);
+  if (wear) {
+    scene.style.setProperty('--label', wear.c);
+    scene.style.setProperty('--label2', wear.a);
+    scene.style.setProperty('--press', wear.c);
+  }
+  const plane = h('div', 'tt-plane');
+  const platter = h('div', 'tt-platter');
+  const record = h('div', 'tt-record');
+  const label = h('div', 'tt-label');
+  label.append(h('span', 'tt-label-top', 'Radio Tower'), h('span', 'tt-label-name', entry.who ? entry.who.name : (entry.pic?.label || 'A picture')),
+    h('span', 'tt-label-cat', `RT-${String(index + 1).padStart(3, '0')} · ${looking ? '45' : '33⅓'}`));
+  if (!entry.who && entry.pic) {
+    const pic = h('img', 'tt-label-pic');
+    pic.src = entry.pic.url;
+    pic.alt = '';
+    label.prepend(pic);
+  }
+  record.append(label);
+  platter.append(record, h('i', 'tt-sheen'), h('i', 'tt-spindle'));
+  const arm = h('div', 'tt-arm');
+  arm.innerHTML = '<svg viewBox="0 0 120 300" aria-hidden="true"><defs><linearGradient id="ttArmG" x1="0" x2="1"><stop offset="0" stop-color="#8d9299"/><stop offset=".5" stop-color="#e7e9ec"/><stop offset="1" stop-color="#7d828a"/></linearGradient></defs>'
+    + '<circle cx="78" cy="34" r="27" fill="#1b1d21" stroke="#3a3e45" stroke-width="3"/><circle cx="78" cy="34" r="15" fill="url(#ttArmG)"/><rect x="66" y="2" width="24" height="16" rx="4" fill="#2b2e34"/>'
+    + '<path d="M78 34 L74 212 Q73 236 56 252" stroke="url(#ttArmG)" stroke-width="8" fill="none" stroke-linecap="round"/>'
+    + '<g transform="rotate(38 54 258)"><rect x="40" y="246" width="30" height="22" rx="4" fill="#26292f"/><rect x="46" y="266" width="18" height="10" rx="2" fill="#d9661c"/></g></svg>';
+  const rest = h('i', 'tt-rest');
+  const speed = h('div', 'tt-speed');
+  speed.append(h('span', looking ? '' : 'on', '33'), h('span', looking ? 'on' : '', '45'));
+  const start = h('i', 'tt-start');
+  plane.append(platter, rest, arm, speed, start);
+  const stand = h('div', 'tt-stand');
+  stand.append(h('i', 'tt-shadow'), now);
+  platter.append(stand);
+  scene.append(plane, h('span', 'tt-brand', 'RT · Direct Drive'));
+  return scene;
 }
 
 export default CastPicker;

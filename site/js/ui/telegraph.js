@@ -352,18 +352,19 @@ export class TelegraphLine {
     if (!this._alive) return;
     const foot = this.foot;
     foot.replaceChildren();
-    // While the join form is open the line steps back, so the form's button is on the screen (site.css).
-    this.root.classList.toggle('tg-joining', this.state === 'open' && this.joining);
     if (this.state !== 'open') return;
     const me = identity.get();
-    if (!me && !this.joining) {
+    // Joining happens on the turntable, laid over the page (_joinForm): the line stays in view behind it.
+    const open = () => { this.joining = true; this.paintFoot(); };
+    if (this.joining && !this._dialog) this._joinForm(me);
+    if (!me) {
       const b = h('button', 'btn primary tg-join', 'Join the telegraph line');
       b.type = 'button';
-      b.addEventListener('click', () => { this.joining = true; this.paintFoot(); this.foot.querySelector('#tgName')?.focus(); });
+      b.setAttribute('aria-haspopup', 'dialog');
+      b.addEventListener('click', open);
       foot.append(b);
       return;
     }
-    if (!me || this.joining) { this._joinForm(me); return; }
 
     const form = h('form', 'tg-say');
     form.autocomplete = 'off';
@@ -383,7 +384,8 @@ export class TelegraphLine {
     who.append('On the line as ', h('b', '', me.name), me.kept ? ' (remembered on this device) · ' : ' · ');
     const change = h('button', 'tg-link', 'change');
     change.type = 'button';
-    change.addEventListener('click', () => { this.joining = true; this.paintFoot(); this.foot.querySelector('#tgName')?.focus(); });
+    change.setAttribute('aria-haspopup', 'dialog');
+    change.addEventListener('click', () => { this.joining = true; this.paintFoot(); });
     const leave = h('button', 'tg-link', 'leave');
     leave.type = 'button';
     leave.addEventListener('click', () => { identity.leave(); this.joining = false; this.paintFoot(); this.toast('You left the line. Nothing about you is kept in this browser.'); });
@@ -393,11 +395,60 @@ export class TelegraphLine {
     foot.append(form, who, state);
   }
 
+  /**
+   * Joining, since 2026-12-15 (A1, Ortis: « the feeling of exploring vinyl », a select screen past the window's
+   * borders, the steps made plain, a pose when chosen): a turntable in a <dialog> on <body> — in the world the page
+   * sits in a scaled, moving window, so the turntable is laid over everything instead. Three numbered steps: 1 the
+   * record (who: the cast as 45s, then the bank's pictures), 2 the pressing (their clothes, as coloured vinyl),
+   * 3 the name, written on the label as it is typed. « Drop the needle »: the arm swings on, the record speeds up,
+   * the character dances and strikes a pose, ON THE LINE is stamped, and the line opens.
+   */
   _joinForm(me) {
-    const form = h('form', 'tg-joinform');
+    this._dialog?.remove();
+    const dlg = h('dialog', 'tt');
+    dlg.setAttribute('aria-labelledby', 'ttH');
+    const form = h('form', 'tg-joinform tt-form');
     form.autocomplete = 'off';
-    form.setAttribute('aria-label', 'Join the telegraph line');
-    const nameL = h('label', '', 'Your name on the line');
+    form.dataset.stage = 'pick';
+    const head = h('div', 'tt-head');
+    const title = h('h2', '', me ? 'Change your record' : 'Join the telegraph line');
+    title.id = 'ttH';
+    const steps = h('ol', 'tt-steps');
+    steps.setAttribute('aria-label', 'Steps');
+    for (const [k, label] of [['who', 'Record'], ['look', 'Pressing'], ['name', 'Name']]) {
+      const li = h('li', '', label);
+      li.dataset.step = k;
+      steps.append(li);
+    }
+    const close = h('button', 'tt-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close without joining');
+    head.append(title, steps, close);
+
+    // The character select (ui/cast.js) drawn as the deck: the cast first, then whatever pictures the bank holds.
+    const set = h('div', 'tg-icons');
+    const pictures = this.icons.map((ic) => ({ file: ic.file, label: ic.label, url: new URL(`assets/telegraph/${ic.file}`, document.baseURI).href }));
+    const known = me?.icon && (castLabel(me.icon) || pictures.some((x) => x.file === me.icon)) ? me.icon : castIcon(CAST[0].id, 0);
+    // A newcomer opens on a character and clothes drawn at random (L1, 2026-12-08), once per page: Cancel and Join
+    // again shows the same one. A choice they made (or kept on this device) still wins.
+    this.arrival ??= arrivalIcon();
+    const next = h('button', 'btn primary tt-next', 'Next: your name ›');
+    next.type = 'button';
+    const paintSteps = (step) => {
+      const at = form.dataset.stage === 'name' ? 'name' : step;
+      for (const li of steps.children) {
+        const order = ['who', 'look', 'name'];
+        li.classList.toggle('done', order.indexOf(li.dataset.step) < order.indexOf(at));
+        if (li.dataset.step === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      }
+      // A picture from the bank has no pressings: from the record straight to the name.
+      next.hidden = form.dataset.stage === 'name' || (step === 'who' && Boolean(picker?.entry?.who));
+    };
+    let picker = null;
+    picker = new CastPicker({ root: set, value: me ? known : null, start: this.arrival, pictures, deck: true, onStep: (step) => paintSteps(step) });
+
+    const who = h('div', 'tg-jwho');
+    const nameL = h('label', '', 'Your name on the label');
     nameL.htmlFor = 'tgName';
     const name = h('input');
     name.id = 'tgName';
@@ -406,49 +457,80 @@ export class TelegraphLine {
     name.maxLength = this.limits.name;
     name.value = me?.name || '';
     name.placeholder = 'e.g. Night owl';
-    // The character select (ui/cast.js): the cast first, then whatever pictures the bank holds.
-    const set = h('div', 'tg-icons');
-    const pictures = this.icons.map((ic) => ({ file: ic.file, label: ic.label, url: new URL(`assets/telegraph/${ic.file}`, document.baseURI).href }));
-    const known = me?.icon && (castLabel(me.icon) || pictures.some((x) => x.file === me.icon)) ? me.icon : castIcon(CAST[0].id, 0);
-    // A newcomer opens on a character and clothes drawn at random (L1, 2026-12-08), once per page: Cancel and Join
-    // again shows the same one. A choice they made (or kept on this device) still wins.
-    this.arrival ??= arrivalIcon();
-    const picker = new CastPicker({ root: set, value: me ? known : null, start: this.arrival, pictures });
     const keepL = h('label', 'v-follow tg-keep');
     const keep = h('input');
     keep.type = 'checkbox';
     keep.id = 'tgKeep';
     keep.checked = Boolean(me?.kept);
     keepL.append(keep, ' Remember me on this device');
-    const note = h('p', 'hint', 'Unticked, your name and character last until you close or reload this page. What you say on the line is kept by the tower, with the name and character you said it under.');
-    const row = h('div', 'v-row tg-jkeys');
-    const go = h('button', 'btn primary', me ? 'Save' : 'Join');
+    const note = h('p', 'hint', 'Unticked, your name and record last until you close or reload this page. What you say on the line is kept by the tower, under the name and character you said it with.');
+    who.append(nameL, name, keepL, note);
+    const labelName = () => dlg.querySelector('.tt-label-name');
+    name.addEventListener('input', () => { const l = labelName(); if (l) l.textContent = name.value.trim() || picker.entry?.who?.name || ''; });
+
+    const keys = h('div', 'v-row tg-jkeys');
+    const back = h('button', 'btn tt-back', '‹ Back');
+    back.type = 'button';
+    const go = h('button', 'btn primary tt-drop', me ? 'Drop the needle · save' : 'Drop the needle');
     go.type = 'submit';
-    const no = h('button', 'btn', 'Cancel');
-    no.type = 'button';
-    no.addEventListener('click', () => { this.joining = false; this.paintFoot(); });
-    row.append(no, go);
-    // The telex (site.css): a plate across the top, the amber screen — who you are on the left, the character select
-    // on the right, the note under them — and the keys on the housing below it.
-    const plate = h('div', 'tg-plate');
-    plate.setAttribute('aria-hidden', 'true');
-    plate.append(h('b', '', 'RT-3 Telex'), h('i', 'tg-stripes'), h('span', 'tg-carrier', 'Carrier'));
-    const screen = h('div', 'tg-screen');
-    const status = h('p', 'tg-status', me ? 'Station on the line: change your call sign' : 'New station on the line');
-    const who = h('div', 'tg-jwho');
-    who.append(nameL, name, keepL);
-    screen.append(status, who, set, note);
-    form.append(plate, screen, row);
+    keys.append(back, next, go);
+    const stamp = h('p', 'tt-stamp', 'On the line');
+    stamp.setAttribute('aria-hidden', 'true');
+    form.append(head, set, who, keys, stamp);
+    dlg.append(form);
+    document.body.append(dlg);
+    this._dialog = dlg;
+
+    const toName = () => {
+      form.dataset.stage = 'name';
+      paintSteps(picker.root.dataset.step);
+      const l = labelName();
+      if (l && name.value.trim()) l.textContent = name.value.trim();
+      name.focus();
+    };
+    const toPick = () => { form.dataset.stage = 'pick'; paintSteps(picker.root.dataset.step); picker.stage.focus(); };
+    next.addEventListener('click', toName);
+    back.addEventListener('click', () => {
+      if (form.dataset.stage === 'name') toPick();
+      else if (picker.root.dataset.step === 'look') { picker.stepName = 'who'; picker.paint(0); picker.stage.focus(); }
+      else this._closeJoin();
+    });
+    close.addEventListener('click', () => this._closeJoin());
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); if (!form.classList.contains('is-playing')) this._closeJoin(); });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (form.classList.contains('is-playing')) return;
+      if (form.dataset.stage !== 'name') { toName(); return; }
       const icon = picker.value;
       const ok = identity.set({ name: name.value, icon }, { remember: keep.checked });
       if (!ok) { name.focus(); return; }
-      this.joining = false;
-      this.paintFoot();
-      this.foot.querySelector('#tgText')?.focus();
+      const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const done = () => {
+        this.joining = false;
+        this._closeJoin({ keepJoining: false });
+        this.foot.querySelector('#tgText')?.focus();
+      };
+      if (still) { done(); return; }
+      // The needle drops: the arm swings on (0.6 s), the record runs at speed, the character dances (1.1 s) and
+      // strikes a pose with the stamp (0.5 s), then the line.
+      form.classList.add('is-playing');
+      for (const x of form.querySelectorAll('button, input')) x.disabled = true;
+      this._playTimer = setTimeout(done, 2200);
     });
-    this.foot.append(form);
+    paintSteps(picker.root.dataset.step);
+    dlg.showModal();
+    picker.stage.focus();
+  }
+
+  /** Close the turntable; the foot shows the line again (joined, or the Join key). */
+  _closeJoin({ keepJoining = false } = {}) {
+    clearTimeout(this._playTimer);
+    const dlg = this._dialog;
+    this._dialog = null;
+    if (dlg?.open) dlg.close();
+    dlg?.remove();
+    this.joining = keepJoining;
+    this.paintFoot();
   }
 
   async send(input) {
@@ -479,6 +561,9 @@ export class TelegraphLine {
 
   destroy() {
     this._alive = false;
+    clearTimeout(this._playTimer);
+    this._dialog?.remove();
+    this._dialog = null;
     clearInterval(this._timer);
     document.removeEventListener('visibilitychange', this._vis);
     this._off?.();

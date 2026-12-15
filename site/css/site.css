@@ -1697,3 +1697,150 @@ dialog.pier::backdrop{background:#03050c}
 .pier.caught .pier-wait{animation:pier-wait 3.2s linear forwards}
 @keyframes pier-wait{to{width:100%}}
 @media (max-width:760px),(max-height:500px){.pier-frame{--k:.6;left:36%}.pier-moon{width:44px;height:44px}}
+   THE TURNTABLE — joining the telegraph line (A1, Ortis 2026-12-15: « the feeling of exploring vinyl »).
+   A <dialog> on <body> (ui/telegraph.js _joinForm), the deck drawn by ui/cast.js deckScene. The deck is a plinth
+   whose top is a plane tipped back 38°: the platter, the arm on its pivot at the back right, the rest beside it,
+   the speed selector and the start key at the front left all sit ON that plane, as on a real deck, so nothing
+   floats. The one in hand stands on the label, turned back upright (a billboard). Steps: record, pressing, name.
+   ===================================================================== */
+dialog.tt{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:transparent;overflow:auto;color:#f3e6d2}
+dialog.tt::backdrop{background:rgba(7,5,10,.8);backdrop-filter:blur(6px)}
+.tt-form{--tilt:38deg;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-rows:auto auto auto auto auto auto minmax(0,1fr) auto;column-gap:30px;row-gap:12px;align-items:start;
+  width:min(1080px,94vw);margin:min(5vh,44px) auto;padding:20px 26px 22px;border-radius:18px;
+  background:radial-gradient(800px 460px at 32% 38%,#3b2618 0,#1d120c 56%,#0e0907 100%);box-shadow:0 30px 80px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.07);
+  font-family:var(--w-ui,var(--font))}
+.tt-head{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.tt-head h2{margin:0;font:800 20px/1.1 var(--w-ui,var(--font));letter-spacing:.02em;color:#fff3e0}
+.tt-steps{display:flex;gap:6px;margin:0;padding:0;list-style:none;counter-reset:tt}
+.tt-steps li{counter-increment:tt;padding:6px 12px 6px 10px;border:1px solid rgba(255,190,120,.35);border-radius:999px;font:700 11px/1 var(--w-ui,var(--font));letter-spacing:.14em;text-transform:uppercase;color:rgba(255,220,180,.6)}
+.tt-steps li::before{content:counter(tt) " · "}
+.tt-steps li.done{color:#ffd9a8;border-color:rgba(255,190,120,.6)}
+.tt-steps li.done::before{content:"✓ "}
+.tt-steps li[aria-current]{background:#f39a4c;border-color:#f39a4c;color:#2a1405}
+.tt-close{margin-left:auto;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:#f3e6d2;font:400 22px/1 var(--font);cursor:pointer}
+.tt-close:hover,.tt-close:focus-visible{background:rgba(255,255,255,.16)}
+/* The picker's parts go straight into the form's grid: the deck on the left, the words and keys on the right. */
+.tt .cast{display:contents}
+.tt .cast-stage{grid-column:1;grid-row:2/8;max-width:none;width:100%;padding:0;border:0;background:none;gap:4px;border-radius:12px}
+.tt .cast-stage:focus-visible{outline:2px solid #f39a4c;outline-offset:6px}
+.tt .cast-arrow{align-self:center;color:#ffd9a8;width:38px;height:60px;font-size:34px}
+.tt .cast-arrow:hover,.tt .cast-arrow:focus-visible{color:#fff;background:rgba(255,255,255,.07)}
+.tt .cast-reel{display:block;min-height:0;overflow:visible;padding:8px 0 44px}
+.tt .cast-legend{grid-column:2;grid-row:2;justify-self:stretch;color:#e9c79c;font-size:13px}
+.tt .cast-name{grid-column:2;grid-row:3;justify-self:stretch;text-align:left;max-width:none;min-height:0;font-size:15px;color:#fff3e0}
+.tt .cast-name b{display:block;font:900 30px/1 var(--w-ui,var(--font));text-transform:uppercase;letter-spacing:.01em;transform:skew(-6deg);text-shadow:3px 3px 0 #8a3f0e;margin-bottom:6px}
+.tt .cast-line{color:#e9c79c}
+.tt .cast-ctl{grid-column:2;grid-row:4;justify-content:flex-start;justify-self:stretch}
+.tt .tg-jwho{grid-column:2;grid-row:5;display:grid;gap:10px}
+.tt .tg-jkeys{grid-column:2;grid-row:6;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;margin:4px 0 0}
+.tt .cast-strip{grid-column:1/-1;grid-row:8;justify-content:safe center;gap:10px;padding:10px 4px 4px;border-top:1px solid rgba(255,190,120,.14)}
+.tt-form[data-stage=pick] .tg-jwho,.tt-form[data-stage=pick] .tt-drop{display:none}
+.tt-form[data-stage=name] .cast-ctl,.tt-form[data-stage=name] .cast-strip,.tt-form[data-stage=name] .cast-legend{display:none}
+.tt .btn{border-radius:6px}
+.tt .btn.primary{background:linear-gradient(#f39a4c,#d9661c);border:0;color:#2a1405;box-shadow:0 4px 0 #8a3f0e;font-weight:800;letter-spacing:.08em}
+.tt .btn.primary:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3f0e}
+.tt .tg-link{color:#ffd9a8}
+.tt .tg-jwho>label:first-child{font-size:13px;color:#e9c79c}
+.tt #tgName{border:0;border-bottom:2px solid rgba(255,190,120,.5);border-radius:0;background:transparent;padding:6px 0;color:#fff3e0;font:700 26px/1.1 "Segoe Print","Marker Felt","Bradley Hand","Comic Sans MS",cursive}
+.tt #tgName:focus-visible{outline:2px solid #f39a4c;outline-offset:4px}
+.tt .tg-keep{color:#f3e6d2}
+.tt .hint{margin:0;color:#c8a985;font-size:12.5px;max-width:44ch}
+
+/* The deck. --W is the plinth's width; every part is placed in % of the plane, so it scales as one. */
+.tt-plinth{position:relative;width:min(560px,100%);aspect-ratio:1.45;margin:0 auto;perspective:1200px;perspective-origin:50% -20%}
+.tt-plane{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--tilt));transform-origin:50% 100%;border-radius:12px;
+  background:linear-gradient(90deg,rgba(255,255,255,.05),transparent 30%,rgba(0,0,0,.08)),repeating-linear-gradient(90deg,#2a2b2e 0 1px,#2f3034 1px 3px);
+  box-shadow:inset 0 0 0 2px #4a4c52,inset 0 0 0 7px #1d1e21,0 0 0 4px #3b2414}
+/* The front edge of the plinth: walnut, under the plane's bottom edge (which the tilt leaves where it was). */
+.tt-plinth::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-30px;height:30px;border-radius:0 0 10px 10px;
+  background:linear-gradient(#5a3520,#3b2414 60%,#2a190e);box-shadow:0 18px 30px rgba(0,0,0,.6)}
+.tt-brand{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);z-index:1;font:700 9px/1 var(--w-ui,var(--font));letter-spacing:.3em;text-transform:uppercase;color:#d8b48a;opacity:.8}
+.tt-platter{position:absolute;left:12%;top:7%;width:55%;aspect-ratio:1;transform-style:preserve-3d;border-radius:50%;padding:2.6%;
+  background:repeating-conic-gradient(#8d9299 0 2.5deg,#d6d9dd 2.5deg 5deg);box-shadow:0 0 0 3px #17181b,0 10px 22px rgba(0,0,0,.55)}
+.tt-record{position:relative;width:100%;height:100%;border-radius:50%;animation:tt-spin 3.6s linear infinite;
+  background:radial-gradient(circle,transparent 0 31%,#0b0b0c 31.5% 33%,transparent 33.5% 92%,#121214 92.5% 100%),repeating-radial-gradient(circle,#0d0d0f 0 1px,#1b1b1e 1px 2.2px);
+  box-shadow:inset 0 0 0 1px #000}
+.is-pressing .tt-record{background:radial-gradient(circle,transparent 0 31%,rgba(0,0,0,.35) 31.5% 33%,transparent 33.5% 92%,rgba(0,0,0,.25) 92.5% 100%),
+  repeating-radial-gradient(circle,color-mix(in srgb,var(--press) 72%,#000) 0 1px,color-mix(in srgb,var(--press) 88%,#000) 1px 2.2px)}
+.tt-label{position:absolute;left:33.5%;top:33.5%;width:33%;height:33%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;
+  background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--label,#d9661c) 85%,#fff),var(--label,#d9661c) 70%);color:#1a120c;text-align:center;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--label2,#ffd166) 70%,transparent)}
+.tt-label span{display:block;max-width:86%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tt-label-top{font:800 7px/1 var(--w-ui,var(--font));letter-spacing:.22em;text-transform:uppercase;opacity:.75}
+.tt-label-name{font:900 11px/1.05 var(--w-ui,var(--font));text-transform:uppercase}
+.tt-label-cat{font:700 6.5px/1 var(--w-ui,var(--font));letter-spacing:.14em;opacity:.7}
+.tt-label-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+/* The light is the room's: the sheen stays put while the grooves turn under it. */
+.tt-sheen{position:absolute;inset:2.6%;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 200deg,transparent 0 18deg,rgba(255,255,255,.16) 32deg,transparent 52deg 196deg,rgba(255,255,255,.1) 212deg,transparent 232deg)}
+.tt-spindle{position:absolute;left:50%;top:50%;width:2.4%;height:2.4%;margin:-1.2% 0 0 -1.2%;border-radius:50%;background:radial-gradient(#f3f4f6,#8d9299)}
+/* The one in hand, standing on the spindle, turned back upright out of the tipped plane. */
+.tt-stand{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(calc(-1 * var(--tilt)));transform-origin:0 0;pointer-events:none}
+.tt-stand .cast-now{position:absolute;left:-64px;bottom:0;width:128px;height:160px;image-rendering:pixelated;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45))}
+.tt-stand .cast-now.cast-pic{left:-60px;width:120px;height:120px;border-radius:12px}
+.tt-shadow{position:absolute;left:-40px;top:-10px;width:80px;height:20px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.5),transparent 70%);transform:rotateX(var(--tilt))}
+/* The arm: pivot at the back right of the plane, at rest beside the platter; it swings on when the needle drops. */
+.tt-arm{position:absolute;left:68%;top:3%;width:23.75%;aspect-ratio:.4;transform-origin:65% 11.3%;transition:transform .6s cubic-bezier(.4,.1,.2,1)}
+.tt-arm svg{display:block;width:100%;height:100%;filter:drop-shadow(-4px 8px 4px rgba(0,0,0,.45))}
+.tt-rest{position:absolute;left:79%;top:79%;width:3%;aspect-ratio:1;border-radius:4px;background:linear-gradient(#5a5e66,#2b2e34);box-shadow:0 3px 4px rgba(0,0,0,.5)}
+.tt-speed{position:absolute;left:4%;bottom:4%;display:flex;gap:3px;padding:3px;border-radius:5px;background:#151619;box-shadow:inset 0 1px 2px #000}
+.tt-speed span{padding:3px 6px;border-radius:3px;font:800 9px/1 var(--w-ui,var(--font));color:#8d9299;background:#26282d}
+.tt-speed span.on{color:#2a1405;background:#f39a4c;box-shadow:0 0 8px rgba(243,154,76,.6)}
+.tt-start{position:absolute;left:22%;bottom:3.5%;width:8%;aspect-ratio:1.6;border-radius:5px;background:linear-gradient(#e7e9ec,#9aa0a6);box-shadow:0 3px 0 #50545b}
+@keyframes tt-spin{to{transform:rotate(360deg)}}
+.tt-plinth.swap-r .tt-record{animation:tt-in-r .32s ease-out,tt-spin 3.6s linear .32s infinite}
+.tt-plinth.swap-l .tt-record{animation:tt-in-l .32s ease-out,tt-spin 3.6s linear .32s infinite}
+@keyframes tt-in-r{from{transform:translateX(70%) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes tt-in-l{from{transform:translateX(-70%) rotate(40deg);opacity:0}to{transform:none;opacity:1}}
+.tt-plinth .cast-now.from-right,.tt-plinth .cast-now.from-left{animation:tt-drop .32s cubic-bezier(.3,1.5,.6,1)}
+@keyframes tt-drop{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+
+/* The 45s: the roster under the deck, each face on its label. */
+.tt .cast-45{width:54px;height:54px;border-radius:50%;padding:0;border:0;display:grid;place-items:center;opacity:.72;transition:transform .15s,opacity .15s;
+  background:radial-gradient(circle,transparent 0 30%,#0b0b0c 31% 34%,transparent 35%),repeating-radial-gradient(circle,#101012 0 1px,#1f1f22 1px 2px);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.tt .cast-45 img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:#d9661c;image-rendering:pixelated}
+.tt .cast-45:hover{opacity:1;transform:translateY(-2px)}
+.tt .cast-45[aria-pressed=true]{opacity:1;transform:translateY(-6px);box-shadow:0 0 0 3px #f39a4c,0 0 18px rgba(243,154,76,.55)}
+.tt .cast-45:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* The pressings: the same record in each of their colours. */
+.tt .cast-looks{gap:12px}
+.tt .cast-look{width:46px;height:46px;border:0;box-shadow:0 4px 8px rgba(0,0,0,.5);
+  background:radial-gradient(circle,var(--sw2) 0 26%,#111 27% 30%,transparent 31%),repeating-radial-gradient(circle,color-mix(in srgb,var(--sw) 72%,#000) 0 1px,var(--sw) 1px 2.4px)}
+.tt .cast-look[aria-pressed=true]{box-shadow:0 0 0 3px #fff3e0,0 6px 14px rgba(0,0,0,.6);transform:translateY(-3px)}
+
+/* « Drop the needle »: the arm swings on, the record runs at 33⅓, the character dances, then poses; the stamp. */
+.tt-form.is-playing .tt-arm{transform:rotate(26deg)}
+.tt-form.is-playing .tt-record{animation:tt-spin 1.8s linear infinite}
+.tt-form.is-playing .tt-stand .cast-now{animation:tt-dance .28s steps(2,jump-none) .6s 4,tt-pose .5s cubic-bezier(.3,1.6,.5,1) 1.72s forwards}
+@keyframes tt-dance{0%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(6deg)}100%{transform:translateY(0) rotate(-6deg)}}
+@keyframes tt-pose{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-26px) scale(1.12) rotate(-8deg)}100%{transform:translateY(-6px) scale(1.08) rotate(4deg)}}
+.tt-stamp{grid-column:1;grid-row:2;justify-self:end;align-self:start;z-index:3;margin:8px 10px 0 0;padding:6px 12px;border:3px solid #f39a4c;border-radius:6px;
+  color:#f39a4c;font:900 18px/1 var(--w-ui,var(--font));letter-spacing:.14em;text-transform:uppercase;opacity:0;transform:scale(1.7) rotate(-14deg);pointer-events:none}
+.tt-form.is-playing .tt-stamp{animation:tt-stamp .3s cubic-bezier(.2,1.4,.5,1) 1.62s forwards}
+@keyframes tt-stamp{to{opacity:1;transform:scale(1) rotate(-10deg)}}
+@media (prefers-reduced-motion:reduce){
+  .tt-record,.tt-plinth.swap-r .tt-record,.tt-plinth.swap-l .tt-record,.tt-form.is-playing .tt-record{animation:none}
+  .tt-plinth .cast-now.from-right,.tt-plinth .cast-now.from-left{animation:none}
+  .tt-arm{transition:none}
+}
+/* A phone: one column — the deck on top, the words and keys under it, the 45s last. */
+@media (max-width:760px),(max-height:500px){
+  .tt-form{grid-template-columns:minmax(0,1fr);grid-template-rows:none;width:100vw;min-height:100%;margin:0;border-radius:0;padding:14px 14px 18px;row-gap:10px}
+  .tt-head{gap:10px}
+  .tt-head h2{font-size:17px}
+  .tt-steps li{padding:5px 8px;font-size:10px;letter-spacing:.08em}
+  .tt .cast-stage{grid-column:1;grid-row:2}
+  .tt .cast-reel{padding:4px 0 36px}
+  .tt .cast-arrow{width:30px;font-size:28px}
+  .tt .cast-legend{grid-column:1;grid-row:3}
+  .tt .cast-name{grid-column:1;grid-row:4}
+  .tt .cast-name b{font-size:24px}
+  .tt .cast-ctl{grid-column:1;grid-row:5}
+  .tt .cast-strip{grid-column:1;grid-row:6;justify-content:flex-start}
+  .tt .tg-jwho{grid-column:1;grid-row:7;display:grid}
+  .tt .tg-jkeys{grid-column:1;grid-row:8}
+  .tt-stamp{grid-column:1;grid-row:2}
+  .tt-stand .cast-now{left:-44px;width:88px;height:110px}
+  .tt-shadow{left:-28px;width:56px}
+  .tt .cast-strip{grid-row:6}
+}

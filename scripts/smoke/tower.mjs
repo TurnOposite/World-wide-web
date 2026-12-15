@@ -117,11 +117,17 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
     await t.waitForFunction(() => window.radioTower.world?.current === 'zone' && !window.radioTower.world.camera.moving, null, { timeout: 8000 }).catch(() => {});
     const bank = await t.evaluate(async () => (await (await fetch(new URL('data/telegraph.json', document.baseURI))).json()).icons?.length || 0);
     await t.click('.w-box > .page .tg-join').catch(() => {});
-    await t.waitForSelector('#tgName', { timeout: 4000 }).catch(() => {});
-    const form = await t.evaluate(() => ({ picks: document.querySelectorAll('.cast-strip .cast-thumb').length, step: document.querySelector('.cast')?.dataset.step, keep: document.getElementById('tgKeep')?.checked, focus: document.activeElement?.id }));
-    check('the telegraph line: joining asks for a name and a character — the cast, then the bank\'s pictures — and « remember me » starts unticked', bank >= 1 && form.picks === CAST.length + bank && form.step === 'who' && form.keep === false && form.focus === 'tgName', JSON.stringify({ bank, cast: CAST.length, ...form }));
+    // Since 2026-12-15 (A1) joining is a turntable laid over the page: a <dialog> on <body>, three numbered steps.
+    await t.waitForSelector('dialog.tt[open] .tt-plinth', { timeout: 4000 }).catch(() => {});
+    const form = await t.evaluate(() => ({
+      picks: document.querySelectorAll('.cast-strip .cast-thumb').length, step: document.querySelector('.cast')?.dataset.step, keep: document.getElementById('tgKeep')?.checked,
+      focus: document.activeElement?.classList.contains('cast-stage'), modal: document.querySelector('dialog.tt')?.matches(':modal') && document.querySelector('dialog.tt').parentElement === document.body,
+      steps: [...document.querySelectorAll('.tt-steps li')].map((li) => `${li.dataset.step}${li.getAttribute('aria-current') ? '*' : ''}`).join(),
+      deck: ['.tt-platter', '.tt-record', '.tt-label', '.tt-arm', '.tt-stand .cast-now'].every((q) => document.querySelector(`dialog.tt ${q}`)), nameShown: Boolean(document.getElementById('tgName')?.offsetParent),
+    }));
+    check('the telegraph line: joining opens the turntable over the page — record, pressing, name — the cast then the bank\'s pictures as 45s, the name kept for step 3, « remember me » unticked',
+      bank >= 1 && form.picks === CAST.length + bank && form.step === 'who' && form.keep === false && form.focus && form.modal && form.steps === 'who*,look,name' && form.deck && !form.nameShown, JSON.stringify({ bank, cast: CAST.length, ...form }));
     const said = `selftest ${Date.now()} <img src=x onerror="window.__tgHit=1"> https://example.test/x`;
-    await t.fill('#tgName', 'Self <b>test</b>').catch(() => {});
     // The character select (Ortis, 2026-11-11): a slide changes who; once chosen, the same slide changes their clothes.
     // The join form opens with a transition and focusing the name can scroll the window: the finger goes where the
     // reel IS, once it holds still (two frames apart), as a person's would. `on` says whether the press met the reel.
@@ -188,8 +194,15 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
     const wantIcon = castIcon(nextWho?.id, 1);
     check('…the character select: a slide brings the next character; once chosen, a slide changes their clothes and not who they are', c1.name === nextWho?.name && c1.step === 'who'
       && c2.step === 'look' && c2.pressed === '0' && c3.step === 'look' && c3.name === nextWho?.name && c3.pressed === '1' && c3.label !== c2.label, JSON.stringify({ steps: [c0, c1, c2, c3], presses, slideLog }));
+    await t.click('.tt-next').catch(() => {});
+    await t.fill('#tgName', 'Self <b>test</b>').catch(() => {});
+    const named = await t.evaluate(() => ({ steps: [...document.querySelectorAll('.tt-steps li')].map((li) => `${li.dataset.step}${li.getAttribute('aria-current') ? '*' : ''}${li.classList.contains('done') ? '✓' : ''}`).join(), label: document.querySelector('.tt-label-name')?.textContent, pressing: document.querySelector('.tt-plinth')?.classList.contains('is-pressing') }));
+    check('…step 3: the name, written on the record\'s label as it is typed; the first two steps ticked', named.steps === 'who✓,look✓,name*' && named.label === 'Self <b>test</b>' && named.pressing, JSON.stringify(named));
     await t.click('.tg-joinform button[type=submit]').catch(() => {});
-    await t.waitForSelector('#tgText', { timeout: 4000 }).catch(() => {});
+    const dropped = await t.waitForFunction(() => document.querySelector('.tt-form.is-playing') || !document.querySelector('dialog.tt'), null, { timeout: 2000 }).then(() => t.evaluate(() => Boolean(document.querySelector('.tt-form.is-playing')))).catch(() => false);
+    await t.waitForSelector('#tgText', { timeout: 5000 }).catch(() => {});
+    const closed = await t.evaluate(() => !document.querySelector('dialog.tt'));
+    check('…« Drop the needle »: the arm swings on and the character dances, then the turntable closes on the line', dropped && closed, JSON.stringify({ dropped, closed }));
     await t.fill('#tgText', said).catch(() => {});
     await t.press('#tgText', 'Enter').catch(() => {});
     await t.waitForFunction(() => [...document.querySelectorAll('.tg-msg .tg-text')].some((p) => p.textContent.includes('selftest')), null, { timeout: 6000 }).catch(() => {});
