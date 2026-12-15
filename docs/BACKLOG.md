@@ -64,10 +64,30 @@ bottom, but it needs a better UI that manages to integrate that at the top where
 |---|---|---|---|---|
 | L1 | **A random character on arrival**: whoever tunes in without choosing gets a character *and* a look (clothes, colours) drawn at random, so two people a second apart differ. Still changeable on the reel as now; a choice they saved still wins | **Live 2026-12-09**, `5e6f70b` (« Yes, push »; `cast.js` `arrivalIcon`, the picker's `start`; WORKLOG 2026-12-09) | Nothing |
 | L2 | **Empty the public line of everything said so far** (testing) | **Done 2026-12-09**: his answer « wipe only the public log » — the 9 messages (11 Nov – 7 Dec) taken off with the Booth's remove (no mute); the private log keeps them, « restore » still works. No code | — | Nothing |
-| L3 | **The Antenna's window bigger** — too much on a small screen | Not started | S–M | `site/js/pages/antenna.js`, the window sizes in `site/css/world.css` (and the boat's Antenna pose, F3 ⑤, if it is to follow) |
-| L4 | **Free roam between the windows**: zoom out to see the whole map, pan, zoom into any window — « a proper zoom in and out picture feature » | Not started | L | `site/js/world/camera.js` (the flights already move one plane; P3's note on repaint cost applies). Mock first, his pick (wheel/pinch zoom, drag to pan, how a window is entered) |
-| L5 | **Search in Ondes, linked with Crates**: genres, music, albums, artists, labels — one search, the results opening the crate or album in Crates and back | Not started | M–L | `site/js/pages/ondes.js` (the repertoire's search, W2, 2026-12-07), `site/js/pages/rooms/crates.js`; the data the Crates already load |
+| L3 | **The Antenna's window bigger** — too much on a small screen. 2026-12-15: « remove the middle part … the Everything Chill Energy … rectangle buttons … push things … to have the telegraph line a little more visible … a cylinder with a black hole in it. Please remove that » | **Fired 2026-12-15** at his word (« you can fire the antenna »): the keys gone (the scale's names are the keys), the tube gone, the window 730 → 820. Smoke pages 86/86, phone + world 69/69 | S–M | `site/js/pages/antenna.js`, the window sizes in `site/css/world.css` (and the boat's Antenna pose, F3 ⑤, if it is to follow) |
+| L4 | **Free roam between the windows**: zoom out to see the whole map, pan, zoom into any window — « a proper zoom in and out picture feature ». 2026-12-15: « maybe that's hard to load because that means everything has to be loaded all the way at once … and I don't know how that would work for the phone » | Proposed 2026-12-15 (doc « the site with every logged idea built »): R1 a map button (S–M, every device), R2 free roam on computers with unvisited windows kept as light cards (L), R3 live thumbnails (not advised). **needs Ortis**: R1, R2 or both | L | `site/js/world/camera.js` (the flights already move one plane; P3's note on repaint cost applies). Mock first, his pick (wheel/pinch zoom, drag to pan, how a window is entered) |
+| L5 | **Search in Ondes, linked with Crates**: genres, music, albums, artists, labels — one search, the results opening the crate or album in Crates and back. 2026-12-15, after the first mock: « maybe the searching one can be like a fishing game where you input, the rod goes down in the lake and brings up an album, and you open the page … » | Proposed (a plain search); a fishing version to mock | M–L | `site/js/pages/ondes.js` (the repertoire's search, W2, 2026-12-07), `site/js/pages/rooms/crates.js`; the data the Crates already load |
 | L6 | **Ondes' search at the top**, not the bottom, where there is room — a better layout for it | Not started. « At the bottom » is the repertoire's search built 2026-12-07 evening (`0cd8f79`, below the guide) | S–M, with L5 | `site/js/pages/ondes.js`, its CSS. One mock with variants, he picks |
+
+## New on 2026-12-15 — before posting the link
+
+Ortis, 2026-12-15 (night): « make the character selection in the antenna a bit more clear, because people don't
+understand that there's 2 steps … make that interface bigger … getting past the borders of the window, or … the sprites
+… hitting a pose », « how to place in the archive the uni projects, Who's in My Food, and the parody of C'est pas sorcier
+… under like a video project section », and the Atlas: « my master's director … wanted me to make it more into like an
+investigation of trying to track down something … a story going through the website … once [the laptop is] fixed ».
+All proposed with mocks in the doc « Radio Tower: the site with every logged idea built » (2026-12-15). His answers the
+same night: A for the character select, « develop that one a bit, make it more visually pleasing, and have the feeling
+of exploring vinyl »; the video room and the Atlas « need more sauce … more fun to interact with »; « we'll forget about
+the Atlas for now ».
+
+| # | What | State | Size | Needs |
+|---|---|---|---|---|
+| L7 | **The character select, its two steps obvious** — **A chosen**: a select screen breaking out of the window, numbered 1 Character · 2 Look · 3 Name, the chosen one striking a pose (4 frames, 0.45 s). To develop: more visually pleasing, « the feeling of exploring vinyl » (flipping through a crate) | Round 2 of the mock | M | his pick in round 2 |
+| V1 | **A shelf in the Archive for the video projects** (W4): Who's in My Food? as a series (the 5 episodes found 2026-12-15 in `Desktop\University\GJC\who'sin my food\Episodes`, 6.9 GB, to re-encode for the web), the C'est pas sorcier parody, the night-skating report, Echo Chamber, Sounds of Time, Emily in Panam; video from the Oracle server. The first mock (a plain shelf) « needs more sauce … more fun to interact with » | Round 2 of the mock | M + uploads | the parody's file and title (not found on the laptop), the others' files |
+| A7 | **The Atlas as an investigation** (W5): a case board — places as clues on a red thread, chapters | **Set aside 2026-12-15** (« forget about the atlas for now »; « needs more sauce ») | L | the story, later |
+| R4 | **Rename Globe Trotter → Radio Wave** — scoped 2026-12-14; « we'll do the renaming later » | Later | S | the new address; 10 min in Vercel |
+| R5 | **Where listeners are from**: nothing records it; Vercel Web Analytics proposed | Waiting | S | his yes |
 
 ## New on 2026-12-06 — the Antenna as a radio set
 

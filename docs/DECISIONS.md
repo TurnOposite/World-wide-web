@@ -4616,3 +4616,20 @@ parts tracks. So it changes the programme only by adding what was wrongly hidden
 
 **Revisit if** Ortis wants the twins treated as one after all (then drop the "" rule and the 10 merge), or the
 dedupe should require the same artist (today title + length only, across artists).
+
+## 2026-12-15 — the Antenna's preset keys go: the names on the scale are the keys; the window 820 tall
+
+**Context.** Ortis, 2026-12-15: « the key here is really to remove the middle part … Everything, Chill, Energy … rectangle
+buttons. Those can be removed for sure … move even more up to have more space to read the chat … remove [the] cylinder
+with a black hole ». At 1440 × 900 the line showed one and a half telegrams. Fired at his word the same night.
+
+**Decision.** `ChannelDial`'s receiver no longer draws the long keys under the plate: the stream names on the display's
+scale are real buttons now (focusable, `aria-pressed`, arrowed like the keys were, a lit underline on the one you
+hear), the ‹ › seek, the knob and the mast's rings unchanged. The line's « tube » span and its CSS are gone. The window
+is 820 world pixels tall (730): `cameraFor` fits a window to the screen's free area, and on laptop screens the width
+set the scale, so the extra height costs nothing in size and goes to the line (measured: 1440 × 900 same scale, about
++70 px; 1536 × 864 slightly narrower, +60 px; 1920 × 1080 narrower by 96 px, +38 px). `npm run layout -- check` holds.
+The smoke's MB-02 and radio-set checks read the scale's keys.
+
+**Revisit if** the lane names on the scale prove too small to aim at on a touch screen, or the per-stream « now
+playing » the keys showed is missed (it is in each name's tooltip).

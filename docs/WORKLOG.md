@@ -4577,3 +4577,15 @@ It was not: the booth broadcasts no look (`station/control.json`, `look: null`),
   site's saved visuals.
 - Tests: +1 in `tests/site-modules.test.js`. Laptop: 586/586 unit; site smoke 158/159, the red being the painted boat's
   walk check — flaky on `c391869` too (world part: 50, 49, 51 of 51 there; 51 and 48 here). Not pushed.
+
+## 2026-12-15 — L3 fired; the music folder checked; tonight's proposals filed (Claude, for Ortis)
+
+- **L3, the Antenna**, fired at his word (« you can fire the antenna »): the preset keys and the tube removed, the
+  scale's names are the keys, the window 730 → 820 (DECISIONS 2026-12-15). Smoke pages 86/86, phone + world 69/69;
+  site unit tests 146/146.
+- **B2 + B3** (no song within 3 h of itself) stay on `claude/no-repeat-2026-12-15`, not fired: he named only the Antenna.
+- **The laptop's music on the tower**: every audio file in a played folder is on the server, same size; 5 songs only in
+  folders the station skips (4 Brazilian classics in `.br`, one Warframe track in `_web`), his call. The 27 files the
+  tower skips are the Behold voice memos kept off on 2026-11-07 (17-byte « not for radio » stubs on the server).
+- **Backlog**: L7, V1, A7 (set aside), R4, R5; L4 and L5 updated. Proposals and mocks in the doc « Radio Tower: the
+  site with every logged idea built » (claude.ai artifact, 2026-12-15).
