@@ -145,11 +145,18 @@ export function apiRouter(ctx) {
     const now = Date.now();
 
     if (req.query.listener) listeners.ping(String(req.query.listener));
+    const { st, extra } = pick(req.query.channel);
     // « Someone tuned in »: `device` is this browser's lasting id (the listener id is one tab's), `playing=1` while
-    // the audio plays, `own=1` on the station's own devices. Never in the answer's way.
+    // the audio plays, `own=1` on the station's own devices. Never in the answer's way. The notification says the
+    // stream they are on and the song on it now (2026-12-15).
     if (listenAlert && req.query.device) {
       try {
-        listenAlert.seen(String(req.query.device), { playing: req.query.playing === '1', own: req.query.own === '1', ua: req.get('user-agent'), country: geo?.country(req.ip) ?? null });
+        const on = req.query.playing === '1' ? st.at(now) : null;
+        const artist = on?.track.artist && on.track.artist !== 'Unknown artist' ? ` — ${on.track.artist}` : '';
+        listenAlert.seen(String(req.query.device), {
+          playing: req.query.playing === '1', own: req.query.own === '1', ua: req.get('user-agent'), country: geo?.country(req.ip) ?? null,
+          stream: extra.channelLabel || 'Everything', song: on ? `${on.track.title}${artist}` : null,
+        });
       } catch (err) { console.warn(`[notify] ${err.message}`); }
     }
     // Who listens, from where and when (lib/audience.js): the address is looked up for its country and not kept.
@@ -161,7 +168,6 @@ export function apiRouter(ctx) {
 
     // The body is built in lib/payloads.js so the static site's in-browser
     // station (site/js/engine/cloud.js) serves the identical shape.
-    const { st, extra } = pick(req.query.channel);
     res.json(stationPayload(st, {
       now,
       config,

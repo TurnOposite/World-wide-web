@@ -303,7 +303,12 @@ test('« someone tuned in »: the kind of device only, and how many are playing'
   assert.equal(deviceKind('Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile Safari'), 'An Android phone');
   assert.equal(deviceKind(''), 'A device');
   assert.deepEqual(listenSummary([{ kind: 'An iPhone', playing: 2 }]), { title: 'An iPhone just connected', body: '2 listening now' });
-  assert.deepEqual(listenSummary([{ kind: 'An iPhone', playing: 1 }, { kind: 'A Mac', playing: 2 }]), { title: '2 devices just connected', body: 'iPhone, Mac. 2 listening now' });
+  assert.deepEqual(listenSummary([{ kind: 'An iPhone', playing: 1 }, { kind: 'A Mac', playing: 2 }]), { title: '2 devices just connected', body: 'iPhone\nMac\n2 listening now' });
+  // The stream and the song on it (2026-12-15): one line each, under the title.
+  assert.deepEqual(listenSummary([{ kind: 'A Mac', country: 'FR', stream: 'Everything', song: 'Heavy Smoke — Mabisyo', playing: 3 }]),
+    { title: 'A Mac just connected from France', body: 'Stream: Everything\nSong: Heavy Smoke — Mabisyo\n3 listening now' });
+  assert.equal(listenSummary([{ kind: 'An iPhone', country: 'FR', stream: 'Mashup', song: 'Grove — Mabisyo', playing: 1 }, { kind: 'A Mac', country: 'MZ', stream: 'Everything', song: null, playing: 2 }]).body,
+    'iPhone (France) · Mashup · Grove — Mabisyo\nMac (Mozambique) · Everything\n2 listening now');
 });
 
 test('« someone tuned in »: told once when another device starts playing — not for the station\'s own, not for an open page, not on resume', async () => {
@@ -340,6 +345,9 @@ test('the tower: a phone that starts playing reaches the topic; the Booth\'s own
   assert.equal(got.ntfy.length, 0);
   await tower.get(`/api/station?listener=y&device=phone-${id}&playing=1`, { headers: { 'User-Agent': IPHONE } });
   await tower.mod.listenAlert.idle();
-  assert.deepEqual(got.ntfy.map((r) => [r.json.topic, r.json.title, r.json.message]), [['a-long-random-topic', 'An iPhone just connected', '2 listening now']]);
+  assert.deepEqual(got.ntfy.map((r) => [r.json.topic, r.json.title]), [['a-long-random-topic', 'An iPhone just connected']]);
+  const on = (await tower.json('/api/station')).onAir;
+  const song = on ? `Song: ${on.title}${on.artist && on.artist !== 'Unknown artist' ? ` — ${on.artist}` : ''}\n` : '';
+  assert.equal(got.ntfy[0].json.message, `Stream: Everything\n${song}2 listening now`, 'the stream, and the song on it as they tuned in (none in an empty library)');
   assert.equal((await tower.json('/api/status', { headers: { 'x-station-key': KEY } })).notifications.tunedIn, true);
 });

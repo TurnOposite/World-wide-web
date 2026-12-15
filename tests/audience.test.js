@@ -164,11 +164,11 @@ test('audience: the figures — hours of the day in Paris, the peak, countries, 
 test('« someone tuned in » says where from, when the tower knows', () => {
   assert.deepEqual(listenSummary([{ kind: 'A Mac', country: 'FR', playing: 2 }]), { title: 'A Mac just connected from France', body: '2 listening now' });
   assert.equal(listenSummary([{ kind: 'An iPhone', country: null, playing: 1 }]).title, 'An iPhone just connected');
-  assert.deepEqual(listenSummary([{ kind: 'An iPhone', country: 'FR', playing: 1 }, { kind: 'A Mac', country: 'MZ', playing: 2 }]), { title: '2 devices just connected from France, Mozambique', body: 'iPhone, Mac. 2 listening now' });
+  assert.deepEqual(listenSummary([{ kind: 'An iPhone', country: 'FR', playing: 1 }, { kind: 'A Mac', country: 'MZ', playing: 2 }]), { title: '2 devices just connected from France, Mozambique', body: 'iPhone (France)\nMac (Mozambique)\n2 listening now' });
   const sent = [];
   const alert = new ListenAlert({ ntfyUrl: 'https://ntfy.sh/x', gapMs: 0, setTimer: (fn) => fn(), fetchImpl: async (u, o) => { sent.push(JSON.parse(o.body)); return { ok: true }; } });
   alert.seen('d', { playing: true, ua: 'iPhone', country: 'BR' });
-  assert.ok(sent.length === 0 || /in Brazil/.test(sent[0].message));
+  assert.ok(sent.length === 0 || /from Brazil/.test(sent[0].title));
 });
 
 test('the Booth\'s « Listeners » side and `npm run audience` read the same rows and 24 bars', async () => {

@@ -203,12 +203,20 @@ export function listenSummary(items) {
   const now = items.at(-1).playing;
   const tail = `${now} listening now`;
   // Where from, since 2026-12-15 (the country of the address, looked up on the tower; null when not known). In the
-  // title, because the title is what a locked phone shows: « A Mac just connected from France » (Ortis's words).
+  // title, because the title is what a locked phone shows: « A Mac just connected from France » (Ortis's words). And
+  // what they tuned in to (Ortis, same evening: « the type of device, the country, the stream, and the song, all on
+  // the same notify thing »): the stream, and the song on it at that moment, one line each.
   const from = (i) => (i.country ? ` from ${countryName(i.country)}` : '');
-  if (items.length === 1) return { title: `${items[0].kind} just connected${from(items[0])}`, body: tail };
-  const kinds = [...new Set(items.map((i) => i.kind.replace(/^An? /, '')))];
+  if (items.length === 1) {
+    const i = items[0];
+    const lines = [i.stream ? `Stream: ${i.stream}` : null, i.song ? `Song: ${i.song}` : null, tail].filter(Boolean);
+    return { title: `${i.kind} just connected${from(i)}`, body: cut(lines.join('\n'), 300) };
+  }
   const places = [...new Set(items.filter((i) => i.country).map((i) => countryName(i.country)))];
-  return { title: cut(`${items.length} devices just connected${places.length ? ` from ${places.join(', ')}` : ''}`, 80), body: cut(`${kinds.join(', ')}. ${tail}`, 120) };
+  const line = (i) => `${i.kind.replace(/^An? /, '')}${i.country ? ` (${countryName(i.country)})` : ''}${i.stream ? ` · ${i.stream}` : ''}${i.song ? ` · ${i.song}` : ''}`;
+  const shown = items.slice(0, 5).map((i) => cut(line(i), 90));
+  if (items.length > 5) shown.push(`and ${items.length - 5} more`);
+  return { title: cut(`${items.length} devices just connected${places.length ? ` from ${places.join(', ')}` : ''}`, 80), body: cut([...shown, tail].join('\n'), 600) };
 }
 
 /**
@@ -254,7 +262,7 @@ export class ListenAlert {
   }
 
   /** One poll from one device. */
-  seen(id, { playing = false, own = false, ua = '', country = null } = {}) {
+  seen(id, { playing = false, own = false, ua = '', country = null, stream = null, song = null } = {}) {
     if (!this.ntfy || !playing || !id || typeof id !== 'string') return;
     const key = id.slice(0, 64);
     const t = this.now();
@@ -265,7 +273,7 @@ export class ListenAlert {
     const told = this.told.get(key);
     if (told !== undefined && t - told < this.cooldownMs) return;
     this._touch(this.told, key, t);
-    this.batch.add({ kind: deviceKind(ua), country, playing: this.playing() });
+    this.batch.add({ kind: deviceKind(ua), country, stream: stream ? String(stream).slice(0, 40) : null, song: song ? String(song).slice(0, 120) : null, playing: this.playing() });
   }
 
   async _send(items) {
