@@ -53,6 +53,7 @@
  * every engine; `Intl` time-zone data is not guaranteed to be.
  */
 import { Station, seededShuffle } from './schedule.js';
+import { recordings } from './recordings.js';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -189,6 +190,10 @@ export const DEFAULT_PROGRAMME = {
     { name: 'Loop', every: 2 },
   ],
   aliases: {},
+  // B2 + B3 (2026-12-15): the same song — or its twin, another file of the same recording — never comes round
+  // within `hours` of itself, across 05:00 included. Each day is still dealt on its own; a song that would come
+  // too soon is moved later in its day (`keepApart`). From `from` on, so the day on air is never re-dealt.
+  noRepeat: { hours: 3, from: '2026-12-17' },
 };
 
 /**
@@ -256,7 +261,17 @@ export function normalizeProgramme(spec) {
     since: /^\d{4}-\d{2}-\d{2}$/.test(src.since ?? '') ? src.since : DEFAULT_PROGRAMME.since,
     lanes,
     aliases,
+    noRepeat: noRepeatOf(src.noRepeat === undefined ? DEFAULT_PROGRAMME.noRepeat : src.noRepeat),
   };
+}
+
+/** `noRepeat` made safe: { hours (0.5–12), from (a date) } or null — `false` in channels.json turns it off. */
+function noRepeatOf(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const hours = Number(raw.hours);
+  if (!Number.isFinite(hours) || hours <= 0) return null;
+  const from = /^\d{4}-\d{2}-\d{2}$/.test(raw.from ?? '') ? raw.from : null;
+  return from ? { hours: Math.min(12, Math.max(0.5, hours)), from } : null;
 }
 
 /** Does a track pass a lane's filter? A lane with no filter takes whatever is left. */
@@ -454,6 +469,10 @@ export function planLibrary(tracks, rules, calendar, gapSeconds = 0) {
     gapSeconds,
     calendar,
     since: calendar.dayOfDate(rules.since) ?? 0,
+    noRepeat: rules.noRepeat ? { ms: rules.noRepeat.hours * HOUR, from: calendar.dayOfDate(rules.noRepeat.from) ?? Infinity } : null,
+    tracks,
+    recording: null, // id -> recording (recordings.js), worked out the first time a day needs it
+    tailCache: new Map(), // day -> its last hours, as [recording, ends at]
     passCache: new Map(),
     fillAt: new Map(), // day -> where that day's albums start in their stream (seconds)
   };
@@ -615,8 +634,140 @@ export function spaceOut(songs, longs, apart, clashes) {
  * Day d, in order, filling exactly from its start to the next day's start.
  * Each entry is a library track, except the last, which is a copy cut to
  * the time left (`cut: true`, `fullDuration` kept) when it would overrun.
+ *
+ * From `noRepeat.from` on, nothing comes round within `noRepeat.hours` of
+ * itself or its twin (keepApart), the end of the day before included: that
+ * day's last hours are read from its deal (tailOf), which keepApart never
+ * changes, so no day depends on more than the one before it.
+ * `prevPlan`/`prevRules`: the day before's, when a library change or new rules
+ * came in between (DailyStation passes them); the same plan otherwise.
  */
-export function buildDay(plan, d, { calendar, rules, gapSeconds = 0 }) {
+export function buildDay(plan, d, opts) {
+  const { calendar, gapSeconds = 0 } = opts;
+  let { programme, clashes } = dealDay(plan, d, opts);
+  if (plan.noRepeat && d >= plan.noRepeat.from) {
+    const prevOpts = { calendar, gapSeconds, rules: opts.prevRules || opts.rules };
+    const before = tailOf(opts.prevPlan || plan, d - 1, prevOpts, plan.noRepeat.ms);
+    programme = keepApart(programme, plan, d, { calendar, gapSeconds, clashes, before });
+  }
+  return fitDay(programme, calendar.dayStart(d), calendar.dayStart(d + 1), gapSeconds);
+}
+
+/**
+ * What may play in day d's last `ms`, as dealt: every song from the first that ends inside that window to the end
+ * of the deal (those the fit will drop included), each counted as ending at 05:00. keepApart moves songs only
+ * within that stretch or only before it, so the set is the same once the day is built — the next day can read it
+ * without building the day, which is what keeps any day from depending on more than the one before.
+ * Kept on the plan: the next day asks for it once per build.
+ */
+export function tailOf(plan, d, opts, ms) {
+  const key = `${d}|${ms}`;
+  if (plan.tailCache?.has(key)) return plan.tailCache.get(key);
+  const { programme } = dealDay(plan, d, opts);
+  const gap = opts.gapSeconds || 0;
+  const dayEnd = opts.calendar.dayStart(d + 1);
+  let at = opts.calendar.dayStart(d);
+  let T = programme.length;
+  for (let i = 0; i < programme.length; i++) {
+    at += (programme[i].duration + gap) * 1000;
+    if (at > dayEnd - ms) { T = i; break; }
+  }
+  const out = programme.slice(T).map((t) => ({ id: t.id, endsAt: dayEnd }));
+  if (plan.tailCache) {
+    if (plan.tailCache.size > 64) plan.tailCache.clear();
+    plan.tailCache.set(key, out);
+  }
+  return out;
+}
+
+/**
+ * B2 and B3 (Ortis, 2026-11-13: « warn me if they ever play like twice the same song over »; 2026-12-15, before
+ * any change: « tell me what the fix is before firing »). A day is dealt on its own, so a song in the last hours
+ * of one day could open the next, and a Snowpoint twin could follow its other file within minutes.
+ *
+ * Walking the day from 05:00, a song that starts less than `noRepeat.ms` after the same recording last ended (the
+ * day before's last hours included, counted as ending at 05:00) is moved to the first later place where it is far
+ * enough from every other play of it, its neighbours are other artists if the day allows, and no long mix sits
+ * next to another. The day is two stretches for this — its last `ms`, and everything before — and a song never
+ * leaves its stretch: tailOf can then read tomorrow's « before » from the deal. What plays is unchanged; only when.
+ */
+export function keepApart(list, plan, d, { calendar, gapSeconds = 0, clashes = () => false, before = [] }) {
+  const W = plan.noRepeat.ms;
+  const dayStart = calendar.dayStart(d);
+  const dayEnd = calendar.dayStart(d + 1);
+  if (!plan.recording) plan.recording = recordings(plan.tracks || []);
+  const rec = (t) => plan.recording.get(t.id) ?? t.id;
+  const slot = (t) => (t.duration + gapSeconds) * 1000;
+  const long = new Set((plan.spaced?.tracks || []).map((t) => t.id));
+  const prior = new Map();
+  for (const a of before) {
+    const k = plan.recording.get(a.id) ?? a.id;
+    prior.set(k, Math.max(prior.get(k) ?? -Infinity, a.endsAt));
+  }
+  const startsOf = (l) => { const s = []; let at = dayStart; for (const t of l) { s.push(at); at += slot(t); } return s; };
+  let out = list.slice();
+  // Where the last stretch starts: the first song that ends inside it. Songs stay on their side of it.
+  const s0 = startsOf(out);
+  let T = out.findIndex((t, k) => s0[k] + slot(t) > dayEnd - W);
+  if (T < 0) T = out.length;
+  const stuck = new Set(); // songs with nowhere better to go: left where they were
+
+  // A song can fit before l[j] if it is `W` from the plays of it around, and, strictly, beside other artists.
+  const fits = (l, ls, t, j, strict) => {
+    const k = rec(t);
+    const at = ls[j];
+    let prev = prior.get(k) ?? -Infinity;
+    for (let m = 0; m < j; m++) if (rec(l[m]) === k) prev = Math.max(prev, ls[m] + slot(l[m]));
+    if (at - prev < W) return false;
+    for (let m = j; m < l.length; m++) if (rec(l[m]) === k) { if (ls[m] - at < W) return false; break; }
+    const a = l[j - 1];
+    const b = l[j];
+    if (long.has(t.id) && ((a && long.has(a.id)) || (b && long.has(b.id)))) return false;
+    return !strict || (!(a && clashes(a, t)) && !(b && clashes(t, b)));
+  };
+
+  // Passes: take out every song that comes too soon, then put each back at the first place it fits on its side.
+  // Taking songs out only moves the others earlier, putting them back only later, so a pass never undoes itself;
+  // the next pass catches what moving earlier made too soon.
+  for (let pass = 0; pass < 6; pass++) {
+    const s = startsOf(out);
+    const last = new Map(prior);
+    const bad = [];
+    for (let i = 0; i < out.length; i++) {
+      const k = rec(out[i]);
+      if (!stuck.has(out[i]) && s[i] - (last.get(k) ?? -Infinity) < W) { bad.push(i); continue; }
+      last.set(k, Math.max(last.get(k) ?? -Infinity, s[i] + slot(out[i])));
+    }
+    if (!bad.length) break;
+    const out2 = out.filter((_, i) => !bad.includes(i));
+    let T2 = T - bad.filter((i) => i < T).length;
+    for (const i of bad) {
+      const t = out[i];
+      const head = i < T;
+      const ls = startsOf(out2);
+      ls.push(out2.length ? ls[out2.length - 1] + slot(out2[out2.length - 1]) : dayStart);
+      const lo = head ? 0 : T2;
+      const hi = head ? T2 : out2.length;
+      let j = -1;
+      for (const strict of [true, false]) {
+        for (let c = lo; c <= hi && j < 0; c++) if (fits(out2, ls, t, c, strict)) j = c;
+        if (j >= 0) break;
+      }
+      if (j < 0) {
+        // Back where it was, as near as the songs taken out allow.
+        j = Math.min(hi, Math.max(lo, i - bad.filter((b) => b < i).length));
+        stuck.add(t);
+      }
+      out2.splice(j, 0, t);
+      if (head) T2++;
+    }
+    out = out2;
+  }
+  return out;
+}
+
+/** The deal of day d (steps 1–4 below), before it is fitted to the clock. */
+function dealDay(plan, d, { calendar, rules, gapSeconds = 0 }) {
   const dayStart = calendar.dayStart(d);
   const dayEnd = calendar.dayStart(d + 1);
   const aliases = rules.aliases || {};
@@ -698,7 +849,11 @@ export function buildDay(plan, d, { calendar, rules, gapSeconds = 0 }) {
     }
   }
 
-  // 5. Fit: drop whatever starts at or after the end, cut the last one.
+  return { programme, clashes };
+}
+
+/** 5. Fit: drop whatever starts at or after the end, cut the last one. */
+function fitDay(programme, dayStart, dayEnd, gapSeconds = 0) {
   let at = dayStart;
   const out = [];
   for (const t of programme) {
@@ -803,7 +958,11 @@ export class DailyStation extends Station {
 
   _naturalOrder(era, day) {
     if (!era.plan) return [];
-    return buildDay(era.plan, day, { calendar: this.calendar, rules: era.rules, gapSeconds: this.gapSeconds });
+    const prev = this._eraForCycle(day - 1);
+    return buildDay(era.plan, day, {
+      calendar: this.calendar, rules: era.rules, gapSeconds: this.gapSeconds,
+      prevPlan: prev?.plan || era.plan, prevRules: prev?.rules || era.rules,
+    });
   }
 
   get isEmpty() {

@@ -4589,3 +4589,20 @@ It was not: the booth broadcasts no look (`station/control.json`, `look: null`),
   tower skips are the Behold voice memos kept off on 2026-11-07 (17-byte « not for radio » stubs on the server).
 - **Backlog**: L7, V1, A7 (set aside), R4, R5; L4 and L5 updated. Proposals and mocks in the doc « Radio Tower: the
   site with every logged idea built » (claude.ai artifact, 2026-12-15).
+
+## 2026-12-15 (midday) — B2 + B3 fired; the iPhone's music on the tower (Claude, for Ortis)
+
+- **B2 + B3** fired at his word (« publish the fixes »), before their `from` date (2026-12-17), so no day on air
+  changes: `keepApart` in `server/lib/programme.js`, the twins rule in `server/lib/recordings.js` (repeats.mjs
+  re-exports it), `noRepeat: { hours: 3, from: '2026-12-17' }`, PROGRAMME.md rule 10, four tests (DECISIONS
+  2026-12-15). Measured on the tower's library the night before: 31 days, 20 repeats → 0; 90 days, 77 → 1.
+- **The iPhone's music** (P7), plugged in at 01:56: 439 files copied to `Documents\iPhone\_phone-media` (the
+  Music app's 416, 71 of them WAV and 24 M4A never copied before; Spotify's 22 local files). iOS 26 keeps
+  `track_number` on `item`, not `item_extra`, so the first sort named only 257: `music_now.py` now reads either,
+  and all 413 are named — W12's untagged files among them. Against the tower, a second pass that undoes
+  spelling (track numbers, spaced letters, zero-width spaces, UTF-8 read as Latin-1) and whole albums kept as one
+  file: 427 already on air. **6 new**, copied and tagged, then `bot.mjs publish`: `Phone/` Seabomb, Oh the sun,
+  Daft Punk x Depeche Mode; `Phone long mixes/` Male Alchemy *Selected Works* (185 min), Orion *Windows 98*
+  (372 min), Vic^ *The Hidden Gems of Ambient Drum and Bass* (65 min). The tower: 3,418 → 3,424. **Held for
+  him**: « Here it seems ok » (a Clipchamp export) and Spotify's `audio-1783512342427` (no tags) — music or a
+  recording?

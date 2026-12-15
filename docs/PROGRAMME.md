@@ -53,6 +53,18 @@ shuffle.
    the favourites, so the five snowpoint tracks in `For The Waves` stay daily.
    A snowpoint lounge album downloaded later joins the albums until its folder
    is added to the lane.
+10. **Never the same song within 3 hours of itself** (from 2026-12-17, B2 + B3).
+   Nor its twin — another file of the same recording, a Snowpoint double. Each
+   day is still dealt on its own; then a song that would come round too soon
+   (the last hours of the day before included) is moved to the first later
+   place in its day where it is 3 hours clear, beside another artist if the
+   day allows. What plays each day is unchanged — only when. The day's own
+   last 3 hours stay as dealt, so the next morning can read them without
+   building the day. Measured on the real library (2026-12-15, 31 days):
+   20 repeats → 0; over 90 days, 77 → 1 (both plays in one day's last hours,
+   the one case left). `"noRepeat": false` in `channels.json` turns it off;
+   `{ "hours": 3, "from": "YYYY-MM-DD" }` sets it — `from` must be a day
+   that has not started, or the day on air is re-dealt mid-song.
 
 ## What that gives, on the real library (simulated 2026-10-13, 28 days)
 

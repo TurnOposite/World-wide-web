@@ -4633,3 +4633,32 @@ The smoke's MB-02 and radio-set checks read the scale's keys.
 
 **Revisit if** the lane names on the scale prove too small to aim at on a touch screen, or the per-stream « now
 playing » the keys showed is missed (it is in each name's tooltip).
+
+## 2026-12-15 — B2 + B3: no song twice within 3 hours, by moving it later in its own day
+
+**Context.** `scripts/repeats.mjs` on the live tower, 2026-12-14, 31 days ahead: 20 warnings — 14 the same file
+across 05:00 (a song in the last hours of one broadcast day opens the next, as close as 47 min: « Shadow Tears »
+02/01 04:48 → 05:40) and 6 Snowpoint twins inside a day (« ロックピークラウンジ » 27/12 08:22 → 08:35). Each day is
+dealt on its own (`buildDay`); nothing looked at the day before, nor knew two files were one recording. Ortis,
+2026-12-15: « tell me what the fixed backlog item B2 is before firing ».
+
+**Decision.** After the deal (lanes, artists spread, long mixes, encores) and before the fit, `keepApart` takes
+out every song that starts less than 3 h after the same recording last ended — `recordings()` from
+`repeats.mjs`, moved to `server/lib/recordings.js` so the programme and the warning use one rule — and puts each
+back at the first place in its day where it is 3 h from every other play of it, beside another artist if the day
+allows, never a long mix beside another. Passes repeat until nothing is too soon (taking out only moves songs
+earlier, putting back only later, so a pass never undoes itself). The day is two stretches — its last 3 h and
+the rest — and a song never leaves its stretch: the next day reads « the last hours of the day before » from the
+deal (`tailOf`), counted as ending at 05:00, without building that day. No day depends on more than the one
+before; the station stays a pure function of the clock. In `DEFAULT_PROGRAMME` as `noRepeat: { hours: 3, from:
+'2026-12-17' }`, applied when channels.json says nothing; `false` turns it off.
+
+**Measured** on the tower itself (its scan, its channels.json and pace, read-only in /tmp, 2026-12-15): 31 days,
+20 repeats → 0; 90 days, 77 → 1 (« C000004 » 19/02 03:46 → 04:55, both in one day's last hours, the case left
+as dealt). Every day plays exactly the same songs; about 1 slot in 10 shifts; 590 unit tests green.
+
+**Consequences.** The `from` date is load-bearing like `since`: a day that has started must not change, so the
+push has to land before `from` — if it lands later, move `from` to the next day first. A Booth reorder is still
+the Booth's: it can put a song back close to itself.
+
+**Revisit if** a tighter window is wanted (hours up to 12), or the one tail case shows up in the weekly warning.

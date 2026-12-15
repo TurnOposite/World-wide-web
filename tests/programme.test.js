@@ -303,3 +303,77 @@ test('library/channels.programme.json — the file to publish — holds exactly 
   assert.equal(doc.default, 'all');
   assert.equal(doc.channels.find((c) => c.slug === 'all')?.order, 'station', "the 'all' channel is the tower's own (daily) programme");
 });
+
+/* --------------------------------------------- B2 + B3: never the same song within hours of itself (2026-12-15) -- */
+
+/** The small library with titles of their own (its album tracks share « t0.mp3 »… and would read as twins), plus one
+ * recording on the tower twice — a favourite and its copy, as with the Snowpoint doubles. */
+function libraryWithTwins() {
+  const out = library().map((t) => ({ ...t, title: t.relPath }));
+  out.push({ id: 'twinA000000a', relPath: 'For Radio/lady.mp3', artist: 'snowpoint lounge', title: 'Lady Platinum (ep version)', duration: 297.14 });
+  out.push({ id: 'twinB000000b', relPath: 'For The Waves/lady copy.mp3', artist: 'Unknown artist', title: 'Lady Platinum (ep album version)', duration: 297.1 });
+  return out;
+}
+const guardFrom = '2026-10-15';
+const guarded = (lib) => new DailyStation(lib, { epoch: EPOCH, programme: { ...DEFAULT_PROGRAMME, noRepeat: { hours: 3, from: guardFrom } } });
+const unguarded = (lib) => new DailyStation(lib, { epoch: EPOCH, programme: { ...DEFAULT_PROGRAMME, noRepeat: false } });
+const HOURS3 = 3 * 3_600_000;
+const timed = (st, d) => { let at = cal.dayStart(d); return st.cycleOrder(d).map((t) => { const x = { t, start: at, end: at + t.duration * 1000 }; at = x.end; return x; }); };
+
+test('noRepeat: the same song, or its twin, never within 3 hours of itself — across 05:00 too', () => {
+  const lib = libraryWithTwins();
+  const st = guarded(lib);
+  const twin = (id) => (id === 'twinB000000b' ? 'twinA000000a' : id);
+  const last = new Map();
+  const d1 = cal.dayOfDate(guardFrom);
+  let plays = 0;
+  for (let d = d1 - 1; d < d1 + 20; d++) {
+    for (const { t, start, end } of timed(st, d)) {
+      const k = twin(t.id);
+      const tailOfDay = start >= cal.dayStart(d + 1) - HOURS3 - 1_800_000;
+      // Both plays inside one day's last hours is the one case left as dealt (keepApart's last stretch).
+      if (d >= d1 && last.has(k) && !(tailOfDay && cal.dayOf(last.get(k).start) === d && last.get(k).start >= cal.dayStart(d + 1) - HOURS3 - 1_800_000)) {
+        assert.ok(start - last.get(k).end >= HOURS3, `${t.title} again after ${Math.round((start - last.get(k).end) / 60_000)} min on ${cal.dateOf(d)}`);
+      }
+      last.set(k, { start, end });
+      plays++;
+    }
+  }
+  assert.ok(plays > 4000);
+});
+
+test('noRepeat changes when, never what: each day plays the same songs, fills the day, and keeps its last hours', () => {
+  const lib = libraryWithTwins();
+  const g = guarded(lib);
+  const u = unguarded(lib);
+  const d1 = cal.dayOfDate(guardFrom);
+  let moved = 0;
+  for (let d = d1; d < d1 + 12; d++) {
+    const a = u.cycleOrder(d).map((t) => t.id);
+    const b = g.cycleOrder(d).map((t) => t.id);
+    assert.deepEqual([...b].sort(), [...a].sort(), `${cal.dateOf(d)}: other songs`);
+    const total = g.cycleOrder(d).reduce((s, t) => s + t.duration, 0) * 1000;
+    assert.ok(Math.abs(total - (cal.dayStart(d + 1) - cal.dayStart(d))) < 2, `${cal.dateOf(d)} does not fill the day`);
+    // The last stretch keeps its songs (the next day reads them from the deal): from the first song that ends in the
+    // last 3 hours, the same songs, in whatever order.
+    const T = timed(u, d).findIndex((x) => x.end > cal.dayStart(d + 1) - HOURS3);
+    assert.deepEqual(b.slice(T).sort(), a.slice(T).sort(), `${cal.dateOf(d)}: the last hours changed`);
+    moved += a.filter((id, i) => b[i] !== id).length;
+  }
+  assert.ok(moved > 0, 'nothing moved: the test library should have repeats to fix');
+});
+
+test('noRepeat starts on its date: the days before are exactly as they were, and two towers agree', () => {
+  const lib = libraryWithTwins();
+  const before = cal.dayOfDate(guardFrom) - 1;
+  assert.deepEqual(guarded(lib).cycleOrder(before).map((t) => t.id), unguarded(lib).cycleOrder(before).map((t) => t.id));
+  const d = cal.dayOfDate(guardFrom) + 3;
+  assert.deepEqual(guarded(lib).cycleOrder(d).map((t) => t.id), guarded([...lib].reverse()).cycleOrder(d).map((t) => t.id));
+});
+
+test('noRepeat: on by default from 2026-12-17, off with « noRepeat: false » in channels.json', () => {
+  assert.deepEqual(normalizeProgramme(DEFAULT_PROGRAMME).noRepeat, { hours: 3, from: '2026-12-17' });
+  assert.deepEqual(normalizeProgramme({ ...DEFAULT_PROGRAMME, noRepeat: undefined }).noRepeat, { hours: 3, from: '2026-12-17' });
+  assert.equal(normalizeProgramme({ ...DEFAULT_PROGRAMME, noRepeat: false }).noRepeat, null);
+  assert.equal(normalizeProgramme({ ...DEFAULT_PROGRAMME, noRepeat: { hours: 'x', from: '2026-12-17' } }).noRepeat, null);
+});
