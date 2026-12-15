@@ -129,6 +129,11 @@ if command -v ffmpeg >/dev/null 2>&1; then
       -b:a 128k "$FIXTURE_DIR/${name}.mp3" 2>/dev/null
   done
   ok "generated $(ls "$FIXTURE_DIR" | wc -l) fixture tracks"
+  # One film for the Archive's Projection (site/data/projection.json's first): three seconds of test card and tone.
+  mkdir -p "$FIXTURE_DIR/videos/whos-in-my-food"
+  ffmpeg -hide_banner -loglevel error -y -f lavfi -i "testsrc2=size=320x180:rate=25:duration=3" -f lavfi -i "sine=frequency=330:duration=3" \
+    -c:v libx264 -preset veryfast -crf 34 -pix_fmt yuv420p -c:a aac -b:a 48k -shortest "$FIXTURE_DIR/videos/whos-in-my-food/e1-the-newcomers.mp4" 2>/dev/null \
+    && ok "generated a fixture film" || info "no fixture film (ffmpeg could not make one)"
   # Their tempo, as library/tempo.mjs would write it (BACKLOG W2): two slow, one easy, one fast, for Ondes' repertoire
   # to filter (the smoke's tower stage). Sine tones have no beat; the numbers are given, by the tower's own ids.
   node -e '
@@ -178,7 +183,7 @@ PUSH_STUB_PORT="${TEST_PUSH_PORT:-$((PORT + 1))}"
 MUSIC_DIR="$FIXTURE_DIR" \
 CACHE_FILE="$FIXTURE_DIR/.cache/library.json" \
 PORT="$PORT" \
-AUTO_RESCAN_MINUTES=0 GEOIP=0 \
+AUTO_RESCAN_MINUTES=0 GEOIP=0 VIDEOS_DIR="$FIXTURE_DIR/videos" \
 STATION_NAME="Self Test Tower" \
 STATION_KEY="selftest-key" \
 TEMPO_FILE="$FIXTURE_DIR/.tempo.json" \

@@ -14,6 +14,8 @@ export const title = 'Archive';
 const ROOMS = {
   library: { label: 'Bibliothèque', load: () => import('./rooms/library.js') },
   crates: { label: 'Crates', load: () => import('./rooms/crates.js') },
+  // His films (2026-12-15): the slates on the set, a ticket to tear, the edit they play in.
+  projection: { label: 'Projection', load: () => import('./rooms/projection.js') },
   photos: { label: 'Photos', load: () => import('./rooms/photos.js'), tab: false },
 };
 

@@ -243,6 +243,18 @@ export function createApp({ now } = {}) {
     }),
   );
 
+  // His films (the Archive's « Projection » room): video files and their stills only, read-only, ranges for seeking.
+  // A missing folder serves nothing: the room shows those films as « media offline ».
+  app.use('/videos', (req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    if (!/^\/[a-z0-9/_.-]+\.(mp4|webm|m4v|jpg|webp)$/i.test(req.path) || req.path.includes('..')) return res.status(404).json({ error: 'not_found' });
+    next();
+  });
+  app.use('/videos', express.static(config.videosDir, {
+    index: false, dotfiles: 'deny', fallthrough: true, acceptRanges: true,
+    setHeaders: (res) => { res.setHeader('Cache-Control', 'public, max-age=604800'); res.setHeader('X-Content-Type-Options', 'nosniff'); },
+  }));
+
   // The cloud tower serves the whole website, tuned to itself (config.siteDir).
   // The build writes one index.html per route, so plain static serving covers
   // every page; anything else gets the site's own 404 page, which boots the

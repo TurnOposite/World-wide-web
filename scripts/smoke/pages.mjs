@@ -623,8 +623,8 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
     title: document.querySelector('.page-head h1')?.textContent, said: document.querySelectorAll('.page-head p:not(.pf-elsewhere), #libIntro, .room > .hint:not(#statusLine)').length, // the Elsewhere links are no description
     tabs: [...document.querySelectorAll('.room-tabs a')].map((x) => x.getAttribute('href')), card: Boolean(document.querySelector('.room > .thesis-card, .room > section.thesis-card')),
   }));
-  check('the Archive: its name, two rooms (the Bibliothèque, the Crates — the Photos have no tab), no descriptions, no thesis card between the shelf and the maps',
-    archHead.title === 'Archive' && archHead.said === 0 && archHead.tabs.join() === 'portfolio/library,portfolio/crates' && !archHead.card, JSON.stringify(archHead));
+  check('the Archive: its name, three rooms (the Bibliothèque, the Crates, the Projection — the Photos have no tab), no descriptions, no thesis card between the shelf and the maps',
+    archHead.title === 'Archive' && archHead.said === 0 && archHead.tabs.join() === 'portfolio/library,portfolio/crates,portfolio/projection' && !archHead.card, JSON.stringify(archHead));
   // The thesisC, clicked, opens on its card (the boxed notice that stood under the shelf until 2026-11-03), not on the desk.
   await a.bringToFront();
   await a.click('.room .book.thesis');
@@ -858,6 +858,30 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
   })();
   check('…in a drawer of folders, standing overlapped like records in a rack; the one under the pointer is picked up, its card shown',
     Boolean(rack) && rack.drawer && rack.overlap !== false && rack.lift >= 12 && rack.card > 0.9, JSON.stringify(rack));
+  // The Projection (2026-12-15): his films on the set — a slate per film standing on a shelf, a ticket to tear, the edit
+  // they play in. Here, without a tower, every film is « media offline » (the tower's own part plays one).
+  await a.evaluate(() => window.radioTower.router.go('portfolio/projection'));
+  await a.waitForSelector('.room .pj-slate', { timeout: 8000 }).catch(() => {});
+  const setUp = await a.evaluate(() => {
+    const shelves = [...document.querySelectorAll('.pj-shelf')];
+    // Every slate stands on its own shelf: its bottom edge within a few pixels of the ledge's top.
+    const standing = shelves.every((sh) => { const ledge = sh.querySelector('.pj-ledge').getBoundingClientRect(); return [...sh.querySelectorAll('.pj-slate')].every((b) => Math.abs(b.getBoundingClientRect().bottom - ledge.top) < 8); });
+    return { slates: document.querySelectorAll('.pj-slate').length, shelves: shelves.length, standing, fields: [...document.querySelectorAll('.pj-slate')[0]?.querySelectorAll('.pj-f small') || []].map((x) => x.textContent).join() };
+  });
+  await a.click('.pj-slate[data-k="1"]').catch(() => {});
+  await a.waitForSelector('.pj-ticket.in', { timeout: 3000 }).catch(() => {});
+  const ticket = await a.evaluate(() => ({ up: document.querySelector('.pj-slate.up')?.dataset.k, title: document.getElementById('pjTicketTitle')?.textContent, sub: document.getElementById('pjTicketSub')?.textContent }));
+  await a.click('#pjTear').catch(() => {});
+  await a.waitForSelector('dialog.pj-edit[open]', { timeout: 4000 }).catch(() => {});
+  const edit = await a.evaluate(() => ({ clips: document.querySelectorAll('#peV1 .pe-clip').length, off: document.querySelectorAll('#peV1 .pe-clip.off').length, on: document.querySelector('#peV1 .pe-clip.on')?.dataset.i,
+    offline: !document.getElementById('peOffline')?.hidden && document.getElementById('peOffline')?.textContent, bin: document.querySelectorAll('#peBin .pe-item').length, tc: document.getElementById('peTc')?.textContent }));
+  check('the Archive\'s Projection: a slate per film, each standing on a shelf, PROD · ROLL · SCENE · TAKE · DIR; picked, it lifts and an « Admit one » ticket comes up for it',
+    setUp.slates >= 6 && setUp.shelves >= 2 && setUp.standing && setUp.fields === 'PROD.,ROLL,SCENE,TAKE,DIR.' && ticket.up === '1' && ticket.title === 'Who\'s in My Food?' && ticket.sub === 'Episode 2 · The Moths and the Flame', JSON.stringify({ setUp, ticket }));
+  check('…torn, it opens the edit: the series as clips on the timeline, the one picked under the playhead; without a tower, « Media offline »',
+    edit.clips === 5 && edit.off === 5 && edit.on === '1' && edit.offline === 'Media offline' && edit.bin === 5 && edit.tc === '00:00:00:00', JSON.stringify(edit));
+  await a.keyboard.press('Escape');
+  await a.waitForFunction(() => !document.querySelector('dialog.pj-edit'), null, { timeout: 3000 }).catch(() => {});
+
   // The photos keep their room and address, without a tab (Ortis: one day on the world map).
   await a.evaluate(() => window.radioTower.router.go('portfolio/photos'));
   await a.waitForSelector('.room .ph', { timeout: 8000 });

@@ -1,0 +1,27 @@
+{
+  "note": "The Archive's « Projection » room (site/js/pages/rooms/projection.js). The films are on the tower, under /videos/ (VIDEOS_DIR, beside the music on the server); `file` is the name there. A film whose file is not there yet shows as « media offline ». One slate per film; a series lists its episodes in order.",
+  "projects": [
+    {
+      "id": "whos-in-my-food",
+      "title": "Who's in My Food?",
+      "kind": "Documentary series",
+      "by": "Zoneko",
+      "episodes": [
+        { "n": 1, "title": "The Newcomers", "file": "whos-in-my-food/e1-the-newcomers.mp4" },
+        { "n": 2, "title": "The Moths and the Flame", "file": "whos-in-my-food/e2-the-moths-and-the-flame.mp4" },
+        { "n": 3, "title": "The Life of a Cook", "file": "whos-in-my-food/e3-the-life-of-a-cook.mp4" },
+        { "n": 4, "title": "Success in Business", "file": "whos-in-my-food/e4-success-in-business.mp4" },
+        { "n": 5, "title": "Closing Shop", "file": "whos-in-my-food/e5-closing-shop.mp4" }
+      ]
+    },
+    {
+      "id": "cest-pas-sorcier",
+      "title": "C'est pas sorcier — la parodie",
+      "kind": "Parody",
+      "by": "Zoneko",
+      "episodes": [
+        { "n": 1, "title": "C'est pas sorcier — la parodie", "file": null }
+      ]
+    }
+  ]
+}

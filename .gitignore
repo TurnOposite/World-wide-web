@@ -16,6 +16,12 @@ music/*
 *.opus
 *.aac
 
+# His films live on the server (VIDEOS_DIR), never in the repository.
+videos/
+*.mp4
+*.webm
+*.m4v
+
 # Local overrides
 .env
 .claude/settings.local.json

@@ -576,9 +576,9 @@ export default async function world({ ROOT, check, AXE, axeRun, dev, browser, wa
       lost: !document.querySelector('.w-lost')?.hidden, echo: document.body.classList.contains('on-echo') };
   });
   // The Portfolio left Zone's side on 2026-11-01, came back on Echo's as the Bibliothèque (E-06) on 11-03, and that evening became the Archive (E-04).
-  check('…and the Archive\'s tag flies to its window on Echo (E-04): the shelves, the map table under them, two rooms, the radio still playing', toPortfolio.path === '/portfolio'
+  check('…and the Archive\'s tag flies to its window on Echo (E-04): the shelves, the map table under them, three rooms, the radio still playing', toPortfolio.path === '/portfolio'
     && toPortfolio.current === 'portfolio' && toPortfolio.title === 'Archive' && toPortfolio.code === 'E-04' && toPortfolio.books >= 20 && toPortfolio.table >= 8
-    && toPortfolio.tabs === 'Bibliothèque,Crates' && !toPortfolio.lost && toPortfolio.echo && toPortfolio.same && !toPortfolio.paused, JSON.stringify(toPortfolio));
+    && toPortfolio.tabs === 'Bibliothèque,Crates,Projection' && !toPortfolio.lost && toPortfolio.echo && toPortfolio.same && !toPortfolio.paused, JSON.stringify(toPortfolio));
 
   // R9's own check: an article prints from the world as a plain column. Measured at the paper's width (A4 at 96 dpi), then
   // printed to PDF. Until 2026-11-25 the yardstick was the same article printed from the classic shell (?classic=1); the

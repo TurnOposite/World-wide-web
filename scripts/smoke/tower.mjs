@@ -247,6 +247,26 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
       await sctx.close();
     }
 
+    // The Projection with a tower: the first film is on it (build-test.sh's fixture), the others not. It plays in the
+    // edit, the playhead follows it, and the films not uploaded are « media offline » clips.
+    {
+      const pp = await (await browser.newContext()).newPage();
+      watch(pp, 'tower, projection');
+      await pp.goto(`${dev}portfolio/projection?tower=${encodeURIComponent(towerUrl)}`, { waitUntil: 'domcontentloaded' });
+      await pp.waitForSelector('.pj-slate', { timeout: 12000 }).catch(() => {});
+      await pp.click('.pj-slate[data-k="0"]').catch(() => {});
+      await pp.waitForSelector('.pj-ticket.in', { timeout: 3000 }).catch(() => {});
+      await pp.click('#pjTear').catch(() => {});
+      await pp.waitForSelector('dialog.pj-edit[open]', { timeout: 4000 }).catch(() => {});
+      await pp.evaluate(() => { const v = document.getElementById('peVideo'); v.muted = true; return v.play().catch(() => {}); });
+      await pp.waitForFunction(() => (document.getElementById('peVideo')?.currentTime || 0) > 0.6, null, { timeout: 8000 }).catch(() => {});
+      const film = await pp.evaluate(() => ({ t: document.getElementById('peVideo')?.currentTime || 0, src: new URL(document.getElementById('peVideo')?.currentSrc || 'x:/').pathname,
+        head: parseFloat(document.getElementById('peHead')?.style.left || '0'), tc: document.getElementById('peTc')?.textContent, off: document.querySelectorAll('#peV1 .pe-clip.off').length, offline: document.getElementById('peOffline')?.hidden }));
+      check('the Projection on a tower: the film plays from /videos/ in the edit, its timecode and the playhead following it; the films not uploaded are offline clips',
+        film.t > 0.6 && film.src === '/videos/whos-in-my-food/e1-the-newcomers.mp4' && film.head > 0 && /^00:00:0\d:\d\d$/.test(film.tc || '') && film.tc !== '00:00:00:00' && film.off === 4 && film.offline === true, JSON.stringify(film));
+      await pp.context().close();
+    }
+
     // The tempo moved to Ondes (Ortis, 2026-12-07 evening: the Antenna's slider was « really out of place »): the
     // Antenna has no slider and the tower no tempo channels; Ondes' repertoire filters the songs by tempo band (the
     // fixtures, build-test.sh: two slow, one easy, one fast) and label, says when each is on air, lights the ones that

@@ -27,6 +27,10 @@ export const config = {
   // e.g. /mnt/music or /media/pi/MUSIC.
   musicDir: path.resolve(process.env.MUSIC_DIR || path.join(ROOT, 'music')),
 
+  // His films, for the Archive's « Projection » room (site/data/projection.json names them): served at /videos/,
+  // with ranges, so a film seeks without downloading. Beside the music by default: /srv/radio/videos on the server.
+  videosDir: path.resolve(process.env.VIDEOS_DIR || path.join(path.dirname(path.resolve(process.env.MUSIC_DIR || path.join(ROOT, 'music'))), 'videos')),
+
   // The University / Photos / Crates pages: a folder holding collection.json
   // and the files it lists. Missing folder = empty pages, never a crash.
   collectionsDir: path.resolve(process.env.COLLECTIONS_DIR || path.join(ROOT, 'collections')),
