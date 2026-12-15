@@ -245,12 +245,13 @@ export class ChannelDial {
     // Keep the dial where the listener left it; on first paint, bring the
     // tuned channel into view — sideways only, never moving the page.
     const dial = this.root.querySelector('.dial');
+    if (!dial || this.receiver) return;
     const onBtn = dial.querySelector('.ch.on');
     if (keepScroll !== null) dial.scrollLeft = keepScroll;
     else if (onBtn && onBtn.offsetLeft + onBtn.offsetWidth > dial.clientWidth) dial.scrollLeft = onBtn.offsetLeft - 12;
   }
 
-  /** The radio's front: the display (scale, needle, what is playing), the knob, and the long preset keys. */
+  /** The radio's front: the display (scale, needle, what is playing) and the knob. The names on the scale are the keys. */
   _paintReceiver(channels, on, cards) {
     const n = channels.length;
     const i = channels.findIndex((c) => c.slug === on);
@@ -276,14 +277,16 @@ export class ChannelDial {
             <span class="rx-air" aria-hidden="true"><i></i>On air</span>
             <span class="lane-cycle rx-seek"><button type="button" data-cycle="-1" aria-label="The stream before">‹</button><button type="button" data-cycle="1" aria-label="The stream after">›</button></span>
           </div>
-          <div class="rx-scale" aria-hidden="true"><i class="rx-rule"></i><i class="rx-needle"></i>${channels.map((c, k) => `<button type="button" class="rx-st${c.slug === on ? ' on' : ''}" data-tune="${esc(c.slug)}" tabindex="-1"
-            style="--x:${(bandAt(k, n) * 100).toFixed(2)}%;--k:${LANE_ACCENTS[k % LANE_ACCENTS.length]}"${c.empty ? ' disabled' : ''}>${esc(c.label)}</button>`).join('')}</div>
+          <div class="rx-scale" role="group" aria-label="${esc(this.label)}"><i class="rx-rule" aria-hidden="true"></i><i class="rx-needle" aria-hidden="true"></i>${channels.map((c, k) => `<button type="button" class="rx-st${c.slug === on ? ' on' : ''}" data-tune="${esc(c.slug)}" data-ch="${esc(c.slug)}" aria-pressed="${c.slug === on}"
+            style="--x:${(bandAt(k, n) * 100).toFixed(2)}%;--k:${LANE_ACCENTS[k % LANE_ACCENTS.length]}"${c.empty ? ' disabled' : ''}
+            title="${esc(c.empty ? (c.blurb || 'Coming') : `${c.onAir ? `${c.onAir.title} · ` : ''}${c.trackCount} track${c.trackCount === 1 ? '' : 's'}`)}">${esc(c.label)}</button>`).join('')}</div>
           <p class="rx-marq"><span aria-hidden="true">▶ </span>${playing}</p>
         </div>
         <button type="button" class="rx-knob" data-knob aria-label="Tuning knob: press it for the next stream, or turn it">${knobSvg(channels)}</button>
-      </div>
-      <div class="dial rx-keys" role="group" aria-label="${esc(this.label)}">${cards}
       </div>`;
+    // The three long preset keys that stood under the plate went on 2026-12-15 (Ortis: « the middle part, between the
+    // telegraph line and the radio thingy at the top … those can be removed for sure »): the names on the scale are
+    // the keys now — pressed, focused and arrowed like them — so the line gets their height.
     if (from !== i && !r.classList.contains('rx-turning')) {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         r.style.setProperty('--at', String(bandAt(i, n)));

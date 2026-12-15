@@ -154,7 +154,7 @@ export class TelegraphLine {
     root.classList.add('tg');
     root.innerHTML = `
       <div class="tg-head"><span class="tg-nix" aria-hidden="true"><i>0</i><i>0</i></span><h2 id="tgH">Telegraph line</h2>
-        <span class="tg-today" aria-hidden="true">on record</span><span class="tg-tube" aria-hidden="true"></span></div>
+        <span class="tg-today" aria-hidden="true">on record</span></div>
       <ol class="tg-log" id="tgLog" aria-labelledby="tgH" aria-live="polite" tabindex="0"></ol>
       <div class="tg-foot" id="tgFoot"></div>`;
     this.log = root.querySelector('#tgLog');

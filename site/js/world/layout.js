@@ -55,8 +55,11 @@ export const DISTRICTS = [
   // line's own list is what scrolls, sized to the room the window has (site.css .tg-log, --w-room).
   // Second in the menu and beside Radio since 2026-12-04 (Ortis: « I want to be able to switch channels more
   // easily »): it and Ondes traded places. It is taller than its neighbours, so the line has room for a few more
-  // messages while clearing the Booth under it.
-  { id: 'zone', code: 'Z-03', title: 'Antenna', half: 'zone', x: 1320, y: 140, w: 1160, h: 730, rot: 0.8, route: 'antenna',
+  // messages while clearing the Booth under it. 730 → 820 on 2026-12-15 (L3, Ortis: « making the antenna sub window
+  // bigger … there's too much information on that small screen »): the camera fits a window to the screen's free
+  // area, and at 730 tall it was the width that set the scale, leaving the height unused on a laptop; at 820 a
+  // 1440×900 screen shows it at the same scale, 70 px taller, all of it for the line. Still clears the Booth (y 1000).
+  { id: 'zone', code: 'Z-03', title: 'Antenna', half: 'zone', x: 1320, y: 140, w: 1160, h: 820, rot: 0.8, route: 'antenna',
     hosts: 'The streams, all on air at once; the telegraph line, for whoever is tuned in', tag: [4.5, 24, 3] },
   { id: 'playlists', code: 'Z-06', title: 'Playlists', half: 'zone', x: 60, y: 960, w: 1180, h: 670, rot: -0.4, route: 'playlists',
     hosts: 'Every playlist, a few words each, playable here', tag: [1.5, 33, -7], scroll: true },

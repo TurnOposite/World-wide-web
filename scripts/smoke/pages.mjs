@@ -416,27 +416,29 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
     await b.reload({ waitUntil: 'domcontentloaded' });
     await b.waitForFunction(() => window.radioTower?.player?.onAir, null, { timeout: 15000 });
     check('…and remembered by this browser', (await b.evaluate(() => window.radioTower.client.channel)) === target);
-    // The lane select (MB-02): every lane a card with its emblem and its own accent; ▼ tunes to the next lane on air.
+    // The lane select (MB-02): every lane a key with its own accent — since 2026-12-15 the names on the receiver's
+    // scale, the long preset keys under it gone (Ortis: « those can be removed for sure ») — and › tunes to the next one.
     await b.waitForSelector('#anDial [data-cycle="1"]', { timeout: 8000 }).catch(() => {});
-    const lanes = await b.evaluate(() => ({ cards: document.querySelectorAll('#anDial .ch').length, emblems: document.querySelectorAll('#anDial .ch .ch-emblem svg').length,
-      accents: new Set([...document.querySelectorAll('#anDial .ch')].map((c) => c.style.getPropertyValue('--lane'))).size }));
+    const lanes = await b.evaluate(() => ({ cards: document.querySelectorAll('#anDial .rx-st[data-ch]').length, emblems: document.querySelectorAll('#anDial .rx-st[data-ch]').length,
+      keys: document.querySelectorAll('#anDial .rx-keys').length,
+      accents: new Set([...document.querySelectorAll('#anDial .rx-st[data-ch]')].map((c) => c.style.getPropertyValue('--k'))).size }));
     const laneBefore = await b.evaluate(() => window.radioTower.client.channel);
     await b.click('#anDial [data-cycle="1"]');
     await b.waitForFunction((ch) => window.radioTower.client.channel !== ch, laneBefore, { timeout: 8000 }).catch(() => {});
     await b.waitForTimeout(300);
-    const laneAfter = await b.evaluate(() => ({ ch: window.radioTower.client.channel, on: document.querySelector('#anDial .ch.on')?.dataset.ch }));
-    check('the streams as a lane select (MB-02): each lane its emblem and its own accent, and ▼ tunes to the next one on air',
-      lanes.cards >= 2 && lanes.emblems === lanes.cards && lanes.accents === lanes.cards && laneAfter.ch !== laneBefore && laneAfter.on === laneAfter.ch, JSON.stringify({ lanes, laneBefore, laneAfter }));
+    const laneAfter = await b.evaluate(() => ({ ch: window.radioTower.client.channel, on: document.querySelector('#anDial .rx-st.on')?.dataset.ch }));
+    check('the streams as a lane select (MB-02): each lane a key on the scale in its own accent, no preset keys under it, and › tunes to the next one on air',
+      lanes.cards >= 2 && lanes.keys === 0 && lanes.accents === lanes.cards && laneAfter.ch !== laneBefore && laneAfter.on === laneAfter.ch, JSON.stringify({ lanes, laneBefore, laneAfter }));
     // The radio set (2026-12-06, Ortis: « the face plate, with the doorknob and 3 longer buttons below … and a tall and thin
     // space on the side of it all of the antenna »): the display's needle, the knob and the mast's lit ring all point at
     // the stream you hear; a ring of the mast tunes like its key.
     const set = () => b.evaluate(() => {
       const d = document.querySelector('#anDial');
-      const keys = [...d.querySelectorAll('.rx-keys button[data-ch]')];
+      const keys = [...d.querySelectorAll('.rx-st[data-ch]')];
       const i = keys.findIndex((k) => k.getAttribute('aria-pressed') === 'true');
       return { ch: window.radioTower.client.channel, key: keys[i]?.dataset.ch, i, n: keys.length, at: Number(d.style.getPropertyValue('--at')), a: parseFloat(d.style.getPropertyValue('--a')),
         lit: [...document.querySelectorAll('#anMast .mast-ring.on')].map((r) => r.dataset.tune), rings: document.querySelectorAll('#anMast .mast-ring').length,
-        knob: Boolean(d.querySelector('button[data-knob]')), lcd: d.querySelector('.rx-lcd b')?.textContent || '', name: keys[i]?.querySelector('.ch-name')?.textContent || '' };
+        knob: Boolean(d.querySelector('button[data-knob]')), lcd: d.querySelector('.rx-lcd b')?.textContent || '', name: keys[i]?.textContent || '' };
     });
     const points = (r) => r.key === r.ch && Math.abs(r.at - (r.i + 0.5) / r.n) < 0.002 && Math.abs(r.a - (r.n > 1 ? -60 + (120 * r.i) / (r.n - 1) : 0)) < 0.01
       && r.lit.length === 1 && r.lit[0] === r.ch && r.knob && r.lcd.length > 0 && r.name.includes(r.lcd);
