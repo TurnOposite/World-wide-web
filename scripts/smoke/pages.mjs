@@ -893,6 +893,8 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
     edit.clips === 5 && edit.off === 5 && edit.on === '1' && edit.offline === 'Media offline' && edit.bin === 5 && edit.tc === '00:00:00:00', JSON.stringify(edit));
   await a.keyboard.press('Escape');
   await a.waitForFunction(() => !document.querySelector('dialog.pj-edit'), null, { timeout: 3000 }).catch(() => {});
+  const whole = await a.evaluate(() => { const t = document.getElementById('pjTicket'); return { torn: t?.classList.contains('torn'), stub: t ? getComputedStyle(t.querySelector('.pj-stub-tear')).opacity : null }; });
+  check('…closed, the ticket is whole again, ready to tear for the same film', whole.torn === false && whole.stub === '1', JSON.stringify(whole));
 
   // The photos keep their room and address, without a tab (Ortis: one day on the world map).
   await a.evaluate(() => window.radioTower.router.go('portfolio/photos'));

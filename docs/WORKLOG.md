@@ -4653,3 +4653,7 @@ It was not: the booth broadcasts no look (`station/control.json`, `look: null`),
   world the Archive's window is narrower than the screen, and the slates ran 34 px past the shelf on each side (now
   sized by the set's own width, a container query; the smoke checks no row overflows); a film not on the server
   answered with the site's page (now a 404).
+- **The films are on the tower**: re-encoded on the laptop (veryfast, CRF 21, 1080p; 58–105 MB each, 398 MB in all) and put
+  in `/srv/radio/videos/whos-in-my-food/` (radiotower, 644); each answers by ranges as video/mp4. Live in a browser:
+  episode 3 picked, the ticket torn, the film playing in the edit with all five lengths on the timeline (12:02).
+  Last polish: closing the edit makes the ticket whole again (it stayed torn).

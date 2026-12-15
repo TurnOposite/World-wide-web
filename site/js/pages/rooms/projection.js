@@ -187,7 +187,11 @@ export async function mount(root, ctx) {
     if (!picked || !picked.episode.file) return;
     const s = picked;
     const slate = root.querySelector(`.pj-slate.up`);
-    const go = () => openEdit(s.project, s.project.episodes.indexOf(s.episode), { origin, cleanups });
+    // Back from the edit, the ticket is whole again: the same film can be watched again without picking its slate.
+    const go = () => {
+      const dlg = openEdit(s.project, s.project.episodes.indexOf(s.episode), { origin, cleanups });
+      dlg?.addEventListener('close', () => { if (root.isConnected) { unripTicket($('pjTicket')); $('pjTear')?.focus({ preventScroll: true }); } });
+    };
     if (still()) { go(); return; }
     const t = $('pjTicket');
     if (t.classList.contains('torn')) return;
