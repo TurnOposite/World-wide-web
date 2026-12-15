@@ -4720,3 +4720,15 @@ over; the slate claps at 330 ms; the edit opens at 720 ms (`RIP` in projection.j
 second step (the clothes as a coloured pressing of the record) is gone: one step for the character, with their outfits
 beside the record as the character wearing each (a card per outfit, named), the label in the outfit's colour; then the
 name. Kept on its own branch (`claude/turntable-v2`) for him to see before it goes out; the live site keeps the select it has.
+
+**Addendum, 2026-12-15 (22:00).** Ortis: « I don't think there will be changes for the radio in the next few weeks. So make
+sure it's all live now. » The turntable's second pass goes out with the rest instead of waiting on its own branch.
+
+## 2026-12-15 — « someone tuned in » says the stream and the song
+
+Ortis: « the type of device, the country, the stream, and the song, all on the same notify thing on my phone … connect to
+that one notification address we already put up ». The same ntfy topic (TELEGRAPH_NOTIFY_URL), the same once-a-minute
+batching. The title stays « A Mac just connected from France »; the body says `Stream: <its label>` (Everything when no
+channel was asked for) and `Song: <title> — <artist>`, the track on air on that stream at the poll that started the
+listening, then how many are listening. Several at once: one line each (device, country, stream, song), at most five.
+The song is the one playing as they tuned in, not followed afterwards: one notification per tune-in, as before.

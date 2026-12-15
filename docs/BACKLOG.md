@@ -85,11 +85,11 @@ the notification setup that we already have ».
 
 | # | What | State | Needs |
 |---|---|---|---|
-| ~~R5~~ | The listener log, and the notification with the country in its title (« A Mac just connected from France ») | **Fired 2026-12-15** (fc55a13); DB-IP's table loaded on the tower (366,755 ranges) | — |
+| ~~R5~~ | The listener log, and the notification with the country in its title (« A Mac just connected from France »); then the stream and the song under it (« the type of device, the country, the stream, and the song, all on the same notify thing ») | Fired 2026-12-15 (fc55a13); the stream and song with the next fire. DB-IP's table loaded on the tower (366,755 ranges) | — |
 | L5 | The sonar on Ondes; the pier for a listener with a character; both open the album's crate, its own cover (embedded in the files: 306 of the 322 albums on the tower have one) | Built, smoke green | « fire » |
 | L6 | Downloads straight from the tower: a track, or the album as one zip (`server/lib/downloads.js`) — for what `collections/collection.json` `music.downloads.allow` names. The list is empty: the library is other artists' albums, which the radio plays but does not hand out (DECISIONS 2026-12-15). The rest keep « Find it on Bandcamp » | Built, smoke green | « fire »; **which albums go on the list** (his own; free or Creative Commons releases) |
 | V1 | The Archive's Projection: the slates, the ticket ripped (the stub comes away ragged, the slate snaps, the edit opens), the edit window | Built, smoke green | « fire »; the episodes uploaded (encoding on the laptop, 2026-12-15); the parody's file |
-| L7 | The turntable, second pass: one step for the character with their outfits beside the record (the character in each), then the name | Built on `claude/turntable-v2`, **not in the fire** | his look at it |
+| L7 | The turntable, second pass: one step for the character with their outfits beside the record (the character in each), then the name | Built; **fired with the rest at his word** (« make sure it's all live now ») | — |
 
 ## New on 2026-12-15 — before posting the link
 

@@ -4639,3 +4639,8 @@ It was not: the booth broadcasts no look (`station/control.json`, `look: null`),
 - **The films**: ffmpeg installed on the laptop (winget, Gyan.FFmpeg 9.1, his user only); the five episodes re-encoded
   to 1080p H.264 into `Radio Tower\videos\whos-in-my-food\` (`Claude outputs\check-2026-12-14\srv\encode-wimf.ps1`;
   the originals untouched; Episode 1 from « Episode 1-The Newcomers.mp4 », the later of the two exports).
+- **22:00, his word** (« make sure it's all live now »): the turntable's second pass joins the fire; the « someone
+  tuned in » notification gains the stream and the song (`listenSummary`, the /station route works them out from the
+  stream asked for and its track on air). `npm test` 610/610; smoke pages, world, phone, dist, tower: 242 checks, all
+  green. The films: the encode restarted detached and below normal priority (the first run died with the laptop's link
+  to Claude), `upload-wimf.ps1` waiting on it to put them in `/srv/radio/videos/whos-in-my-food/`.
