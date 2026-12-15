@@ -54,7 +54,7 @@ const OPEN = [
 const KEYED = [
   'POST /key', 'POST /queue/reorder', 'POST /queue/clear',
   'POST /telegraph/subscribe', 'POST /telegraph/remove', 'GET /telegraph/log', 'POST /telegraph/restore', 'POST /telegraph/unmute',
-  'GET /status', 'POST /rescan', 'GET /library/manifest', 'PUT /library/file',
+  'GET /status', 'GET /audience', 'GET /audience/log', 'POST /rescan', 'GET /library/manifest', 'PUT /library/file',
 ];
 
 /** Every route the app's /api router answers, as « METHOD /path ». */

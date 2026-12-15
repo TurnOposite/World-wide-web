@@ -16,6 +16,8 @@ import { ChannelSet, DEFAULT_CHANNEL_SPEC, streamSelection, withStreams, withTem
 import { DailyStation, DEFAULT_PROGRAMME, withPace } from './lib/programme.js';
 import fs from 'node:fs';
 import { Listeners } from './lib/listeners.js';
+import { Audience } from './lib/audience.js';
+import { GeoIP } from './lib/geoip.js';
 import { RateLimiter, rateLimit, isLoopback } from './lib/ratelimit.js';
 import { apiRouter } from './routes/api.js';
 import { Collections, isPrivatePath } from './lib/collections.js';
@@ -114,6 +116,14 @@ const listenAlert = config.telegraphNotifyUrl && config.listenNotify
   ? new ListenAlert({ ntfyUrl: config.telegraphNotifyUrl, siteUrl: config.publicSite, gapMs: config.telegraphNotifyGapSeconds * 1000, ttlMs: config.listenerTtlMs, cooldownMs: config.listenNotifyCooldownMinutes * 60_000 })
   : null;
 
+// Who listens, from where and when (server/lib/audience.js): a session per device that plays, one line each in the
+// log; the country from the address, looked up here (server/lib/geoip.js) and the address dropped.
+const geo = config.audience && config.geoip ? new GeoIP({ file: config.geoipFile }) : null;
+geo?.ensure({ download: false });
+const audience = config.audience
+  ? new Audience({ file: config.audienceLog, geo, ttlMs: config.listenerTtlMs, saltFile: config.audienceLog ? path.join(path.dirname(config.audienceLog), 'audience-salt') : null })
+  : null;
+
 // Replies from the phone (server/lib/reply.js): what is published on TELEGRAPH_REPLY_URL goes on the line as the
 // station's own, under the name and picture of the station's last message there. The station's words notify nobody.
 function replyToLine(text) {
@@ -203,7 +213,7 @@ export function createApp({ now } = {}) {
     const limiter = new RateLimiter({ capacity: config.rateBurst, refillPerSec: config.ratePerSecond > 0 ? config.ratePerSecond : 5, now });
     app.use('/api', rateLimit(limiter, { skip: (req) => isLoopback(req.ip) }));
   }
-  app.use('/api', apiRouter({ station, listeners, config, state, rescan, collections, channels, telegraph, notifier, listenAlert, now }));
+  app.use('/api', apiRouter({ station, listeners, config, state, rescan, collections, channels, telegraph, notifier, listenAlert, audience, geo, now }));
 
   // The files behind the University / Photos / Crates pages. Read-only, and
   // narrower than express.static on its own: `_review/` and `_incoming/` are
@@ -274,7 +284,7 @@ export function createApp({ now } = {}) {
   return app;
 }
 
-export { station, channels, listeners, state, rescan, collections, telegraph, notifier, listenAlert, reply, replyToLine };
+export { station, channels, listeners, state, rescan, collections, telegraph, notifier, listenAlert, audience, geo, reply, replyToLine };
 
 // A manually-built `file://${resolved}` string does not percent-encode the
 // path, but import.meta.url always does — so this comparison silently failed
@@ -313,6 +323,14 @@ if (isMain) {
   // Only a running tower listens to the reply topic: a test that imports this module opens no stream.
   reply?.start();
 
+  // The country table: fetched now if missing or past a month old, and looked at again each day. The sessions
+  // that went quiet are closed (written) each minute.
+  if (geo) {
+    geo.ensure();
+    setInterval(() => geo.ensure(), 86400_000).unref();
+  }
+  if (audience) setInterval(() => audience.sweep(), 60_000).unref();
+
   if (config.autoRescanMinutes > 0) {
     setInterval(() => {
       rescan().catch((err) => console.error('[library] rescan failed:', err.message));
@@ -321,6 +339,8 @@ if (isMain) {
 
   const shutdown = (signal) => {
     console.log(`\n[${signal}] going off air...`);
+    // A restart (fire, the nightly update) must not lose the sessions under way: each ends where it was last heard.
+    try { audience?.flush(); } catch (err) { console.warn(`[audience] ${err.message}`); }
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 5000).unref();
   };

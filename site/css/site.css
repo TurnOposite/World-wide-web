@@ -1139,6 +1139,8 @@ h1.echo-name{font-size:clamp(64px,12.5cqw,140px)}
 /* Behind the key, on a tower: Music (the desk as it was), Line (the telegraph line's log), Status. Rows, not
    tables: it is read on a phone. Everything a stranger typed is text, set by textContent (ui/line-admin.js). */
 .booth-tabs{margin-bottom:16px}
+/* Four sides since « Listeners » (2026-12-15): on a phone the names tighten so the switch stays inside the window. */
+@media (max-width:560px){.booth-tabs,.aud-periods{display:flex;flex-wrap:wrap}.booth-tabs button,.aud-periods button{flex:1 1 auto;padding:8px 7px;letter-spacing:.04em;font-size:11px}}
 .booth-side{min-width:0}
 .la-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;align-items:end;margin-top:12px}
 .la-filters label{display:grid;gap:4px;font-size:12px;color:var(--text-dim);min-width:0}
@@ -1184,6 +1186,24 @@ h1.echo-name{font-size:clamp(64px,12.5cqw,140px)}
 .stat-rows{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line-soft)}
 .stat-rows dt{font:12px var(--mono);color:var(--text-dim);padding-top:2px}
 .stat-rows dd{margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+/* The Booth's « Listeners » side (2026-12-15): the hours of the day as 24 thin bars, one hue (one series: no legend);
+   the busiest hour in the signal colour, each bar's figures in its tooltip and its label. */
+.aud-periods{margin:6px 0 4px}
+.aud-hours{margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line-soft)}
+.aud-hours figcaption{font:12px var(--mono);color:var(--text-dim);margin-bottom:10px}
+.aud-bars{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:120px}
+.aud-bars li{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;outline-offset:2px;cursor:default}
+.aud-bar{display:block;height:calc(var(--h,0) * 100px);min-height:2px;border-radius:4px 4px 0 0;background:var(--ink);opacity:.85}
+.aud-bar.top{background:var(--signal);opacity:1}
+.aud-bars li:hover .aud-bar,.aud-bars li:focus-visible .aud-bar{opacity:1;box-shadow:0 0 0 2px var(--bg-raise)}
+.aud-bars small{font:10px var(--mono);color:var(--text-faint);text-align:center;height:14px;margin-top:4px}
+.aud-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
+.aud-table caption{text-align:left;font:12px var(--mono);color:var(--text-dim);padding-bottom:6px}
+.aud-table th,.aud-table td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line-soft);font-variant-numeric:tabular-nums}
+.aud-table th:first-child,.aud-table td:first-child{text-align:left}
+.aud-table th{font:11px var(--mono);color:var(--text-dim);font-weight:400}
+.aud-foot{margin-top:14px;font-size:12px;color:var(--text-dim)}
+.aud-foot a:not(.btn){color:var(--text-dim)}
 .stat-ok{color:var(--signal)}
 .stat-bad{color:var(--live)}
 @media (max-width:720px){

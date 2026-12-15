@@ -9,6 +9,8 @@ import { resolveTrackPath } from '../lib/library.js';
 import { sendAudio } from '../lib/stream.js';
 import { RateLimiter } from '../lib/ratelimit.js';
 import { LIMITS as TELEGRAPH_LIMITS, historyCsv } from '../lib/telegraph.js';
+import { toCsv } from '../lib/audience.js';
+import { ATTRIBUTION } from '../lib/geoip.js';
 
 /**
  * Stream a request body into `file`, at most `max` bytes. Resolves with the
@@ -58,7 +60,7 @@ function receiveBody(req, file, max) {
  * @param {Function} ctx.rescan
  */
 export function apiRouter(ctx) {
-  const { station, listeners, config, state, collections, channels = null, telegraph = null, notifier = null, listenAlert = null } = ctx;
+  const { station, listeners, config, state, collections, channels = null, telegraph = null, notifier = null, listenAlert = null, audience = null, geo = null } = ctx;
 
   /**
    * Which clock a request is asking about. No `channel` — the tower's
@@ -146,8 +148,14 @@ export function apiRouter(ctx) {
     // the audio plays, `own=1` on the station's own devices. Never in the answer's way.
     if (listenAlert && req.query.device) {
       try {
-        listenAlert.seen(String(req.query.device), { playing: req.query.playing === '1', own: req.query.own === '1', ua: req.get('user-agent') });
+        listenAlert.seen(String(req.query.device), { playing: req.query.playing === '1', own: req.query.own === '1', ua: req.get('user-agent'), country: geo?.country(req.ip) ?? null });
       } catch (err) { console.warn(`[notify] ${err.message}`); }
+    }
+    // Who listens, from where and when (lib/audience.js): the address is looked up for its country and not kept.
+    if (audience && req.query.device) {
+      try {
+        audience.seen({ device: String(req.query.device), playing: req.query.playing === '1', own: req.query.own === '1', ua: req.get('user-agent'), ip: req.ip, stream: req.query.channel || null });
+      } catch (err) { console.warn(`[audience] ${err.message}`); }
     }
 
     // The body is built in lib/payloads.js so the static site's in-browser
@@ -542,6 +550,36 @@ export function apiRouter(ctx) {
         : null,
       notifications: { ortis: Boolean(notifier?.ntfy), listeners: notifier?.push ? notifier.push.size : null, tunedIn: Boolean(listenAlert?.enabled), replies: Boolean(notifier?.replyUrl) },
     });
+  });
+
+  // --- who listens ---------------------------------------------------------
+  // The station's figures (Booth « Listeners », `npm run audience`): sessions, listeners, hours, by country, by hour
+  // of the day (Paris), by device and stream, day by day, and who is on now. Behind the key, like the status.
+  // ?days=1|7|30|365|all (default 7), ?own=1 counts the station's own devices too.
+  router.get('/audience', (req, res) => {
+    if (!requireKey(req, res, { disabledError: 'audience_disabled', disabledDetail: 'Set STATION_KEY to read who listens.' })) return;
+    res.set('Cache-Control', 'no-store');
+    if (!audience) return res.status(404).json({ error: 'audience_off', detail: 'AUDIENCE=0 on this tower.' });
+    const raw = String(req.query.days ?? '7');
+    const days = raw === 'all' ? 'all' : Math.min(3660, Math.max(1, Number.parseInt(raw, 10) || 7));
+    res.json({
+      ok: true,
+      ...audience.stats({ days, includeOwn: req.query.own === '1', timeZone: config.audienceTimeZone || 'Europe/Paris' }),
+      countriesFrom: geo ? { ...ATTRIBUTION, ready: geo.ready, month: geo.month } : null,
+    });
+  });
+
+  // The log itself, every session, for a spreadsheet (?format=csv) or as JSON lines.
+  router.get('/audience/log', (req, res) => {
+    if (!requireKey(req, res, { disabledError: 'audience_disabled', disabledDetail: 'Set STATION_KEY to read who listens.' })) return;
+    res.set('Cache-Control', 'no-store');
+    if (!audience) return res.status(404).json({ error: 'audience_off' });
+    const rows = audience.sessions();
+    if (req.query.format === 'csv') {
+      res.set('Content-Disposition', 'attachment; filename="radio-tower-listeners.csv"');
+      return res.type('text/csv').send(toCsv(rows));
+    }
+    res.json({ ok: true, sessions: rows });
   });
 
   // --- operations ----------------------------------------------------------

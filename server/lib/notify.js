@@ -23,6 +23,7 @@
  * Nothing here can slow or fail a message: sending happens after the line
  * has answered, and every error ends in a single warning.
  */
+import { countryName } from './geoip.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { RateLimiter } from './ratelimit.js';
@@ -201,9 +202,12 @@ export function deviceKind(ua = '') {
 export function listenSummary(items) {
   const now = items.at(-1).playing;
   const tail = `${now} listening now`;
-  if (items.length === 1) return { title: 'Someone tuned in to the tower', body: `${items[0].kind} started listening. ${tail}` };
+  // Where from, since 2026-12-15 (the country of the address, looked up on the tower; null when not known).
+  const where = (i) => (i.country ? ` in ${countryName(i.country)}` : '');
+  if (items.length === 1) return { title: 'Someone tuned in to the tower', body: `${items[0].kind}${where(items[0])} started listening. ${tail}` };
   const kinds = [...new Set(items.map((i) => i.kind.replace(/^An? /, '')))];
-  return { title: `${items.length} devices tuned in to the tower`, body: cut(`${kinds.join(', ')}. ${tail}`, 120) };
+  const places = [...new Set(items.filter((i) => i.country).map((i) => countryName(i.country)))];
+  return { title: `${items.length} devices tuned in to the tower`, body: cut(`${kinds.join(', ')}${places.length ? ` — ${places.join(', ')}` : ''}. ${tail}`, 120) };
 }
 
 /**
@@ -249,7 +253,7 @@ export class ListenAlert {
   }
 
   /** One poll from one device. */
-  seen(id, { playing = false, own = false, ua = '' } = {}) {
+  seen(id, { playing = false, own = false, ua = '', country = null } = {}) {
     if (!this.ntfy || !playing || !id || typeof id !== 'string') return;
     const key = id.slice(0, 64);
     const t = this.now();
@@ -260,7 +264,7 @@ export class ListenAlert {
     const told = this.told.get(key);
     if (told !== undefined && t - told < this.cooldownMs) return;
     this._touch(this.told, key, t);
-    this.batch.add({ kind: deviceKind(ua), playing: this.playing() });
+    this.batch.add({ kind: deviceKind(ua), country, playing: this.playing() });
   }
 
   async _send(items) {

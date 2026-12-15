@@ -466,6 +466,10 @@ class TowerClient extends Emitter {
   /** The tower's own status, for the station (ui/status-panel.js). */
   towerStatus() { return this._getKeyed('/api/status'); }
 
+  /** Who listens, from where and when (ui/audience-panel.js): `q.days` is 1, 7, 30 or all. */
+  audience(q = {}) { return this._getKeyed(`/api/audience?${new URLSearchParams(q)}`); }
+  audienceCsv() { return this._getKeyed('/api/audience/log?format=csv', { text: true }); }
+
   /** The line's log, for the station (ui/line-admin.js): `q` is from, to, q, name, limit, offset. */
   telegraphLog(q = {}) { return this._getKeyed(`/api/telegraph/log?${new URLSearchParams(q)}`); }
   telegraphLogCsv(q = {}) { return this._getKeyed(`/api/telegraph/log?${new URLSearchParams({ ...q, format: 'csv' })}`, { text: true }); }

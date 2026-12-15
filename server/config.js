@@ -85,6 +85,19 @@ export const config = {
   // A listener is considered "tuned in" if it pinged within this window (ms).
   listenerTtlMs: envInt('LISTENER_TTL_MS', 45_000),
 
+  // Who listens, from where and when (server/lib/audience.js, Ortis 2026-12-15): one line per listening session in
+  // AUDIENCE_LOG (beside the library cache; `none` = memory only), no addresses kept. AUDIENCE=0 turns it off.
+  audience: process.env.AUDIENCE !== '0',
+  // The clock the figures are read in (hours of the day, dates): the station's.
+  audienceTimeZone: process.env.AUDIENCE_TZ || 'Europe/Paris',
+  audienceLog: process.env.AUDIENCE_LOG === 'none'
+    ? null
+    : path.resolve(process.env.AUDIENCE_LOG || path.join(path.dirname(process.env.CACHE_FILE || path.join(ROOT, '.cache', 'library.json')), 'audience.jsonl')),
+  // The country table (server/lib/geoip.js): DB-IP's free monthly table, fetched by the tower itself. GEOIP=0: no
+  // countries (and no fetch).
+  geoip: process.env.GEOIP !== '0',
+  geoipFile: path.resolve(process.env.GEOIP_FILE || path.join(path.dirname(process.env.CACHE_FILE || path.join(ROOT, '.cache', 'library.json')), 'geoip-country-v4.csv')),
+
   // Per-address budget on /api (server/lib/ratelimit.js, roadmap #14): a
   // burst of RATE_BURST requests, refilled at RATE_PER_SECOND. Generous —
   // a whole classroom behind one address polls well under it — and aimed

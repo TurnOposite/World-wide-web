@@ -4662,3 +4662,30 @@ push has to land before `from` — if it lands later, move `from` to the next da
 the Booth's: it can put a song back close to itself.
 
 **Revisit if** a tighter window is wanted (hours up to 12), or the one tail case shows up in the weekly warning.
+
+## 2026-12-15 — who listens, from where and when: a session log on the tower, countries from DB-IP's free table
+
+**Context.** Ortis, 2026-12-15, about to post the link: « establish a log of who's listening from where, to start
+getting stats in peak hours » (R5 of 2026-12-14). Nothing recorded it: Caddy has no access log, the tower kept no
+addresses, the « someone tuned in » notification named only the kind of device. Asked what « where » should be,
+he chose the country.
+
+**Decision.** `server/lib/audience.js`: the playing polls the site already sends (`device`, `playing=1`, every
+10–15 s) become sessions — open on the first, closed after the listener TTL (45 s) of quiet, flushed on shutdown —
+one JSON line each in `audience.jsonl` beside the library cache: start, end, minutes, country, device kind,
+stream, a salted hash of the browser id (`who`), and `own` for the station's own devices. No address, no browser
+id, no user agent is written. The country comes from `server/lib/geoip.js`: DB-IP's « IP to Country Lite »
+(CC BY 4.0, monthly, no account), fetched by the tower itself, IPv4 rows only (the tower's sslip.io name is
+IPv4-only), binary search in memory; a test tower or CI never fetches it (`GEOIP=0` in build-test.sh; imported
+towers only read a kept file). Figures (`summarize`, pure): totals, the most at once and when, the hours of the
+day in Paris (average listening and peak), weekdays, countries, devices, streams, days. Read through
+`GET /api/audience?days=` and `GET /api/audience/log?format=csv` (behind the key), the Booth's new « Listeners »
+side, and `npm run audience`. The notification gains « in France ». No new dependency.
+
+**Why not Vercel Web Analytics alone.** It counts page views on the site, not listening: someone who opens the page
+and never presses play counts, someone who listens for two hours counts once. Peak hours of *listening* are only
+known to the tower. Vercel's referrers (which post brought people) remain worth adding; it is a switch in his
+Vercel account.
+
+**Revisit if** the log grows past a few MB a year (then a keep-days setting), DB-IP stops publishing the free
+table (MaxMind GeoLite2 needs an account key), the tower gets an IPv6 name, or he wants a privacy line on the site.

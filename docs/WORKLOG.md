@@ -4606,3 +4606,15 @@ It was not: the booth broadcasts no look (`station/control.json`, `look: null`),
   (372 min), Vic^ *The Hidden Gems of Ambient Drum and Bass* (65 min). The tower: 3,418 → 3,424. **Held for
   him**: « Here it seems ok » (a Clipchamp export) and Spotify's `audio-1783512342427` (no tags) — music or a
   recording?
+
+## 2026-12-15 (afternoon) — the listener log; the accidental photo folder gone (Claude, for Ortis)
+
+- **Who listens, from where and when** (R5, his word « establish a log … stats in peak hours », country chosen):
+  `server/lib/audience.js` + `server/lib/geoip.js` (DECISIONS 2026-12-15), `/api/audience` and
+  `/api/audience/log` behind the key, the Booth's « Listeners » side (`site/js/ui/audience-panel.js`: rows, 24 hour
+  bars, the days, the CSV), `npm run audience`, « An iPhone in France started listening », `docs/AUDIENCE.md`.
+  Tests: `tests/audience.test.js` (7), `tests/audience-route.test.js`, two routes placed as keyed; `npm test`
+  598/598; the smoke's tower part 49/49 (two new checks, the phone's Booth tabs now wrap on four sides).
+- **The accidental folder**: `Documents\iPhone\iPhone readable copy 2026-12-15` (16,965 links to photos already
+  sorted on 4 November, made at 02:12 by re-running the old photo script by mistake) deleted at his word; 1.4 GB
+  back. The November copy and `_phone-media` untouched.

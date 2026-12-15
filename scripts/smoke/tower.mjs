@@ -472,7 +472,7 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
     });
     await la.waitForFunction(() => [...document.querySelectorAll('.la-row .la-text')].some((x) => x.textContent.startsWith('selftest')), null, { timeout: 8000 }).catch(() => {});
     const laRow = await rowOf();
-    check('the Booth on a tower, unlocked: « Line » and « Status » sides beside Music, each built only when opened', sidesBefore.tabs.join() === 'music,line,status' && sidesBefore.music && sidesBefore.line === true && !sidesBefore.built && Boolean(laRow), JSON.stringify({ ...sidesBefore, row: Boolean(laRow) }));
+    check('the Booth on a tower, unlocked: « Line », « Listeners » and « Status » sides beside Music, each built only when opened', sidesBefore.tabs.join() === 'music,line,listeners,status' && sidesBefore.music && sidesBefore.line === true && !sidesBefore.built && Boolean(laRow), JSON.stringify({ ...sidesBefore, row: Boolean(laRow) }));
     check('…the log shows the message with more than the room is told — the track on air, a sender tag — as text, by day',
       Boolean(laRow) && laRow.chip === 'on the line' && /on air: \S/.test(laRow.meta || '') && /sender #[\w-]{6}/.test(laRow.meta || '') && laRow.name === 'Self <b>test</b>' && laRow.markup === 0 && Boolean(laRow.day)
       && laRow.acts.join() === 'remove,mute', JSON.stringify(laRow));
@@ -514,6 +514,14 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
       return { rows: document.querySelectorAll('.la-row').length, doc: document.documentElement.scrollWidth - document.documentElement.clientWidth, box: box ? box.scrollWidth - box.clientWidth : null, wide: side ? Math.round(side.width) : null };
     });
     check('on a 390 px phone the line\'s log fits: rows, nothing off the side', lpFit.rows >= 1 && lpFit.doc <= 1 && (lpFit.box === null || lpFit.box <= 1) && lpFit.wide <= 390, JSON.stringify(lpFit));
+    await lp.evaluate(() => document.querySelector('#bTabs [data-tab="listeners"]')?.click());
+    await lp.waitForFunction(() => document.querySelectorAll('#audBars li').length === 24, null, { timeout: 8000 }).catch(() => {});
+    const lpAud = await lp.evaluate(() => {
+      const box = document.querySelector('.aud')?.closest('.w-box');
+      const tabs = document.getElementById('bTabs')?.getBoundingClientRect();
+      return { bars: document.querySelectorAll('#audBars li').length, doc: document.documentElement.scrollWidth - document.documentElement.clientWidth, box: box ? box.scrollWidth - box.clientWidth : null, tabs: tabs ? Math.round(tabs.right) : null };
+    });
+    check('…and the « Listeners » side too: the four sides\' switch and the 24 bars inside a 390 px phone', lpAud.bars === 24 && lpAud.doc <= 1 && (lpAud.box === null || lpAud.box <= 1) && lpAud.tabs <= 390, JSON.stringify(lpAud));
     await lpctx.close();
 
     // The Booth's « Status » side: GitHub, the site and the tower each asked for its commit, and the tower's
@@ -545,6 +553,21 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
       && ghAsked.some((u) => /\/commits\/main$/.test(u)), JSON.stringify(sp));
     // The dev server's config.json carries no commit (only a build stamps one), so two agree and one is unknown: that is not « in step ».
     check('…three lamps, GitHub · Site · Tower, and it does not say « in step » while one of the three is unknown', /^GitHub and the tower on [0-9a-f]{7}; commit not known for the site\.$/.test(sp.say) && sp.lamps.join() === 'GitHub:stat-ok,Site:stat-unknown,Tower:stat-ok', JSON.stringify({ say: sp.say, lamps: sp.lamps }));
+    // The « Listeners » side (2026-12-15): who listens, from where and when — the figures as text, 24 bars for the hours of the day.
+    await la.click('#bTabs [data-tab="listeners"]').catch(() => {});
+    await la.waitForFunction(() => /Read at/.test(document.getElementById('audState')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
+    const au = await la.evaluate(() => ({
+      shown: !document.getElementById('bSideListeners').hidden && document.getElementById('bSideStatus').hidden,
+      rows: Object.fromEntries([...document.querySelectorAll('#audRows dt')].map((dt) => [dt.textContent, dt.nextElementSibling?.textContent || ''])),
+      bars: document.querySelectorAll('#audBars li').length,
+      labelled: [...document.querySelectorAll('#audBars li')].every((li) => /^\d\d:00–\d\d:00: [\d.]+ listening on average/.test(li.getAttribute('aria-label') || '')),
+      periods: [...document.querySelectorAll('#audPeriods [data-days]')].map((b) => `${b.dataset.days}:${b.getAttribute('aria-pressed')}`).join(),
+      state: document.getElementById('audState')?.textContent || '',
+      markup: document.querySelectorAll('#audRows dd *').length,
+    }));
+    check('the Booth\'s « Listeners » side: who is on now, what was listened, 24 labelled bars for the hours of the day, four periods — read from the tower with the key',
+      au.shown && au.bars === 24 && au.labelled && au.markup === 0 && /^(nobody listening right now|\d+ listeners? — )/.test(au.rows.Now || '') && 'Listened' in au.rows
+      && au.periods === '1:false,7:true,30:false,all:false' && /^Read at /.test(au.state), JSON.stringify(au));
     await la.close();
 
     // Not watched for console errors: the browser logs the tower's 401 itself.

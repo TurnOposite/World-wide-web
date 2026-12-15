@@ -87,7 +87,7 @@ the Atlas for now ».
 | V1 | **A shelf in the Archive for the video projects** (W4): Who's in My Food? as a series (the 5 episodes found 2026-12-15 in `Desktop\University\GJC\who'sin my food\Episodes`, 6.9 GB, to re-encode for the web), the C'est pas sorcier parody, the night-skating report, Echo Chamber, Sounds of Time, Emily in Panam; video from the Oracle server. The first mock (a plain shelf) « needs more sauce … more fun to interact with » | Round 2 of the mock | M + uploads | the parody's file and title (not found on the laptop), the others' files |
 | A7 | **The Atlas as an investigation** (W5): a case board — places as clues on a red thread, chapters | **Set aside 2026-12-15** (« forget about the atlas for now »; « needs more sauce ») | L | the story, later |
 | R4 | **Rename Globe Trotter → Radio Wave** — scoped 2026-12-14; « we'll do the renaming later » | Later | S | the new address; 10 min in Vercel |
-| R5 | **Where listeners are from**: nothing records it; Vercel Web Analytics proposed | Waiting | S | his yes |
+| ~~R5~~ | **Where listeners are from** — « establish a log of who's listening from where … stats in peak hours » (2026-12-15), by country | **Built 2026-12-15**: the tower's session log, the Booth's « Listeners », `npm run audience` (`docs/AUDIENCE.md`). Left, his call: a privacy line on the site; Vercel Web Analytics for page visits and referrers | S | — |
 
 ## New on 2026-12-06 — the Antenna as a radio set
 
