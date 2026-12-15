@@ -615,6 +615,10 @@
         "cover": "music/covers/orre-region.jpg",
         "note": "silph skyline's Pokémon Colosseum reworks."
       }
-    ]
+    ],
+    "downloads": {
+      "about": "What the Crates offer to download straight from the tower (server/lib/downloads.js). Only music that may be shared: Ortis's own, and albums whose artists allow it (a free or Creative Commons release). A rule is { \"artist\": \"…\" } for all of an artist's tracks, or { \"artist\": \"…\", \"album\": \"…\" } for one album. Nothing listed: no download button, the « Find it on Bandcamp » link instead.",
+      "allow": []
+    }
   }
 }

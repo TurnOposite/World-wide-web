@@ -4689,3 +4689,34 @@ Vercel account.
 
 **Revisit if** the log grows past a few MB a year (then a keep-days setting), DB-IP stops publishing the free
 table (MaxMind GeoLite2 needs an account key), the tower gets an IPv6 name, or he wants a privacy line on the site.
+
+## 2026-12-15 — downloads from the Crates: straight from the tower, for what may be shared
+
+**Context.** Ortis, 2026-12-15 (21:17), on the crate's « Buy & download on Bandcamp »: « it's not buy and download from
+Bandcamp that I want … since I have the MP3 file playing on there already, built in the website, can people download it
+directly from there? »
+
+**Decision.** Yes, from the tower itself: `GET /api/track/:id/download` (the file, as « Artist - Title.mp3 ») and
+`GET /api/album/download?ids=…` (the album as one stored zip, `server/lib/downloads.js`: every size and checksum worked out
+before the first byte, so Content-Length is exact and no unzip tool has to guess). The crate desk offers « Download the
+album ↓ » and a ↓ on each row. **What may be downloaded is one list**, `collections/collection.json` `music.downloads.allow`
+(an artist, or an artist and an album), and it starts empty: the library is other artists' records. Playing them on the
+radio is one thing; handing out copies is giving their albums away, which is theirs to decide. The list is for his own
+music and for releases whose artists let them be shared (free or Creative Commons). Everything else keeps « Find it on
+Bandcamp ↗ », which is where those artists sell them. A track not on the list answers 403 `not_downloadable`.
+
+**Revisit if** he names albums whose artists allow sharing (they go on the list), or an artist asks for their music to
+come off it.
+
+## 2026-12-15 — the ticket rips; the turntable's « pressing » step folds into the first
+
+**Projection.** « If you're saying tear it, then you need a tear animation … quickly rip the ticket. And then the thing
+snaps and we launch it. » The ticket is now two pieces on the perforation, each with its half of the notches (the one
+mask over the whole ticket hid anything that left its box: the old « tear » only faded). « Tear »: the stub is pulled
+(110 ms), comes away with a ragged edge matched on the ticket, a few fibres spring from the line, the stub falls turning
+over; the slate claps at 330 ms; the edit opens at 720 ms (`RIP` in projection.js). Reduced motion: the edit at once.
+
+**The turntable.** « I don't know where you're going with the vinyl for the second step. It's not very clear. » The
+second step (the clothes as a coloured pressing of the record) is gone: one step for the character, with their outfits
+beside the record as the character wearing each (a card per outfit, named), the label in the outfit's colour; then the
+name. Kept on its own branch (`claude/turntable-v2`) for him to see before it goes out; the live site keeps the select it has.

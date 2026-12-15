@@ -69,6 +69,28 @@ bottom, but it needs a better UI that manages to integrate that at the top where
 | L5 | **Search in Ondes, linked with Crates**: genres, music, albums, artists, labels — one search, the results opening the crate or album in Crates and back. 2026-12-15, after the first mock: « maybe the searching one can be like a fishing game where you input, the rod goes down in the lake and brings up an album, and you open the page … » | Proposed (a plain search); a fishing version to mock | M–L | `site/js/pages/ondes.js` (the repertoire's search, W2, 2026-12-07), `site/js/pages/rooms/crates.js`; the data the Crates already load |
 | L6 | **Ondes' search at the top**, not the bottom, where there is room — a better layout for it | Not started. « At the bottom » is the repertoire's search built 2026-12-07 evening (`0cd8f79`, below the guide) | S–M, with L5 | `site/js/pages/ondes.js`, its CSS. One mock with variants, he picks |
 
+## 2026-12-15 evening — his round-3 picks, his answers on them, and what is fired
+
+Ortis, 15:59: « go for A1, a mix of P1 and P3 (the slates from P3 with the ticket to play, then it's played through the
+P2 style window) … go for the sonar, with a F1 fishing animation only if the player has selected an avatar … both cases
+will end up on the crate individual album looks and download option ». At 21:17, on what was built: fire B2, B3, the
+iPhone's music and the listener analytics (« yes, it's approved »); « the sonar for searching the crates is good. And the
+little fishing animation is also looking nice »; « it's not buy and download from Bandcamp that I want … since I have the
+MP3 file playing on there already … can people download it directly from there? »; « try to have the album cover instead
+of just a blue square »; the Archive « looking good … if you're saying tear it, then you need a tear animation … quickly
+rip the ticket. And then the thing snaps and we launch it »; on the character select, « I don't know where you're going
+with the vinyl for the second step. It's not very clear. Let's start from the beginning »; the « someone tuned in »
+notification « so that it also tells me where they are listening from, like a Mac just connected from X country … on
+the notification setup that we already have ».
+
+| # | What | State | Needs |
+|---|---|---|---|
+| ~~R5~~ | The listener log, and the notification with the country in its title (« A Mac just connected from France ») | **Fired 2026-12-15** (fc55a13); DB-IP's table loaded on the tower (366,755 ranges) | — |
+| L5 | The sonar on Ondes; the pier for a listener with a character; both open the album's crate, its own cover (embedded in the files: 306 of the 322 albums on the tower have one) | Built, smoke green | « fire » |
+| L6 | Downloads straight from the tower: a track, or the album as one zip (`server/lib/downloads.js`) — for what `collections/collection.json` `music.downloads.allow` names. The list is empty: the library is other artists' albums, which the radio plays but does not hand out (DECISIONS 2026-12-15). The rest keep « Find it on Bandcamp » | Built, smoke green | « fire »; **which albums go on the list** (his own; free or Creative Commons releases) |
+| V1 | The Archive's Projection: the slates, the ticket ripped (the stub comes away ragged, the slate snaps, the edit opens), the edit window | Built, smoke green | « fire »; the episodes uploaded (encoding on the laptop, 2026-12-15); the parody's file |
+| L7 | The turntable, second pass: one step for the character with their outfits beside the record (the character in each), then the name | Built on `claude/turntable-v2`, **not in the fire** | his look at it |
+
 ## New on 2026-12-15 — before posting the link
 
 Ortis, 2026-12-15 (night): « make the character selection in the antenna a bit more clear, because people don't

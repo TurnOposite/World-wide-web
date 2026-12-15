@@ -4618,3 +4618,24 @@ It was not: the booth broadcasts no look (`station/control.json`, `look: null`),
 - **The accidental folder**: `Documents\iPhone\iPhone readable copy 2026-12-15` (16,965 links to photos already
   sorted on 4 November, made at 02:12 by re-running the old photo script by mistake) deleted at his word; 1.4 GB
   back. The November copy and `_phone-media` untouched.
+
+## 2026-12-15 (late) — fired: the listener log; built: downloads, the ticket's rip, the turntable's second pass (Claude, for Ortis)
+
+- **Fired** fc55a13 at his word (« yes, it's approved »): the listener log, and the « someone tuned in » notification
+  with the country in its title (`listenSummary`: « A Mac just connected from France », body « 2 listening now »). On the
+  tower: DB-IP's December table loaded (366,755 IPv4 ranges); a lookup by hand gives GB, US, JM, NL for four known
+  addresses; TELEGRAPH_NOTIFY_URL is set, so it is the same ntfy topic as before. B2, B3 and the six iPhone songs were
+  already live (861cfc9).
+- **Restacked** the round-3 picks on fc55a13 without the turntable: the sonar and the pier, the Projection.
+- **Downloads** (DECISIONS 2026-12-15): `server/lib/downloads.js`, the two routes, `dl: true` on /api/library, the desk's
+  « Download the album ↓ » and per-row ↓, « Find it on Bandcamp ↗ » for the rest. `tests/downloads.test.js` (5: the
+  list, file names, the zip read back and checked, the routes, the desk's offer). The allow list is empty.
+- **Covers**: the purple squares in the first screenshots were the test server's stand-in covers. On the tower, 306 of
+  322 albums carry a cover in their files (checked over /api/library); the sonar, the pier and the crate show it. The
+  16 without one: Glenn Gould's Classique, three silph skyline albums, epiphany.ひらめき, a few loose tracks.
+- **Projection**: the rip (`ripTicket`), the smoke checks it (ragged, moving, fibres, before the edit).
+- **Turntable, second pass** on `claude/turntable-v2` (not fired): two steps, outfits as the character in each.
+- `npm test` 610/610; smoke pages + tower 167 checks, all green.
+- **The films**: ffmpeg installed on the laptop (winget, Gyan.FFmpeg 9.1, his user only); the five episodes re-encoded
+  to 1080p H.264 into `Radio Tower\videos\whos-in-my-food\` (`Claude outputs\check-2026-12-14\srv\encode-wimf.ps1`;
+  the originals untouched; Episode 1 from « Episode 1-The Newcomers.mp4 », the later of the two exports).
