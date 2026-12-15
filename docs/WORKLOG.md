@@ -4644,3 +4644,12 @@ It was not: the booth broadcasts no look (`station/control.json`, `look: null`),
   stream asked for and its track on air). `npm test` 610/610; smoke pages, world, phone, dist, tower: 242 checks, all
   green. The films: the encode restarted detached and below normal priority (the first run died with the laptop's link
   to Claude), `upload-wimf.ps1` waiting on it to put them in `/srv/radio/videos/whos-in-my-food/`.
+- **The last look** (after 5cecd24 went out): from outside, the tower on air, covers on 3,141 of 3,424 songs, no track
+  offered for download, a refused download is 403, the listener log behind the key, every page answering, and the
+  live check (`cloud-live-check.mjs`) all pass; on the tower, no warning or error in 24 h, no restart but the fire's,
+  140 MB of memory, the disk at 40 %, the certificate good to March. Live in a browser: the sonar finds « snowpoint »,
+  reels up the album and the crate shows its cover; the turntable opens on two steps. A test notification through the
+  same ntfy address: « TEST · A Mac just connected from France / Stream: Everything / Song: … ». **Two fixes**: in the
+  world the Archive's window is narrower than the screen, and the slates ran 34 px past the shelf on each side (now
+  sized by the set's own width, a container query; the smoke checks no row overflows); a film not on the server
+  answered with the site's page (now a 404).

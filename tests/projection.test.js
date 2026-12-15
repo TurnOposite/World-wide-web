@@ -58,6 +58,9 @@ test('the tower serves the films under /videos/, with ranges, and nothing else f
   assert.equal(part.status, 206);
   assert.equal((await part.arrayBuffer()).byteLength, 100);
   assert.equal((await tower.get('/videos/notes.txt')).status, 404, 'only video files and stills');
+  const missing = await tower.get('/videos/series/e9.mp4');
+  assert.equal(missing.status, 404, 'a film not on the server: 404, not a page');
+  assert.match(missing.headers.get('content-type') || '', /json/);
   // Sent as written (fetch would tidy the dots away): no climbing out of the folder.
   const raw = (p) => new Promise((resolve) => http.get(`${tower.base}${p}`, (r) => { r.resume(); resolve(r.statusCode); }).on('error', () => resolve(0)));
   assert.equal(await raw('/videos/../package.json'), 404);

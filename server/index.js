@@ -254,6 +254,9 @@ export function createApp({ now } = {}) {
     index: false, dotfiles: 'deny', fallthrough: true, acceptRanges: true,
     setHeaders: (res) => { res.setHeader('Cache-Control', 'public, max-age=604800'); res.setHeader('X-Content-Type-Options', 'nosniff'); },
   }));
+  // A film that is not on the server is a 404, not the site's « not found » page (found 2026-12-15: before the films
+  // were uploaded, /videos/… answered with the site's HTML, which a <video> reads as a broken file).
+  app.use('/videos', (req, res) => res.status(404).json({ error: 'not_found' }));
 
   // The cloud tower serves the whole website, tuned to itself (config.siteDir).
   // The build writes one index.html per route, so plain static serving covers

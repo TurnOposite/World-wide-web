@@ -850,7 +850,7 @@ dialog.map-close.is-up::backdrop{background:rgba(10,8,6,.72);backdrop-filter:blu
    clapperboard per film standing on each, leaning on the wall from its bottom edge (which stays on the shelf).
    The ticket comes up under the shelves. The edit is a <dialog> on <body>: bin, program monitor, timeline.
    ===================================================================== */
-.pj-set{position:relative;padding:26px 18px 20px;border-radius:6px;overflow:hidden;
+.pj-set{position:relative;padding:26px 18px 20px;border-radius:6px;overflow:hidden;container:pjset/inline-size;
   background:radial-gradient(60% 70% at 50% 0,rgba(255,226,170,.16),transparent 70%),repeating-linear-gradient(90deg,#24272c 0 118px,#1f2226 118px 120px),#222529;
   box-shadow:inset 0 0 80px rgba(0,0,0,.65)}
 .pj-shelf{position:relative;margin:0 auto 28px;max-width:760px}
@@ -860,7 +860,7 @@ dialog.map-close.is-up::backdrop{background:rgba(10,8,6,.72);backdrop-filter:blu
 .pj-shelf::before,.pj-shelf::after{content:"";position:absolute;bottom:-22px;width:10px;height:22px;background:linear-gradient(90deg,#3b3f45,#6a6f77,#3b3f45);clip-path:polygon(0 0,100% 0,100% 30%,20% 100%,0 100%)}
 .pj-shelf::before{left:14%}.pj-shelf::after{right:14%}
 
-.pj-slate{position:relative;flex:none;width:196px;padding:0;border:0;background:none;cursor:pointer;color:#f4f2ec;
+.pj-slate{position:relative;flex:0 1 196px;min-width:0;width:196px;padding:0;border:0;background:none;cursor:pointer;color:#f4f2ec;
   transform-origin:50% 100%;transform:rotate(var(--lean,0deg));transition:transform .28s cubic-bezier(.3,1.3,.5,1),filter .2s;filter:drop-shadow(6px 10px 6px rgba(0,0,0,.55))}
 .pj-slate:hover{transform:rotate(var(--lean,0deg)) translateY(-3px)}
 .pj-slate:focus-visible{outline:2px solid #ffd27a;outline-offset:6px}
@@ -911,6 +911,10 @@ dialog.map-close.is-up::backdrop{background:rgba(10,8,6,.72);backdrop-filter:blu
 .pj-fibres i{position:absolute;left:0;width:5px;height:2px;border-radius:1px;background:#f6e3a6;box-shadow:0 0 0 .5px rgba(120,70,20,.35);opacity:0}
 .pj-ticket.offline .pj-stub-tear{cursor:default;background:linear-gradient(#e9e4d6,#cfc8b6);color:#6a5a4a}
 @media (max-width:620px){.pj-row{gap:12px;min-height:0;padding:8px 4px 0}.pj-slate{width:min(148px,44%)}.pj-f{padding:4px 6px}.pj-f b{font-size:13px}.pj-prod b{font-size:13.5px}.pj-shelf{margin-bottom:22px}.pj-set{padding:18px 8px 14px}}
+/* The room sits in a window narrower than the screen in the world (found live 2026-12-15: three slates in a 580 px
+   window ran 34 px past each side). Sized by the set's own width, not the screen's. */
+@container pjset (max-width:680px){.pj-row{gap:14px;padding:0 4px}.pj-board{grid-template-columns:1.2fr 1fr .85fr}.pj-f{padding:4px 7px}.pj-f b{font-size:14px}.pj-prod b{font-size:14.5px}.pj-dir b{font-size:12.5px}}
+@container pjset (max-width:520px){.pj-row{gap:12px;min-height:0;padding:8px 4px 0}.pj-f{padding:4px 5px}.pj-f b{font-size:13px}.pj-prod b{font-size:13.5px}.pj-dir b{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){.pj-slate,.pj-top,.pj-ticket,.pj-stub-tear{transition:none}.pj-fibres{display:none}}
 
 /* The edit: a dark editing window. Its timecode is the editor's own (HH:MM:SS:FF), its offline clips hatched. */

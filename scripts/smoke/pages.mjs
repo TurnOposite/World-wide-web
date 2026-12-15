@@ -866,7 +866,9 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
     const shelves = [...document.querySelectorAll('.pj-shelf')];
     // Every slate stands on its own shelf: its bottom edge within a few pixels of the ledge's top.
     const standing = shelves.every((sh) => { const ledge = sh.querySelector('.pj-ledge').getBoundingClientRect(); return [...sh.querySelectorAll('.pj-slate')].every((b) => Math.abs(b.getBoundingClientRect().bottom - ledge.top) < 8); });
-    return { slates: document.querySelectorAll('.pj-slate').length, shelves: shelves.length, standing, fields: [...document.querySelectorAll('.pj-slate')[0]?.querySelectorAll('.pj-f small') || []].map((x) => x.textContent).join() };
+    // …and inside it: none runs past the shelf's sides, however narrow the window the room sits in (found live).
+    const inside = [...document.querySelectorAll('.pj-row')].every((r) => r.scrollWidth <= r.clientWidth + 1);
+    return { slates: document.querySelectorAll('.pj-slate').length, shelves: shelves.length, standing, inside, fields: [...document.querySelectorAll('.pj-slate')[0]?.querySelectorAll('.pj-f small') || []].map((x) => x.textContent).join() };
   });
   await a.click('.pj-slate[data-k="1"]').catch(() => {});
   await a.waitForSelector('.pj-ticket.in', { timeout: 3000 }).catch(() => {});
@@ -884,7 +886,7 @@ export default async function pages({ check, AXE, axeRun, devServer, dev, browse
   const edit = await a.evaluate(() => ({ clips: document.querySelectorAll('#peV1 .pe-clip').length, off: document.querySelectorAll('#peV1 .pe-clip.off').length, on: document.querySelector('#peV1 .pe-clip.on')?.dataset.i,
     offline: !document.getElementById('peOffline')?.hidden && document.getElementById('peOffline')?.textContent, bin: document.querySelectorAll('#peBin .pe-item').length, tc: document.getElementById('peTc')?.textContent }));
   check('the Archive\'s Projection: a slate per film, each standing on a shelf, PROD · ROLL · SCENE · TAKE · DIR; picked, it lifts and an « Admit one » ticket comes up for it',
-    setUp.slates >= 6 && setUp.shelves >= 2 && setUp.standing && setUp.fields === 'PROD.,ROLL,SCENE,TAKE,DIR.' && ticket.up === '1' && ticket.title === 'Who\'s in My Food?' && ticket.sub === 'Episode 2 · The Moths and the Flame', JSON.stringify({ setUp, ticket }));
+    setUp.slates >= 6 && setUp.shelves >= 2 && setUp.standing && setUp.inside && setUp.fields === 'PROD.,ROLL,SCENE,TAKE,DIR.' && ticket.up === '1' && ticket.title === 'Who\'s in My Food?' && ticket.sub === 'Episode 2 · The Moths and the Flame', JSON.stringify({ setUp, ticket }));
   check('…« Tear » rips it: the stub comes away along the perforation, ragged, with a few fibres, before the edit opens',
     rip.ripped === true && rip.moving && rip.fibres >= 5 && !rip.editYet, JSON.stringify(rip));
   check('…torn, it opens the edit: the series as clips on the timeline, the one picked under the playhead; without a tower, « Media offline »',
