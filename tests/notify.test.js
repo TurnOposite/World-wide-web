@@ -302,8 +302,8 @@ test('« someone tuned in »: the kind of device only, and how many are playing'
   assert.equal(deviceKind(WINDOWS), 'A Windows computer');
   assert.equal(deviceKind('Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile Safari'), 'An Android phone');
   assert.equal(deviceKind(''), 'A device');
-  assert.deepEqual(listenSummary([{ kind: 'An iPhone', playing: 2 }]), { title: 'Someone tuned in to the tower', body: 'An iPhone started listening. 2 listening now' });
-  assert.deepEqual(listenSummary([{ kind: 'An iPhone', playing: 1 }, { kind: 'A Mac', playing: 2 }]), { title: '2 devices tuned in to the tower', body: 'iPhone, Mac. 2 listening now' });
+  assert.deepEqual(listenSummary([{ kind: 'An iPhone', playing: 2 }]), { title: 'An iPhone just connected', body: '2 listening now' });
+  assert.deepEqual(listenSummary([{ kind: 'An iPhone', playing: 1 }, { kind: 'A Mac', playing: 2 }]), { title: '2 devices just connected', body: 'iPhone, Mac. 2 listening now' });
 });
 
 test('« someone tuned in »: told once when another device starts playing — not for the station\'s own, not for an open page, not on resume', async () => {
@@ -317,7 +317,7 @@ test('« someone tuned in »: told once when another device starts playing — n
   assert.equal(posts.length, 0, 'the station\'s own device, and a page open without playing, say nothing');
   a.seen('phone', { playing: true, ua: IPHONE });
   await a.idle();
-  assert.deepEqual(posts, [{ topic: 't', title: 'Someone tuned in to the tower', message: 'An iPhone started listening. 2 listening now', tags: ['headphones'], click: 'https://site.example' }]);
+  assert.deepEqual(posts, [{ topic: 't', title: 'An iPhone just connected', message: '2 listening now', tags: ['headphones'], click: 'https://site.example' }]);
   now.advance(15_000);
   a.seen('phone', { playing: true, ua: IPHONE });
   now.advance(5 * 60_000);
@@ -340,6 +340,6 @@ test('the tower: a phone that starts playing reaches the topic; the Booth\'s own
   assert.equal(got.ntfy.length, 0);
   await tower.get(`/api/station?listener=y&device=phone-${id}&playing=1`, { headers: { 'User-Agent': IPHONE } });
   await tower.mod.listenAlert.idle();
-  assert.deepEqual(got.ntfy.map((r) => [r.json.topic, r.json.title, r.json.message]), [['a-long-random-topic', 'Someone tuned in to the tower', 'An iPhone started listening. 2 listening now']]);
+  assert.deepEqual(got.ntfy.map((r) => [r.json.topic, r.json.title, r.json.message]), [['a-long-random-topic', 'An iPhone just connected', '2 listening now']]);
   assert.equal((await tower.json('/api/status', { headers: { 'x-station-key': KEY } })).notifications.tunedIn, true);
 });

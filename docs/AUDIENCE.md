@@ -11,7 +11,7 @@ Ortis, 2026-12-15: « establish a log of who's listening from where, to start ge
 - **`npm run audience`** prints the same in a terminal (`-- --days 30`, `-- --days all`, `-- --csv out.csv`,
   `-- --json`). It finds the tower and the key where `bot.mjs publish` does (`library/tower.json`), or in
   `TOWER_URL` / `TOWER_KEY`.
-- **The « someone tuned in » notification** now says where from: « An iPhone in France started listening ».
+- **The « someone tuned in » notification** now says where from, in its title: « A Mac just connected from France ».
 
 ## What is counted
 

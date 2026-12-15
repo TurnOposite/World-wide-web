@@ -202,12 +202,13 @@ export function deviceKind(ua = '') {
 export function listenSummary(items) {
   const now = items.at(-1).playing;
   const tail = `${now} listening now`;
-  // Where from, since 2026-12-15 (the country of the address, looked up on the tower; null when not known).
-  const where = (i) => (i.country ? ` in ${countryName(i.country)}` : '');
-  if (items.length === 1) return { title: 'Someone tuned in to the tower', body: `${items[0].kind}${where(items[0])} started listening. ${tail}` };
+  // Where from, since 2026-12-15 (the country of the address, looked up on the tower; null when not known). In the
+  // title, because the title is what a locked phone shows: « A Mac just connected from France » (Ortis's words).
+  const from = (i) => (i.country ? ` from ${countryName(i.country)}` : '');
+  if (items.length === 1) return { title: `${items[0].kind} just connected${from(items[0])}`, body: tail };
   const kinds = [...new Set(items.map((i) => i.kind.replace(/^An? /, '')))];
   const places = [...new Set(items.filter((i) => i.country).map((i) => countryName(i.country)))];
-  return { title: `${items.length} devices tuned in to the tower`, body: cut(`${kinds.join(', ')}${places.length ? ` — ${places.join(', ')}` : ''}. ${tail}`, 120) };
+  return { title: cut(`${items.length} devices just connected${places.length ? ` from ${places.join(', ')}` : ''}`, 80), body: cut(`${kinds.join(', ')}. ${tail}`, 120) };
 }
 
 /**
