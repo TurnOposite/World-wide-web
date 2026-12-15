@@ -38,7 +38,8 @@ const TEMPLATE = `<div class="room-head">
       <p class="meta" id="crateMeta"></p>
       <p class="blurb" id="crateNote"></p>
       <ol class="tracklist" id="crateTracks"></ol>
-      <div class="actions"><a class="btn" href="radio" data-link data-close>Listen live</a> <a class="btn" id="crateOndes" href="ondes" data-link data-close title="Each song of this crate, and when it is on air over the next week">Its week on Ondes →</a></div>
+      <div class="actions"><a class="btn" href="radio" data-link data-close>Listen live</a> <a class="btn" id="crateOndes" href="ondes" data-link data-close title="Each song of this crate, and when it is on air over the next week">Its week on Ondes →</a>
+        <a class="btn crate-get" id="crateGet" href="https://bandcamp.com" target="_blank" rel="noopener" data-external title="The album where its artist sells it: buy it, and download it there">Buy &amp; download on Bandcamp ↗</a></div>
     </div>
   </div>
 </dialog>
@@ -80,6 +81,12 @@ export async function loadLibrary(get, { page = 500, maxPages = 40 } = {}) {
 export function onTower(url, origin) {
   if (!url || !origin || !url.startsWith('/') || url.startsWith('//')) return url;
   return String(origin).replace(/\/$/, '') + url;
+}
+
+/** Bandcamp's own search for an album (« title artist ») — where it can be bought and downloaded. Pure. */
+export function bandcampSearch(words) {
+  const q = String(words ?? '').replace(/\s+/g, ' ').trim();
+  return q ? `https://bandcamp.com/search?q=${encodeURIComponent(q)}&item_type=a` : '';
 }
 
 /** A small steady number from a string: the same sleeve leans the same way on every visit. */
@@ -229,7 +236,25 @@ export async function mount(root, ctx) {
     const toOndes = el.desk.querySelector('#crateOndes');
     toOndes.hidden = c.album === LOOSE;
     toOndes.href = `ondes?q=${encodeURIComponent(c.title)}`;
+    // The download (Ortis, 2026-12-15: « the crate individual album looks and download option »): where the artist
+    // sells it. The station plays his library; handing out copies of other artists' albums from the site would be
+    // giving their music away. Bandcamp's own search finds the album; a crate of loose tracks searches its artist.
+    const get = el.desk.querySelector('#crateGet');
+    get.href = bandcampSearch(c.album === LOOSE ? c.tracks[0]?.artist : `${c.title} ${c.artist}`);
+    get.hidden = !get.href;
     if (!el.desk.open) el.desk.showModal();
+  }
+
+  /** Opened from the sonar (ui/sonar.js): `?track=<id>` opens the crate that holds that song, and shows its sleeve. */
+  function openFromAddress() {
+    const id = new URLSearchParams(location.search).get('track');
+    if (!id) return;
+    const c = crates.find((x) => x.tracks.some((t) => t.id === id));
+    if (!c) return;
+    const sleeve = el.cats.querySelector(`.sleeve[data-id="${CSS.escape(c.id)}"]`);
+    sleeve?.classList.add('found');
+    sleeve?.scrollIntoView?.({ block: 'center', inline: 'center' });
+    openCrate(c.id);
   }
 
   async function loadSchedule() {
@@ -258,6 +283,10 @@ export async function mount(root, ctx) {
     el.desk.addEventListener('click', (e) => {
       if (e.target === el.desk || e.target.closest('[data-close]')) el.desk.close();
     });
+    // Closing the desk opened by the sonar leaves the address of the room, not of that crate.
+    el.desk.addEventListener('close', () => {
+      if (new URLSearchParams(location.search).has('track')) history.replaceState(history.state, '', location.pathname + location.hash);
+    });
   }
 
   await (async function boot() {
@@ -270,6 +299,7 @@ export async function mount(root, ctx) {
       ]);
       crates = buildCrates(lib, col.music?.crates || []);
       render(col.music);
+      openFromAddress();
       // The programme moves; keep the "next" times honest without a reload.
       const timer = setInterval(async () => {
         try {

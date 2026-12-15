@@ -155,6 +155,8 @@ export function repertoirePayload(station, { now, days, tracks = station.tracks 
       genre: t.genreSlug || null,
       bpm: Number.isFinite(t.bpm) ? Math.round(t.bpm) : null,
       duration: t.duration,
+      // The sonar's catch shows the album's cover only when there is one to ask for (ui/sonar.js).
+      hasArt: Boolean(t.hasArt),
       airs: a ? a.at : [],
       plays: a ? a.plays : 0,
     };

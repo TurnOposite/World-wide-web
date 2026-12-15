@@ -835,3 +835,6 @@ dialog.map-close.is-up::backdrop{background:rgba(10,8,6,.72);backdrop-filter:blu
   .room .shelf .book.mirror .spine{background:linear-gradient(90deg,transparent 14px,#3a4248 14px 15px,transparent 15px calc(100% - 15px),#3a4248 calc(100% - 15px) calc(100% - 14px),transparent calc(100% - 14px)),linear-gradient(180deg,#4f585e 0%,#e9eef1 28%,#b5bfc6 52%,#f5f8f9 66%,#4a5258 100%)}
   .room .shelf-label{left:6px;right:6px;overflow:hidden;text-overflow:ellipsis;font-size:9.5px}
 }
+/* A crate opened from the sonar (ui/sonar.js): its sleeve stays lit in the rack after the desk closes. */
+.room .sleeve.found .sleeve-art{box-shadow:0 0 0 3px #2fdc8a,0 0 22px rgba(47,220,138,.45)}
+.room .crate-desk .crate-get{border-color:#1da0c3}

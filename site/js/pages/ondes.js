@@ -18,6 +18,7 @@
 import { esc, fmt, clock, artistOf } from '../ui/util.js';
 import { ONDES_LABEL } from '../labels.js';
 import { Repertoire } from '../ui/repertoire.js';
+import { Sonar } from '../ui/sonar.js';
 
 export const title = ONDES_LABEL;
 
@@ -42,6 +43,8 @@ export function mount(root, ctx) {
       <span class="echo-left" id="eLeft"></span>
       <a class="btn small" href="radio" data-link>Radio →</a>
     </p>
+
+    <section class="panel ondes-sonar" id="eSonar" aria-labelledby="snH"></section>
 
     <section class="ondes" aria-label="${ONDES_LABEL}">
       <div class="panel"><h2>Up next</h2><ol class="tracklist" id="eNext"></ol></div>
@@ -112,6 +115,8 @@ export function mount(root, ctx) {
     for (const li of root.querySelectorAll('#eNext li[data-id], #eGuide li[data-id]')) li.classList.toggle('hit', rep.lights(li.dataset.id));
   };
   const rep = new Repertoire({ root: $('eRep'), client, onChange: light });
+  // The search, as a sonar (2026-12-15): an echo reeled up opens its album in the Archive's Crates.
+  const sonar = new Sonar({ root: $('eSonar'), client, router: ctx.router });
 
   player.addEventListener('station', paintStation);
   player.addEventListener('tick', onTick);
@@ -130,6 +135,7 @@ export function mount(root, ctx) {
     offCh?.();
     offRep?.();
     rep.destroy();
+    sonar.destroy();
     player.removeEventListener('station', paintStation);
     player.removeEventListener('tick', onTick);
   };

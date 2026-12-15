@@ -218,6 +218,35 @@ export default async function tower({ towerUrl, check, dev, browser, errors, wat
     check('…another listener, who has not joined, reads it too', heard);
     await t2.context().close();
 
+    // The sonar (2026-12-15): a word pings the library; an echo reeled up opens its album in the Archive's Crates —
+    // surfaced for a listener with no character, fished from the pier for one who has one — with the way to buy it.
+    for (const fisher of [false, true]) {
+      const sctx = await browser.newContext();
+      if (fisher) await sctx.addInitScript(() => { try { localStorage.setItem('gt.telegraph.me', JSON.stringify({ name: 'Angler', icon: 'cast.driver.1' })); } catch { /* none */ } });
+      const sp = await sctx.newPage();
+      watch(sp, `tower, sonar${fisher ? ', pier' : ''}`);
+      await sp.goto(`${dev}ondes?tower=${encodeURIComponent(towerUrl)}`, { waitUntil: 'domcontentloaded' });
+      await sp.waitForSelector('#snQ', { timeout: 12000 }).catch(() => {});
+      await sp.fill('#snQ', 'night').catch(() => {});
+      await sp.press('#snQ', 'Enter').catch(() => {});
+      await sp.waitForSelector('.sn-item', { timeout: 8000 }).catch(() => {});
+      const echoed = await sp.evaluate(() => ({ items: [...document.querySelectorAll('.sn-item .sn-name')].map((n) => n.textContent), blips: document.querySelectorAll('#snBlips .sn-blip').length, say: document.getElementById('snSay')?.textContent }));
+      await sp.evaluate(() => [...document.querySelectorAll('.sn-item')].find((b) => b.querySelector('.sn-name')?.textContent === 'Night Shift')?.click());
+      let pier = null;
+      if (fisher) {
+        pier = await sp.waitForSelector('dialog.pier[open] .pier-me', { timeout: 3000 }).then(() => sp.evaluate(() => ({ me: document.querySelector('.pier-me')?.getAttribute('src')?.startsWith('data:image/svg+xml') }))).catch(() => null);
+        await sp.waitForSelector('dialog.pier.caught', { timeout: 6000 }).catch(() => {});
+        await sp.click('dialog.pier [data-act="open"]').catch(() => {});
+      }
+      await sp.waitForFunction(() => document.getElementById('crateDesk')?.open, null, { timeout: 12000 }).catch(() => {});
+      const landed = await sp.evaluate(() => ({ path: location.pathname, track: new URLSearchParams(location.search).get('track'), title: document.getElementById('crateTitle')?.textContent, get: document.getElementById('crateGet')?.href, pierGone: !document.querySelector('dialog.pier') }));
+      check(fisher ? '…and a listener with a character fishes it from the pier at night, their own sprite holding the rod, then lands on the same crate'
+        : 'the sonar on Ondes: a word pings the library, the echoes listed and on the scope; one reeled up surfaces and opens its album in the Crates, with the way to buy and download it',
+      echoed.items.includes('Night Shift') && echoed.blips === echoed.items.length && landed.path.endsWith('/portfolio/crates') && Boolean(landed.track) && landed.title === 'Fixtures'
+        && /^https:\/\/bandcamp\.com\/search\?q=Fixtures%20Self%20Test/.test(landed.get || '') && landed.pierGone && (!fisher || pier?.me === true), JSON.stringify({ echoed, pier, landed }));
+      await sctx.close();
+    }
+
     // The tempo moved to Ondes (Ortis, 2026-12-07 evening: the Antenna's slider was « really out of place »): the
     // Antenna has no slider and the tower no tempo channels; Ondes' repertoire filters the songs by tempo band (the
     // fixtures, build-test.sh: two slow, one easy, one fast) and label, says when each is on air, lights the ones that
